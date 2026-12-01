@@ -39,3 +39,5 @@ Do **not** copy plugin-shipped skills into `~/.cursor/skills/` **or** `~/.agents
 Source: mattpocock/skills @49dd158 (MIT). Vendored copies: pr, wayfinder, retro.
 
 Source: danyuchn/asd-ste100-skill @32511c6 (MIT, Dustin Yuchen Teng): vendored as skills/asd-ste100 (stdlib-only linter, reviewed).
+
+Source: DannyMac180/skills @ab09f6a (MIT): vendored and adapted as skills/be-delusional.

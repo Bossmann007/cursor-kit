@@ -20,6 +20,7 @@ Code-only work with no outside user (a fix, a refactor, a skill) is done when bu
 - **Medium** (bug, 1-2 files): `diagnosing-bugs` (its loop and regression test before the fix), then run the check.
 - **Performance** (slow, heavy, big bundle, memory, cost): `performance` (budget, baseline, one change, lock it in
   `scripts/verify`), on top of the size it has (Small, Medium or Large).
+- Goal or prompt: `/be-delusional` only when Enzo asks for ambition or the goal is a measurable metric (speed, size, cost, coverage); never on the Small route; it rewrites the prompt and stops for approval.
 - Choosing a design (any size, and each Decision option): `principles` part A (KISS, reuse, guards, pinned versions); differ only in writing.
 - **Large** (multi-file, new feature, a phase): step 2. First ask if it fits Enzo's time this week (exams, other
   fronts); if not, propose the smallest slice that does. No user present: say it in the report.
@@ -53,7 +54,7 @@ Code-only work with no outside user (a fix, a refactor, a skill) is done when bu
    Scope is frozen while a PR is open: a decision that adds scope goes to the decision table and the next phase, not
    into this PR. A decision that changes this PR's own behavior (e.g. from review) updates its ADR/SPEC in this PR (§5).
    A new requirement on an existing design: pstack `principle-redesign-from-first-principles`, not a patch on top.
-   Work in progress stays green: never leave the tree with failing tests between tasks.
+   Work in progress stays green: never leave the tree with failing tests between tasks (run the check after each one).
 4. Unattended: `/goal <the check passes>` (tests, build and lint exit 0).
 
 ## 3. Verify
@@ -121,7 +122,13 @@ PR with evidence (`pr` skill: what changed, how it was verified). Commit, push, 
 ## 6. Context
 
 Fresh context between unrelated tasks (new session; CLI: `/clear`). After two failed corrections: write the shared premise and test it (pstack `principle-attack-the-premise`), then
-fresh context and rewrite the prompt. Long session: pstack `ketchup` so Enzo sees what changed and what waits on him. Use subagents for investigation.
+fresh context and rewrite the prompt. Long session: pstack `ketchup` so Enzo sees what changed and what waits on him. Use subagents for investigation. Check: the new session can continue from its brief alone.
+
+## Failures
+
+- The check fails → read its output, fix the root cause, rerun the same check; after two failed corrections, §6.
+- A subagent, bot or thread reports "verify passed" → rerun `scripts/verify` yourself; its report is a claim until then.
+- `SPEC.md` has no `Approved:` line → ask once if a user is present, else report `Status: blocked`.
 
 ## pstack skills
 

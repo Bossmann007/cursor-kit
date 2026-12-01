@@ -45,6 +45,7 @@ cd ~/Projects/cursor-kit && ./sync-all.sh   # TOOLS="claude cursor codex gemini"
 | Auditoria "estamos fazendo certo?" (processo, versões, docs, leis) | `/senior-check` |
 | App mais rápido e leve, com números | `/performance` |
 | Review: rodar os checks do repo no SHA exato do head de um PR | `/pr-head-review` |
+| Empurrar um prompt ou meta por uma ordem de grandeza (opt-in: só se você pedir ambição ou a meta tiver número) | `/be-delusional` |
 | Princípios padrão (engenharia, trabalho e vida), com quando fugir e como checar | `/principles` |
 | O que está provado e o que não | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | Reutilizar antes de construir | `/prior-art-check` |
