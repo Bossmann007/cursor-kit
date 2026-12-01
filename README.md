@@ -47,6 +47,7 @@ cd ~/Projects/cursor-kit && ./sync-all.sh   # TOOLS="claude cursor codex gemini"
 | Review: rodar os checks do repo no SHA exato do head de um PR | `/pr-head-review` |
 | Princípios padrão (engenharia, trabalho e vida), com quando fugir e como checar | `/principles` |
 | O que está provado e o que não | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| Testar uma skill antes/depois/sem skill (proposta) | [docs/SKILL-EVALS.md](docs/SKILL-EVALS.md) |
 | Reutilizar antes de construir | `/prior-art-check` |
 | Inventário de plugins/companions | [docs/EXTERNAL-COMPONENTS.md](docs/EXTERNAL-COMPONENTS.md) |
 | Prompt colável | [docs/prompts/](docs/prompts/) |
