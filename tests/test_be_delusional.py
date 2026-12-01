@@ -18,8 +18,18 @@ class T(unittest.TestCase):
         self.assertTrue(p.is_file(), p)
         self.assertIn("MIT License", p.read_text())
 
-    def test_emode_offers_it(self):
-        self.assertIn("be-delusional", (ROOT / "skills/emode/SKILL.md").read_text())
+    def test_emode_offers_it_as_opt_in(self):
+        lines = [l for l in (ROOT / "skills/emode/SKILL.md").read_text().splitlines() if "be-delusional" in l]
+        self.assertEqual(len(lines), 1, lines)
+        line = lines[0]
+        for part in (
+            "only when Enzo asks for ambition",
+            "or the goal is a measurable metric",
+            "never on the Small route",
+            "stops for approval",
+        ):
+            self.assertIn(part, line)
+        self.assertNotRegex(line, r"(?i)\b(always|default step)\b")
 
     def test_source_recorded(self):
         t = (ROOT / "SKILLS-CURATED.md").read_text()
