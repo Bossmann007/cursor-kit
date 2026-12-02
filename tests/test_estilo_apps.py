@@ -25,6 +25,13 @@ TOKENS_OK = """
 }
 """
 
+# A complete second theme: all 9 roles, so the only thing it can fail on is having no declared pair.
+ESCURO_FULL = (
+    '[data-theme="escuro"] { --bg: #2A1424; --ink: #FCE4F0; --soft: #3A1E33; --surface: #47263E; '
+    "--accent-fill: #F08CC0; --on-accent: #2A1424; --accent-deco: #D9649F; "
+    "--positive: #7DD3A8; --negative: #FF8FA3; }\n"
+)
+
 
 def run(tokens: str, skill_md: str) -> subprocess.CompletedProcess:
     with tempfile.TemporaryDirectory() as d:
@@ -47,6 +54,57 @@ def load():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def _split_top_level(cell: str) -> list[str]:
+    """Split a table cell on commas that are not inside parentheses."""
+    items, depth, cur = [], 0, ""
+    for ch in cell:
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == "," and depth == 0:
+            items.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return [i.strip() for i in items + [cur] if i.strip()]
+
+
+# Words of a proprietary font name that are ordinary typography, CSS or English words (or a free font's own brand,
+# like "Google Fonts"), so they are not brand evidence on their own. The full font name is still banned.
+GENERIC = {"sans", "serif", "gothic", "mono", "flex", "custom", "universal", "google", "cursor", "alt"}
+
+
+def reference_names() -> set[str]:
+    """Lower-case brand and proprietary-font names from column 2 of the font table in SKILL.md.
+
+    Each item reads `Font name (Brand)`. An item marked "the real font, open" is a free font: only its brand counts.
+    """
+    names: set[str] = set()
+    lines = (SKILL / "SKILL.md").read_text().splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith("| Vibe |"))
+    table = []
+    for line in lines[start + 2 :]:  # skip the header and its separator
+        if not line.startswith("|"):
+            break
+        table.append(line)
+    skipped = [row for row in table if "`ofl/" not in row or row.count("|") != 5]
+    if skipped:
+        raise AssertionError(f"SKILL.md font table rows that reference_names() cannot read: {skipped}")
+    for row in table:
+        for item in _split_top_level(row.strip().strip("|").split("|")[1]):
+            m = re.fullmatch(r"([^()]+?)\s*(?:\((.*)\))?", item)
+            if m is None:
+                raise AssertionError(f"SKILL.md font table: cannot read reference item {item!r}")
+            font, paren = m.group(1).strip(), (m.group(2) or "")
+            if paren:
+                names.add(paren.split(";")[0].strip().lower())
+            if "the real font" in paren:
+                continue
+            font = re.sub(r"^custom\s+", "", font.lower())
+            names.add(font)
+            names.update(w for w in re.findall(r"[a-z0-9]+", font) if (len(w) >= 4 or w == "pplx") and w not in GENERIC)
+    return names
 
 
 class ContrastCli(unittest.TestCase):
@@ -94,24 +152,27 @@ class ContrastCli(unittest.TestCase):
         self.assertIn("4.33", r.stdout)
 
     def test_fails_closed(self) -> None:
+        # (SKILL.md, tokens.css, the error that case must produce): a case that exits 1 for another reason does not count.
         cases = {
-            "no pairs block": ("# nothing declared\n", TOKENS_OK),
-            "empty block": (pairs(), TOKENS_OK),
-            "unknown token": (pairs("rosa | ink | nope | text"), TOKENS_OK),
-            "unknown theme": (pairs("verde | ink | bg | text"), TOKENS_OK),
-            "unknown kind": (pairs("rosa | ink | bg | huge"), TOKENS_OK),
-            "malformed row": (pairs("rosa | ink | bg"), TOKENS_OK),
-            "non-hex colour": (pairs("rosa | ink | bg | text"), TOKENS_OK.replace("#4A2440", "rebeccapurple")),
-            "theme without pairs": (
+            "no pairs block": ("# nothing declared\n", TOKENS_OK, "no ```contrast block"),
+            "empty block": (pairs(), TOKENS_OK, "no ```contrast block"),
+            "unknown token": (pairs("rosa | ink | nope | text"), TOKENS_OK, "has no token --nope"),
+            "unknown theme": (pairs("verde | ink | bg | text"), TOKENS_OK, "unknown theme 'verde'"),
+            "unknown kind": (pairs("rosa | ink | bg | huge"), TOKENS_OK, "unknown kind 'huge'"),
+            "malformed row": (pairs("rosa | ink | bg"), TOKENS_OK, "expected 'theme | fg | bg | kind'"),
+            "non-hex colour": (
                 pairs("rosa | ink | bg | text"),
-                TOKENS_OK + '[data-theme="escuro"] { --bg: #2A1424; --ink: #FCE4F0; }\n',
+                TOKENS_OK.replace("#4A2440", "rebeccapurple"),
+                "not a hex colour",
             ),
-            "no themes in tokens": (pairs("rosa | ink | bg | text"), "/* empty */"),
+            "theme without pairs": (pairs("rosa | ink | bg | text"), TOKENS_OK + ESCURO_FULL, "has no declared pair"),
+            "no themes in tokens": (pairs("rosa | ink | bg | text"), "/* empty */", "no [data-theme"),
         }
-        for name, (skill_md, tokens) in cases.items():
+        for name, (skill_md, tokens, expected) in cases.items():
             with self.subTest(case=name):
                 r = run(tokens, skill_md)
                 self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertIn(expected, r.stdout)
 
     def test_token_defined_twice_fails(self) -> None:
         later = '[data-theme="rosa"] { --accent-fill: #FF0000; }\n'
@@ -129,6 +190,17 @@ class ContrastCli(unittest.TestCase):
         r = run(TOKENS_OK + later, pairs("rosa | ink | bg | text"))
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("7.63", r.stdout)
+
+    def test_theme_without_pairs_fails_for_that_reason_only(self) -> None:
+        # The fixture is a complete theme: with a pair declared it passes, without one only the no-pairs error fires.
+        tokens = TOKENS_OK + ESCURO_FULL
+        ok = run(tokens, pairs("rosa | ink | bg | text", "escuro | ink | bg | text"))
+        self.assertEqual(ok.returncode, 0, ok.stdout)
+        r = run(tokens, pairs("rosa | ink | bg | text"))
+        self.assertEqual(r.returncode, 1, r.stdout)
+        errors = [line for line in r.stdout.splitlines() if line.startswith("ERROR")]
+        self.assertEqual(len(errors), 1, errors)  # no missing-role error, nothing else
+        self.assertIn("'escuro' has no declared pair", errors[0])
 
     def test_missing_role_fails_even_when_no_pair_uses_it(self) -> None:
         tokens = TOKENS_OK.replace("--negative: #A8344B;", "")
@@ -224,14 +296,32 @@ class SkillFiles(unittest.TestCase):
             self.assertIn(f"fonts/{f.name}", css)
         self.assertEqual(css.count("@font-face"), 3)
 
+    def test_reference_names_come_from_the_table_and_cover_the_known_brands(self) -> None:
+        names = reference_names()
+        for must in (
+            "zagma", "gemini", "grok", "perplexity", "solana", "hyperliquid", "elevenlabs", "polymarket",
+            "fomo", "pump.fun", "hugging face", "midjourney", "openai", "anthropic", "pplx", "mistral",
+            "waldenburg", "aeonik", "diatype", "teodor", "phan" + "tom",
+        ):
+            self.assertIn(must, names)
+        # Open fonts that the table also lists as "the real font" may be used freely; only their brands are banned.
+        for free in ("big shoulders", "inter", "source sans pro", "jetbrains mono", "google", "cursor"):
+            self.assertNotIn(free, names)
+
     def test_reference_brands_are_labels_only_never_in_shipped_ui_files(self) -> None:
-        # Brand names may appear in SKILL.md's reference table; the page and tokens that apps copy must not use them.
-        brands = ("phan" + "tom", "anthropic", "openai", "cursor gothic", "waldenburg", "pplx", "mistral", "aeonik")
-        for f in (SKILL / "tokens.css", SKILL / "exemplo.html"):
+        # Names may appear in SKILL.md's reference table (and CREDITS.md); no other file an app copies may use them.
+        shipped = [
+            f
+            for f in sorted(SKILL.rglob("*"))
+            if f.is_file() and f.suffix in {".css", ".html", ".js", ".py", ".txt", ".md"} and f.name not in {"SKILL.md", "CREDITS.md"}
+        ]
+        self.assertIn(SKILL / "tokens.css", shipped)
+        self.assertIn(SKILL / "exemplo.html", shipped)
+        for f in shipped:
             text = f.read_text().lower()
-            for b in brands:
-                with self.subTest(file=f.name, brand=b):
-                    self.assertNotIn(b, text)
+            for name in reference_names():
+                with self.subTest(file=f.name, name=name):
+                    self.assertIsNone(re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", text), name)
 
 
 class FontChoice(unittest.TestCase):
