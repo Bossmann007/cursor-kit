@@ -1,0 +1,89 @@
+/* estilo-apps tokens. Copy this file and fonts/ into the app; nothing loads from a CDN.
+   Colour roles per theme: bg (page), ink (text), soft (quiet card), surface (raised card, inputs),
+   accent-fill (filled buttons; text on it is on-accent), accent-deco (decoration only, never behind text),
+   positive / negative (money, only on soft or surface). Pairs that pass are declared in SKILL.md and
+   checked by scripts/contrast.py. */
+
+@font-face {
+  font-family: "Figtree";
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/Figtree-Light.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Figtree";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/Figtree-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Figtree";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/Figtree-SemiBold.woff2") format("woff2");
+}
+
+:root {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --fs-number: 48px;   /* balance / hero numbers: 40-56 */
+  --fs-headline: 32px; /* headlines: 28-34 */
+  --fs-body: 16px;
+  --fs-label: 12px;    /* labels: 11-12, mono, uppercase */
+  --ls-label: 0.08em;
+  --lh-tight: 1.05;
+  --lh-body: 1.5;
+
+  --radius-card: 24px;
+  --radius-input: 16px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+}
+
+:root,
+[data-theme="rosa"] {
+  --bg: #F2B5D4;
+  --ink: #4A2440;
+  --soft: #FCE4F0;
+  --surface: #FFFDF8;
+  --accent-fill: #B84D86;
+  --on-accent: #FFFFFF;
+  --accent-deco: #D9649F;
+  --positive: #276A4C;
+  --negative: #A8344B;
+}
+
+[data-theme="lavanda"] {
+  --bg: #AB9FF2;
+  --ink: #3C315B;
+  --soft: #E2DFFE;
+  --surface: #FFFDF8;
+  --accent-fill: #4F40B8;
+  --on-accent: #FFFFFF;
+  --accent-deco: #7D6BE0;
+  --positive: #276A4C;
+  --negative: #A8344B;
+}
+
+[data-theme="escuro"] {
+  --bg: #2A1424;
+  --ink: #FCE4F0;
+  --soft: #3A1E33;
+  --surface: #47263E;
+  --accent-fill: #F08CC0;
+  --on-accent: #2A1424;
+  --accent-deco: #D9649F;
+  --positive: #7DD3A8;
+  --negative: #FF8FA3;
+}
