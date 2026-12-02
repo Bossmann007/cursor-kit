@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="rosa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>estilo-apps · exemplo</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* Reference implementation of the STYLE block in SKILL.md. Colours come only from tokens.css roles. */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: light; }
+  html[data-theme="escuro"] { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 var(--fs-body)/var(--lh-body) var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-7); }
+  h1, h2, p { margin: 0; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .card :focus-visible { outline-color: var(--accent-fill); }
+
+  .label {
+    font: 400 var(--fs-label)/1.4 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-label);
+  }
+  .tag {
+    display: inline-flex; align-items: center; height: 32px; padding: 0 var(--space-4);
+    border: 1.5px solid var(--ink); border-radius: var(--radius-pill);
+  }
+  .headline { font-weight: 400; font-size: var(--fs-headline); line-height: 1.1; letter-spacing: -0.01em; }
+  .hero { font-weight: 300; font-size: 56px; line-height: var(--lh-tight); letter-spacing: -0.02em; }
+  .number {
+    font-weight: 300; font-size: var(--fs-number); line-height: var(--lh-tight);
+    letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  }
+  .number small { font-size: 0.5em; margin-right: 2px; }
+
+  .bar-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+  .switch { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .section { margin-top: var(--space-7); display: grid; gap: var(--space-4); }
+  .grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .row { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    appearance: none; display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-pill);
+    font: 600 var(--fs-body)/1 var(--font-sans); cursor: pointer; text-decoration: none;
+    border: 1.5px solid transparent; transition: transform 0.08s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary { background: var(--accent-fill); color: var(--on-accent); }
+  .btn.secondary { background: transparent; color: var(--ink); border-color: var(--ink); }
+  .btn.secondary:hover, .btn.secondary[aria-pressed="true"] { background: var(--soft); }
+  .card .btn.secondary:hover { background: var(--bg); }
+  .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+  .card { border-radius: var(--radius-card); padding: var(--space-5); display: grid; gap: var(--space-3); align-content: start; }
+  .card.soft { background: var(--soft); }
+  .card.surface { background: var(--surface); }
+  .card .card { padding: var(--space-4); border-radius: var(--radius-input); }
+
+  .money { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+  .in { color: var(--positive); font-weight: 600; }
+  .out { color: var(--negative); font-weight: 600; }
+
+  .field { display: grid; gap: var(--space-2); }
+  .input {
+    appearance: none; width: 100%; min-height: 48px; padding: 0 var(--space-4);
+    background: var(--surface); color: var(--ink); border: 1.5px solid var(--ink);
+    border-radius: var(--radius-input); font: 400 var(--fs-body) var(--font-sans);
+  }
+  .card.surface .input { background: var(--soft); }
+  .input::placeholder { color: var(--ink); opacity: 0.75; } /* 4.7:1 or better on soft and surface, all themes */
+  .error-text { color: var(--negative); font-size: var(--fs-body); }
+
+  .chart-wrap { overflow-x: auto; } /* the chart keeps 1:1 scale so its 11 px labels stay 11 px; a phone scrolls the card, not the page */
+  .chart { width: 560px; max-width: none; height: auto; display: block; }
+  .chart text { font: 400 11px var(--font-mono); fill: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; }
+  .chart .in-bar { fill: var(--accent-fill); }
+  .chart .out-bar { fill: var(--ink); }
+  .chart .deco { fill: var(--accent-deco); }
+  .chart .base { stroke: var(--ink); stroke-width: 1; opacity: 0.4; }
+  .legend { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+  .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  .swatches { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+  .swatch { display: grid; gap: var(--space-2); }
+  .chip { height: 64px; border-radius: var(--radius-input); border: 1.5px solid var(--ink); }
+  .deco-note { margin-top: var(--space-2); }
+
+  /* Type specimen sheet: one card per theme. Each card sets its own data-theme, so tokens.css re-scopes it. */
+  .sheets {
+    display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    padding: var(--space-4); border-radius: calc(var(--radius-card) + var(--space-4)); background: var(--soft);
+  }
+  .sheet {
+    background: var(--bg); color: var(--ink); border-radius: var(--radius-card); overflow: hidden;
+    padding: var(--space-5) var(--space-5) 0; display: grid; gap: var(--space-5); align-content: start;
+  }
+  .sheet .top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .sheet .brand { display: flex; align-items: center; gap: var(--space-3); }
+  .sheet .tile { width: 56px; height: 56px; border-radius: 18px; background: var(--accent-deco); display: grid; place-items: center; }
+  .sheet .tile i { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); }
+  .sheet .app { font-size: 20px; line-height: 1.1; }
+  .sheet .family { font-weight: 400; font-size: 44px; line-height: 1; letter-spacing: -0.02em; margin: 0; }
+  .sheet .aa { font-weight: 300; font-size: 150px; line-height: 0.9; letter-spacing: -0.03em; }
+  .sheet .glyphs { font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+  .sheet .headline { font-size: var(--fs-headline); }
+  .sheet .stack { display: grid; gap: var(--space-2); }
+  .sheet .meta { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-4); border-top: 1px solid var(--ink); padding-top: var(--space-4); font-size: var(--fs-body); }
+  .sheet .meta div { display: grid; gap: 2px; }
+  .sheet .palette { display: flex; gap: var(--space-3); }
+  .sheet .dot { display: grid; gap: var(--space-1); justify-items: center; }
+  .sheet .dot i { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--ink); }
+  .sheet .dot .label { font-size: 11px; }
+  .sheet .chips { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .sheet .chip-w { border-radius: var(--radius-input); padding: var(--space-3) var(--space-4); display: grid; gap: 2px; }
+  .sheet .chip-w b { font-size: 28px; font-weight: 300; line-height: 1; }
+  /* The light chip always uses Rosa's cream and plum, the dark one Escuro's raised plum, whatever the card's theme. */
+  .sheet .chip-w.light { background: var(--surface); color: var(--ink); }
+  .sheet .chip-w.reg { background: var(--surface); color: var(--ink); }
+  .sheet .chip-w.reg b { font-weight: 400; }
+  .sheet .note { font-size: 11px; }
+  .sheet .chip-w .label { font-size: 11px; white-space: nowrap; letter-spacing: 0.04em; }
+  .sheet .band { margin: 0 calc(var(--space-5) * -1); }
+  /* Size scale: --p is how far the row has moved from surface toward ink; ink text first, surface text after the flip. */
+  .size-row {
+    display: flex; justify-content: space-between; align-items: center; padding: 4px var(--space-5);
+    background: color-mix(in srgb, var(--surface), var(--ink) var(--p)); color: var(--ink);
+  }
+  .size-row.inv { color: var(--surface); }
+  .size-row b { font: 400 11px var(--font-mono); letter-spacing: var(--ls-label); }
+  .size-row span { font-size: var(--size); line-height: 1.3; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar-top">
+    <span class="label tag">estilo-apps · 3 temas</span>
+    <div class="switch" role="group" aria-label="Tema">
+      <button class="btn secondary" type="button" data-tema="rosa">Rosa</button>
+      <button class="btn secondary" type="button" data-tema="lavanda">Lavanda</button>
+      <button class="btn secondary" type="button" data-tema="escuro">Escuro</button>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="t-sheets">
+    <span class="label" id="t-sheets">Ficha de tipografia · uma por tema</span>
+    <div class="sheets" id="sheets"></div>
+  </section>
+
+  <template id="sheet-tpl">
+    <article class="sheet">
+      <div class="top">
+        <span class="label" data-slot="index"></span>
+        <span class="label tag">Geometric</span>
+      </div>
+      <div class="brand">
+        <div class="tile" aria-hidden="true"><i></i></div>
+        <div>
+          <div class="app">Seu app</div>
+          <span class="label">seuapp.exemplo</span>
+        </div>
+      </div>
+      <div class="stack">
+        <h2 class="family">Figtree</h2>
+        <span class="label">font-sans · --font-sans</span>
+      </div>
+      <div class="aa" aria-hidden="true">Aa</div>
+      <div class="stack">
+        <span class="label">Glifos</span>
+        <div class="glyphs">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp;@#%?!$</div>
+      </div>
+      <div class="stack">
+        <span class="label">Título</span>
+        <p class="headline">Uma casa amigável para o seu dinheiro.</p>
+      </div>
+      <div class="stack">
+        <span class="label">Corpo · regular</span>
+        <p>Boa tipografia é invisível. Dá o tom, carrega a hierarquia e deixa cada palavra cair onde deve.</p>
+      </div>
+      <div class="meta">
+        <div><span class="label">Designer</span>The Figtree Project Authors</div>
+        <div><span class="label">Fundição</span>Google Fonts</div>
+        <div><span class="label">Estilos</span>300 · 400 · 600</div>
+        <div><span class="label">Licença</span>OFL 1.1</div>
+      </div>
+      <div class="stack">
+        <span class="label">Paleta</span>
+        <div class="palette">
+          <div class="dot"><i style="background: var(--bg)"></i><span class="label" data-hex="bg"></span></div>
+          <div class="dot"><i style="background: var(--ink)"></i><span class="label" data-hex="ink"></span></div>
+          <div class="dot"><i style="background: var(--soft)"></i><span class="label" data-hex="soft"></span></div>
+          <div class="dot"><i style="background: var(--surface)"></i><span class="label" data-hex="surface"></span></div>
+        </div>
+      </div>
+      <div class="chips">
+        <div class="chip-w light" data-theme="rosa"><b>Aa</b><span class="label">300 · Light</span></div>
+        <div class="chip-w reg" data-theme="escuro"><b>Aa</b><span class="label">400 · Reg</span></div>
+      </div>
+      <p class="label note">Fonte livre, copiada para o app, sem CDN.</p>
+      <div class="band">
+        <div class="size-row" style="--p:0%;--size:12px"><b>12</b><span>Typeface</span></div>
+        <div class="size-row" style="--p:7%;--size:14px"><b>14</b><span>Typeface</span></div>
+        <div class="size-row" style="--p:14%;--size:16px"><b>16</b><span>Typeface</span></div>
+        <div class="size-row" style="--p:22%;--size:18px"><b>18</b><span>Typeface</span></div>
+        <div class="size-row" style="--p:30%;--size:20px"><b>20</b><span>Typeface</span></div>
+        <div class="size-row inv" style="--p:72%;--size:24px"><b>24</b><span>Typeface</span></div>
+        <div class="size-row inv" style="--p:79%;--size:28px"><b>28</b><span>Typeface</span></div>
+        <div class="size-row inv" style="--p:86%;--size:32px"><b>32</b><span>Typeface</span></div>
+        <div class="size-row inv" style="--p:93%;--size:36px"><b>36</b><span>Typeface</span></div>
+        <div class="size-row inv" style="--p:100%;--size:40px"><b>40</b><span>Typeface</span></div>
+      </div>
+    </article>
+  </template>
+
+  <section class="section" aria-labelledby="t-type">
+    <span class="label" id="t-type">Tipografia</span>
+    <h1 class="hero">Um lar simples para o seu dinheiro.</h1>
+    <h2 class="headline">Títulos de 28 a 34 px, leves e em frase normal.</h2>
+    <p>Corpo em 16 px com entrelinha 1,5. Boa tipografia é invisível: dá o tom, carrega a hierarquia e deixa cada palavra cair onde deve.</p>
+  </section>
+
+  <section class="section" aria-labelledby="t-labels">
+    <span class="label" id="t-labels">Rótulos e tags</span>
+    <div class="row">
+      <span class="label">Saldo</span>
+      <span class="label">04/06</span>
+      <span class="label tag">Custom</span>
+      <span class="label tag">Mensal</span>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-btn">
+    <span class="label" id="t-btn">Botões</span>
+    <div class="row">
+      <button class="btn secondary" type="button">Secundário na página</button>
+      <button class="btn secondary" type="button" disabled>Desativado</button>
+    </div>
+    <div class="grid">
+      <div class="card surface">
+        <span class="label">Em um card</span>
+        <div class="row">
+          <button class="btn primary" type="button">Primário</button>
+          <button class="btn secondary" type="button">Secundário</button>
+        </div>
+        <p>O botão preenchido só aparece sobre card. Sobre a página, só o contorno.</p>
+      </div>
+      <div class="card soft">
+        <span class="label">Em um card suave</span>
+        <div class="row">
+          <button class="btn primary" type="button">Primário</button>
+          <button class="btn secondary" type="button" disabled>Desativado</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-card">
+    <span class="label" id="t-card">Cards e números grandes</span>
+    <div class="grid">
+      <div class="card surface">
+        <span class="label">Saldo</span>
+        <p class="number"><small>R$</small>12.480</p>
+        <div class="card soft">
+          <div class="money"><span class="label">Entrada</span><span class="in">+ R$ 3.200,00</span></div>
+          <div class="money"><span class="label">Saída</span><span class="out">− R$ 1.145,90</span></div>
+        </div>
+      </div>
+      <div class="card soft">
+        <span class="label">Meta do mês</span>
+        <p class="number">72%</p>
+        <p>Cards são planos: sem sombra, sem borda, só a troca de superfície contra a página.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-input">
+    <span class="label" id="t-input">Campos</span>
+    <div class="grid">
+      <form class="card surface" onsubmit="return false">
+        <div class="field">
+          <label class="label" for="valor">Valor</label>
+          <input class="input" id="valor" type="text" inputmode="decimal" value="250,00">
+        </div>
+        <div class="field">
+          <label class="label" for="nota">Nota</label>
+          <input class="input" id="nota" type="text" placeholder="Mercado">
+        </div>
+      </form>
+      <form class="card soft" onsubmit="return false">
+        <div class="field">
+          <label class="label" for="email">Contato</label>
+          <input class="input" id="email" type="text" value="nome@exemplo" aria-invalid="true" aria-describedby="email-erro">
+          <p class="error-text" id="email-erro">Erro: falta o domínio depois do @.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-chart">
+    <span class="label" id="t-chart">Gráfico</span>
+    <div class="card surface">
+      <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 560 220" role="img" aria-label="Entradas e saídas por mês, de janeiro a abril. Dados de exemplo.">
+        <line class="base" x1="24" y1="180" x2="544" y2="180"></line>
+        <g>
+          <rect class="in-bar" x="48" y="70" width="28" height="110" rx="8"></rect>
+          <rect class="out-bar" x="80" y="120" width="28" height="60" rx="8"></rect>
+          <text x="48" y="202">Jan</text>
+          <rect class="in-bar" x="164" y="50" width="28" height="130" rx="8"></rect>
+          <rect class="out-bar" x="196" y="100" width="28" height="80" rx="8"></rect>
+          <text x="164" y="202">Fev</text>
+          <rect class="in-bar" x="280" y="90" width="28" height="90" rx="8"></rect>
+          <rect class="out-bar" x="312" y="110" width="28" height="70" rx="8"></rect>
+          <text x="280" y="202">Mar</text>
+          <rect class="in-bar" x="396" y="40" width="28" height="140" rx="8"></rect>
+          <rect class="out-bar" x="428" y="130" width="28" height="50" rx="8"></rect>
+          <text x="396" y="202">Abr</text>
+        </g>
+        <circle class="deco" cx="500" cy="52" r="14"></circle>
+        <text x="48" y="22">Entrada x saída (R$ mil)</text>
+      </svg>
+      </div>
+      <div class="legend">
+        <span class="label"><span class="key" style="background: var(--accent-fill)"></span>Entrada</span>
+        <span class="label"><span class="key" style="background: var(--ink)"></span>Saída</span>
+      </div>
+      <p class="label deco-note">O círculo é só decoração: não carrega dado nem texto.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-roles">
+    <span class="label" id="t-roles">Papéis de cor do tema</span>
+    <div class="swatches" id="swatches"></div>
+  </section>
+</main>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themes = ["rosa", "lavanda", "escuro"];
+    var roles = ["bg", "ink", "soft", "surface", "accent-fill", "on-accent", "accent-deco", "positive", "negative"];
+
+    function paint() {
+      var box = document.getElementById("swatches");
+      var css = getComputedStyle(root);
+      box.textContent = "";
+      roles.forEach(function (role) {
+        var cell = document.createElement("div");
+        cell.className = "swatch";
+        var chip = document.createElement("div");
+        chip.className = "chip";
+        chip.style.background = "var(--" + role + ")";
+        var name = document.createElement("span");
+        name.className = "label";
+        name.textContent = role + " " + css.getPropertyValue("--" + role).trim();
+        cell.appendChild(chip);
+        cell.appendChild(name);
+        box.appendChild(cell);
+      });
+    }
+
+    function sheets() {
+      var box = document.getElementById("sheets");
+      var tpl = document.getElementById("sheet-tpl");
+      var names = { rosa: "Rosa (padrão)", lavanda: "Lavanda", escuro: "Escuro" };
+      themes.forEach(function (theme, i) {
+        var card = tpl.content.cloneNode(true).firstElementChild;
+        card.setAttribute("data-theme", theme);
+        card.querySelector("[data-slot=index]").textContent = "0" + (i + 1) + "/0" + themes.length + " · " + names[theme];
+        box.appendChild(card);
+        var css = getComputedStyle(card);
+        card.querySelectorAll("[data-hex]").forEach(function (el) {
+          el.textContent = css.getPropertyValue("--" + el.getAttribute("data-hex")).trim();
+        });
+      });
+    }
+
+    function setTheme(name) {
+      if (themes.indexOf(name) < 0) name = "rosa";
+      root.setAttribute("data-theme", name);
+      var bar = document.querySelector('meta[name="theme-color"]');
+      if (!bar) { bar = document.createElement("meta"); bar.name = "theme-color"; document.head.appendChild(bar); }
+      bar.content = getComputedStyle(root).getPropertyValue("--bg").trim();
+      document.querySelectorAll("[data-tema]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-tema") === name));
+      });
+      paint();
+    }
+
+    document.querySelectorAll("[data-tema]").forEach(function (b) {
+      b.addEventListener("click", function () { setTheme(b.getAttribute("data-tema")); });
+    });
+
+    sheets();
+    var wanted = new URLSearchParams(location.search).get("tema");
+    var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+    setTheme(wanted || (dark ? "escuro" : "rosa"));
+  })();
+</script>
+</body>
+</html>

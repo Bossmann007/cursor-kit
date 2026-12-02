@@ -29,7 +29,7 @@
 
 ## Sempre manter
 
-Kit plugin (source of truth on desktop): `setup-project`, `setup-pucpr`, `new-bot`, `setup-ai-memory`, `verification-planning`, `simplify`, `blindspot-pass`, `senior-check`, `performance`, `principles`, `pr-head-review`  
+Kit plugin (source of truth on desktop): `setup-project`, `setup-pucpr`, `new-bot`, `setup-ai-memory`, `verification-planning`, `simplify`, `blindspot-pass`, `senior-check`, `performance`, `principles`, `pr-head-review`, `estilo-apps`  
 Env (`~/.cursor/skills/`): `find-skills` (+ Matt allowlist below)  
 PUCPR: `pucpr-canvas`, `pucpr-tutor` (when installed)  
 Matt core: `grill-me`, `grill-with-docs`, `grilling`, `handoff`, `wait-what`, `tdd`, `diagnosing-bugs`, `code-review`, `implement`, `to-spec`, `research`, `prototype`, `domain-modeling`, `resolving-merge-conflicts`, `setup-matt-pocock-skills`, `teach`
@@ -41,3 +41,5 @@ Source: mattpocock/skills @49dd158 (MIT). Vendored copies: pr, wayfinder, retro.
 Source: danyuchn/asd-ste100-skill @32511c6 (MIT, Dustin Yuchen Teng): vendored as skills/asd-ste100 (stdlib-only linter, reviewed).
 
 Source: DannyMac180/skills @ab09f6a (MIT): vendored and adapted as skills/be-delusional.
+
+Source: Figtree (SIL OFL 1.1, The Figtree Project Authors) bundled as woff2 in skills/estilo-apps/fonts from google/fonts @38f49ac; commit, sha256 and rebuild command in skills/estilo-apps/CREDITS.md, which also lists the other OFL stand-ins and credits the specimen-sheet format idea to two public posts.
