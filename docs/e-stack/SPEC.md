@@ -91,7 +91,7 @@ e-stack/                                  public repo, MIT
 ├── skills/
 │   ├── emode/
 │   │   ├── SKILL.md                      router, model-invocable, <= 80 lines
-│   │   ├── worker.md                     every subagent and thread reads it first, <= 20 lines
+│   │   ├── worker.md                     every subagent and thread reads it first, <= 30 lines
 │   │   ├── principles.md                 part A of today's principles, index form
 │   │   ├── playbooks/*.md                section 4.3
 │   │   └── references/                   ADR-FORMAT.md, CONTEXT-FORMAT.md, tdd-tests.md, pr-body.md
@@ -266,7 +266,7 @@ Body, in this order:
 7. **Extension point**: "If the user's `CLAUDE.md` names extra playbooks, they join the route table." This is how the
    overlay adds `bots.md` without a public pointer.
 
-### 4.2 `worker.md` (<= 20 lines)
+### 4.2 `worker.md` (<= 30 lines)
 
 Adapted from pstack's `poteto-mode/worker.md` idea, rewritten: the operator is the person the run works for; the bar
 in the kickoff is the whole bar; run the check and show its output; built is not done; no scope above the kickoff;
@@ -283,9 +283,9 @@ external content or review a diff run read-only (`subagent_type: "Explore"`, bri
 caller checks `git status` afterward).
 
 Corrections (idea from a DougBot article by Gabriel Zim on X, 2026-12-02; no text copied): a user or reviewer
-correction uses one line per request in the form "At [where], [what I see]. I want [result]. Reference: [evidence].
-Don't change the rest." The worker applies each line and changes nothing else; the diff touches only the named
-places, and the report maps each line to its change.
+correction uses one line per request with five fields: Where, Observed, Wanted, Evidence, Leave the rest. The worker applies each line and changes nothing else; the diff touches only the named
+places, and the report maps each line to its change. Split: base rules, done gate, read-only rule and corrections live in
+`worker.md`; the router writes Task / Use / Proof into each kickoff, so the template text lives in the router.
 
 ### 4.3 Playbooks
 
@@ -300,7 +300,7 @@ places, and the report maps each line to its change.
 | `verify.md` | verification-planning, blindspot-pass | claim; evidence path; budget; affordance if needed; run; mark established, limited or refuted; second pass for edges and silent failures; vacuous-truth check (0 tests ran is not green); **done gate, mandatory before saying done or built**: a short checklist (check ran at this head and output shown, claims marked, docs updated) plus inspecting the final rendered artifact itself (open the PDF, screenshot the UI, open the generated file), not only the code that made it; then a self-review against a fixed defect list before handing over (code work: run the check, open the output, diff against the ask so each requirement maps to a change, no unrelated change, no leftover debug code, no secret; self-review idea from the DougBot article, section 4.2) (pattern from blender-asset-qa in EL4CTEO/blender-skills and from MadsLorentzen/ai-job-search, MIT as reported, section 11) |
 | `review.md` | code-review | two axes (standards, spec) in parallel fresh subagents; correctness and requirement gaps only; principle checks on the diff; `/security-review` when auth or secrets change; drafter → read-only reviewer loop: the author drafts, a fresh read-only reviewer checks an exit checklist (correctness, requirement gaps, check green at this head, docs match, no secrets), the author fixes, at most 3 rounds, then report what is still open; reviewer findings use the correction form in 4.2 |
 | `prototype.md` | prototype | settle a fork by building 2-3 throwaway options; mark throwaway |
-| `ship.md` | pr, resolving-merge-conflicts, emode §5 | PR body (Why, What changed, Verification, <= 40 lines); docs and SPEC in the same PR; scope frozen while open; merge-conflict steps; no merge unless asked |
+| `ship.md` | pr, resolving-merge-conflicts, emode §5 | PR body (Why, What changed, Verification, <= 40 lines); docs and SPEC in the same PR; self-review against the done gate's defect list before handing over; scope frozen while open; merge-conflict steps; no merge unless asked |
 | `phase-end.md` | senior-check, retro | process, versions, docs, git hygiene, secrets audit; what cost rework; the lesson becomes a test, lint or hook (compound-engineering idea), and stale lessons are pruned |
 | `pause-resume.md` | handoff | write the handoff (Task, Use, Proof) to `.claude/state`; a new session continues from it alone |
 | `unattended.md` | emode §2.4 | `/goal` on `scripts/verify` exit 0; decision log; budget |
@@ -440,9 +440,10 @@ pairs. A task is an E-Stack win only when both judges prefer E-Stack; disagreeme
 >= 14/20. The scoreboard also reports per-dimension means, the per-category split, and the exact one-sided sign-test
 p-value (14/20 gives p ≈ 0.058, so 14/20 is the agreed bar, not a significance claim).
 
-**Model matrix (optional, not part of G1).** When budget allows (O4), the 6 dev tasks run on Sonnet 5.5 and Haiku
-5.5 as well, one run per arm, results in `evals/matrix/` and as extra rows in the README table. G1 is decided only on
-the pre-registered model and test set.
+**Model matrix (optional, not part of G1).** When budget allows (O4), the 20 test tasks run on Sonnet 5.5 and
+Haiku 5.5 as well, at the frozen candidate SHA, one run per arm, after the G1 run; results in `evals/matrix/` and as
+extra rows in the README table. Dev-set runs are never published, because emode is tuned on them. G1 is decided only
+on the pre-registered model.
 
 **Iteration budget.** Changes to emode are tuned on the dev set only. At most 2 tuning rounds; the test set is run
 once per round on the frozen candidate SHA. Still < 14/20 after round 2: report per dimension, stop (section 1.1).
@@ -470,13 +471,13 @@ README link the latest scoreboard.
 | Unit tests | `python -m unittest discover -s tests` |
 | skill-lint | `scripts/skill-lint.py` on all skills (today it fails only on changed skills: `scripts/skill-lint.py:4-5`; 27 of 38 fail its steps and recovery checks). Ratchet on the failing count from PR 2; 0 at PR 15 |
 | Size and layout | `tests/test_skill_budget.py`: model-invocable <= 3; `SKILL.md` total <= 1900; skill markdown total <= 2600; each `SKILL.md` <= 200 lines; descriptions <= 1024 characters and contain "Use when"; references one level deep; no unreferenced file under `skills/`; always-loaded context ceiling (below) |
-| Evals present | `tests/test_evals_present.py`: each skill and playbook has the case counts in 7.1; each row of table 3.1 has a parity case |
+| Evals present | `tests/test_evals_present.py`: each skill and playbook has the case counts in 7.1; each public row of table 3.1 has a parity (overlay rows are checked in the overlay) case |
 | Public content | `scripts/check-public.sh`: the personal-term grep over all tracked files = 0. One excluded path, printed on every run: `docs/e-stack/` (this SPEC keeps its author and approval line while the program runs, so the approval gate stays in the repo). At Phase 7 the SPEC moves to the overlay and the exclusion is deleted, so the final G5 grep covers the whole tree |
-| Context ceiling | `evals/gate.py --context`: everything E-Stack loads into every session (model-invocable descriptions plus the SessionStart hook's injected text on a fixture project) <= 3200 characters, declared in the README as "about 800 tokens" (4 characters per token, an estimate). `claude plugin details` output is recorded next to it, not gated. Idea from Forma's declared, CI-checked schema ceiling |
-| License | no `PolyForm` and no GPL-licensed text in the tree; every file with an external origin carries `upstream:` metadata (repo, SHA, license) and a `NOTICE.md` row |
+| Context ceiling | `evals/gate.py --context`: everything E-Stack loads into every session <= 2400 characters, declared in the README as "about 600 tokens" (4 characters per token, an estimate): model-invocable descriptions <= 1600 characters together, and the SessionStart hook's injected text <= 800 characters, enforced by the hook itself, which truncates at the cap (tested with an oversized checkpoint). pstack's figure by the same method is one description, about 100 tokens per `claude plugin details`; E-Stack spends about 500 tokens more because it routes by model invocation (pstack needs the user to type `/poteto-mode`) and restores the checkpoint at start. `claude plugin details` output is recorded next to it, not gated. Idea from Forma's declared, CI-checked schema ceiling |
+| License | every file with an external origin carries `upstream:` metadata (repo, SHA, license) and a `NOTICE.md` row; each license field, and each NOTICE row marked as copied text, must be on an allowlist (MIT, Apache-2.0, BSD-2/3-Clause, ISC). NOTICE rows marked "ideas only" (Forma, GPL-3.0) are exempt because nothing is copied. A word grep is not used: this SPEC and NOTICE must name the licenses |
 | Version | a PR that changes `skills/`, `hooks/` or a manifest bumps the version in all three manifests (equal) and edits `CHANGELOG.md` |
 | Integrity gate | `hooks/content-check.py` fixture tests (safety and liveness), run by the unit tests |
-| Eval page | `scripts/eval-page.py --check`: `evals/results/README.md` matches the committed JSON |
+| Eval page | `scripts/eval-page.py --check`: `evals/results/README.md` and the README comparison table match the committed JSON |
 | Secret scan | `scripts/secret-scan.sh --all` plus gitleaks at a pinned SHA |
 | Docs | `scripts/validate-docs.py` extended to `docs/guide/` |
 | Manifest | `claude plugin validate .` |
@@ -486,7 +487,8 @@ All Actions are pinned by commit SHA. Until a target is met, `tests/budgets.json
 (a PR may lower it, never raise it); the last phase sets the targets. A PR that raises a budget fails.
 
 `evals.yml` (paid): trigger, task and parity cases on PRs that touch `skills/`, `hooks/` or `evals/` (excluding
-`evals/**/results/**`, so a results PR never re-triggers the paid suite), plus weekly;
+`evals/results/**`, so a results PR never re-triggers the paid suite; every `claude plugin eval` call passes
+`--output-dir` to a temp dir, and only `scripts/eval-page.py` writes into `evals/results/`), plus weekly;
 `--runs 1` on PRs, `--runs 3` weekly; budget cap per run (O4). Size: 16 routed units (2 skills, 14 playbooks) × 5
 trigger cases = 80, plus about 18 task cases and 38 parity cases, about 136 cases. Estimate (same price basis and
 guess as 7.2): a trigger or parity case is one short turn, about $0.15 on Opus 5.5; a task case about $1.50 with two
@@ -523,9 +525,9 @@ English, `docs/guide/`, one chapter per file, mirroring pstack's 10-chapter guid
 10. Evals and the scoreboard
 
 The README opens with a head-to-head table against pstack, generated by `scripts/eval-page.py` from
-`evals/results/` (never typed by hand): wins out of 20, hidden-check pass rate, median wall time, median tokens and
+`evals/results/` (never typed by hand; first filled in PR 19, when head-to-head results exist): wins out of 20, hidden-check pass rate, median wall time, median tokens and
 median cost per task, the always-loaded token ceiling, model, date and versions; matrix rows for other models only
-when `evals/matrix/` has data. Idea from Forma's README (GPL-3.0, ideas only). Then: what it is, the install line,
+when `evals/matrix/` has test-set data. Idea from Forma's README (GPL-3.0, ideas only). Then: what it is, the install line,
 the guide link. A root `llms.txt` (<= 40 lines: what E-Stack is, install, the two entry skills, guide chapter links)
 serves agents; `validate-docs.py` checks its links. Root `AGENTS.md` stays as the contributor file. Today's Portuguese docs move
 to the overlay; `docs/00-overview.md` and friends are replaced by the guide. `SECURITY.md` covers data written and
@@ -548,11 +550,13 @@ how to report a problem.
     each LICENSE at a pinned SHA. Adapted, no text copied; any copied sentence gets the notice.
   - Grok bot guide (grok.com/guides/bot): the delegation-template idea only; no text copied.
   - wrong-nebula/forma (GPL-3.0): ideas only (README comparison table, CI-checked context ceiling, `bench/` layout,
-    `llms.txt`). No text or code copied; the license gate blocks GPL text.
+    `llms.txt`). No text or code copied. As described in the addendum; the repo was not read for this SPEC, and the eval layout may
+    change when the research bot's read of `bench/` arrives.
   - DougBot article by Gabriel Zim (X, 2026-12-02): correction template and self-review ideas; no text copied.
   - Ideas only, credited in the guide: gstack and gstack-evals, superpowers, compound-engineering,
     anthropics/skills skill-creator (Apache-2.0; if text is copied, its NOTICE terms apply).
-- No PolyForm Noncommercial and no GPL content: CI gate in section 8.
+- No PolyForm Noncommercial and no GPL content: the allowlist gate in section 8 covers declared origins; copied text
+  with no declared origin cannot be detected by a command, so review owns it.
 
 ## 12. Migration of Enzo's machine
 
@@ -596,7 +600,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | 1 | 3a | Parity cases for skills 1-19 (alphabetical) + negative control | 350 | `claude plugin eval . --tag parity --ablation none`; negative control fails |
 | 1 | 3b | Parity cases for skills 20-38; baseline run on v0.3.1 committed | 350 | baseline report committed |
 | 1 | 4a | H2H `tasks.yaml` (20 + 6 dev), `PREREG.md`; tag `h2h-tasks-v1` | 300 | sha256 in PR body; tasks predate any new emode commit |
-| 1 | 4b | `run.py --dry-run`, `normalize.py`, leak check | 400 | dry run on one dev task produces normalized artifacts |
+| 1 | 4b | `run.py --dry-run` (records wall time, tokens and cost per run), `normalize.py`, leak check | 400 | dry run on one dev task produces normalized artifacts |
 | 1 | 5 | `evals.yml` with budget cap; pilot (current kit vs pstack, 2 dev tasks) | 150 | workflow run link; measured cost in PR body |
 | 2 | 6 | Overlay repo created (Enzo, private); move setup-pucpr, avaliar-como-professor, apresentacao-animada, estilo-apps, `templates/faculdade`, `SKILLS-CURATED.md`, `install-skills.ps1` and their tests | moves | overlay validates; parity cases route to overlay; public count drops |
 | 2 | 7a | Move new-bot, pr-head-review, 4d, be-delusional, asd-ste100 and their tests | moves | same |
@@ -610,10 +614,10 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | 4 | 12 | New emode router, `worker.md` (with the delegation template and read-only rule), `principles.md`; no pstack pointer | 250 | `grep -c pstack skills/emode/SKILL.md` = 0; router trigger cases pass |
 | 4 | 13a-13g | Two playbooks per PR with their trigger and task cases, absorbed skills deleted in the same PR: (a) large-task, decision (wires `content-check.py` into the research step; adds `scripts/eval-page.py` and the first with/without page); (b) verify (with the done gate; a task case where the code passes but the rendered artifact is wrong must fail), ship; (c) bug-fix, feature; (d) refactor, perf; (e) review (with the drafter → reviewer loop), prototype (cut simplify, code-review); (f) phase-end, pause-resume; (g) unattended, authoring-a-skill | ~320 each | the moved skills' parity cases pass on the new route |
 | 4 | 14 | `setup` merge (setup-project + setup-matt-pocock-skills) with cases | 300 | parity cases for both pass |
-| 4 | 15 | `grill` merge; attribution diff against upstream; `NOTICE.md`; budgets set to targets | 300 | MI <= 3, `SKILL.md` <= 1900, skill markdown <= 2600, lint failures 0, always-loaded <= 3200 characters |
-| 5 | 16 | Rename to E-Stack, version 0.4.0, README install line and generated comparison table, `llms.txt`; repo rename or transfer (Enzo) | 200 | clean install with the new name; `check-public.sh` = 0 |
-| 5 | 17, 18 | Guide chapters 1-5, then 6-10 | ~400 each | validate-docs covers `docs/guide/` |
-| 6 | 19 | H2H test-set run (local, budgeted); publish scoreboard; tag `v1.0.0` (section 9) | results | `scoreboard.md`; below 14/20 after round 2: per-dimension report and stop |
+| 4 | 15 | `grill` merge; attribution diff against upstream; `NOTICE.md`; budgets set to targets | 300 | MI <= 3, `SKILL.md` <= 1900, skill markdown <= 2600, lint failures 0, always-loaded <= 2400 characters |
+| 5 | 16 | Rename to E-Stack, version 0.4.0, README install line; repo rename or transfer (Enzo) | 200 | clean install with the new name; `check-public.sh` = 0 |
+| 5 | 17, 18 | Guide chapters 1-5, then 6-10 and root `llms.txt` (PR 18) | ~400 each | validate-docs covers `docs/guide/` and `llms.txt` |
+| 6 | 19 | H2H test-set run (local, budgeted); publish scoreboard; generate the README comparison table; tag `v1.0.0` (section 9) | results | `scoreboard.md`; below 14/20 after round 2: per-dimension report and stop |
 | 7 | 20 | Enzo's switch (section 12); this SPEC moves to the overlay and the `docs/e-stack/` exclusion is deleted | small | section 12 step 5; `check-public.sh` = 0 over the whole tree |
 
 ## 14. Evidence path
@@ -629,7 +633,8 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | Integrity gate blocks and passes correctly | PR 10c | fixture tests in `scripts/verify` | not-run-yet |
 | Done gate catches a wrong artifact | PR 13b | the wrong-artifact task case fails without the gate step | not-run-yet |
 | With/without page matches its data | PR 13a | `scripts/eval-page.py --check` | not-run-yet |
-| Always-loaded context <= 3200 characters | PR 15 | `evals/gate.py --context` | not-run-yet |
+| Always-loaded context <= 2400 characters | PR 15 | `evals/gate.py --context` | not-run-yet |
+| README comparison table matches results | PR 19 | `scripts/eval-page.py --check` | not-run-yet |
 | G1 | Phase 6 | `scoreboard.md` with seed reveal | not-run-yet |
 
 Known limit: the trigger evals use a model, so they are probabilistic; the 0.8 threshold and 3 runs bound the noise,
