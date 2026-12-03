@@ -22,7 +22,7 @@ Isso clona/atualiza o kit e copia `skills/*` → `~/.cursor/skills/` **dentro da
 mkdir -p .cursor
 cp /path/to/cursor-kit/templates/cloud/environment.json .cursor/environment.json
 # ou baixe:
-# curl -fsSL https://raw.githubusercontent.com/Bossmann007/cursor-kit/master/templates/cloud/environment.json \
+# curl -fsSL https://raw.githubusercontent.com/Bossmann007/estack/master/templates/cloud/environment.json \
 #   -o .cursor/environment.json
 ```
 
@@ -34,7 +34,7 @@ Conteúdo do template:
 
 ```json
 {
-  "install": "curl -fsSL https://raw.githubusercontent.com/Bossmann007/cursor-kit/master/scripts/install-cloud-skills.sh | bash"
+  "install": "curl -fsSL https://raw.githubusercontent.com/Bossmann007/estack/master/scripts/install-cloud-skills.sh | bash"
 }
 ```
 
@@ -42,7 +42,7 @@ Conteúdo do template:
 
 | Env | Default | Uso |
 |-----|---------|-----|
-| `CURSOR_KIT_REPO` | `https://github.com/Bossmann007/cursor-kit.git` | Fork |
+| `CURSOR_KIT_REPO` | `https://github.com/Bossmann007/estack.git` | Fork |
 | `CURSOR_KIT_REF` | `master` | Branch/tag |
 | `CURSOR_KIT_DIR` | `$HOME/.cursor-kit-src` | Cache do clone na VM |
 

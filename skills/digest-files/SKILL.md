@@ -64,7 +64,7 @@ markitdown "/path/to/file.pdf" > "/path/to/output.md"
 ```bash
 bash "$(dirname "$0")/scripts/digest.sh" /path/to/file_or_dir [--out DIR]
 # or from cursor-kit:
-# bash ~/Projects/cursor-kit/skills/digest-files/scripts/digest.sh ./Modulos --out ./digest
+# bash ~/Projects/estack/skills/digest-files/scripts/digest.sh ./Modulos --out ./digest
 ```
 
 **Python API** (when you need programmatic control):
