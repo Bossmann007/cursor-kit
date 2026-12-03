@@ -52,6 +52,7 @@ Course brain — semi-static. Update when ementa paths, toolchain, or exam scope
 | modelagem / glossário (ex. BD) | `/domain-modeling` (+ `/grill-with-docs`) | Only if relevant |
 | pesquisa com citação | `/research` | Professor PDFs still first |
 | não compila / bug no meu código | `/diagnosing-bugs` | |
+| não entendi a última explicação | `/wait-what` | |
 | onde parei nesta disciplina | pstack `/recall` | |
 | roadmap de prova | `/create-learning-path` | If teaching plugin installed |
 | (other detected) | | |

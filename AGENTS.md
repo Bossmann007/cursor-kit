@@ -1,6 +1,6 @@
 # AGENTS.md — cursor-kit
 
-Only what checks cannot enforce; paths, links, stale names and text budgets fail `scripts/verify` instead.
+What neither checks nor the repo files already say; paths, links, stale names and text budgets fail `scripts/verify` instead.
 
 ## Learned User Preferences
 
@@ -18,7 +18,7 @@ Only what checks cannot enforce; paths, links, stale names and text budgets fail
 
 - pstack is a usage companion: its skills stay in the pstack plugin, never vendored into the kit (then `/setup-pstack`)
 - The kit ships only the Claude Code plugin (`.claude-plugin/`); the Cursor and Codex manifests were dropped 2026-12-03 because Enzo no longer uses the kit there
-- Cursor Projects (Cloud) VMs: `scripts/install-cloud-skills.sh`
+- Cursor Projects (Cloud) VMs: `scripts/install-cloud-skills.sh` only when the plugin is absent
 - Course folders default under `~/PUCPR`; academic setup is composed via `setup-pucpr` (does not replace `/setup-project`)
 - Matt `/teach` (mission/lessons workspace) and pstack `/teach` (code explain via how/why) are different skills — do not conflate in wiring
 

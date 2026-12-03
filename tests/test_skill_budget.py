@@ -1,6 +1,7 @@
 """Text budgets as a ratchet (SPEC D4 / section 8, first slice): each measured size must stay at or under
 tests/budgets.json, and a PR may lower a budget but never raise it above the base branch's value.
-Only skill text and root instructions are budgeted; new docs (SPEC, guide, CHANGELOG) are not."""
+Only skill text and root instructions are budgeted; new docs (SPEC, guide, CHANGELOG) are not.
+A key that the base branch does not have yet starts at whatever value its PR sets."""
 import importlib.util, json, os, subprocess, unittest
 from pathlib import Path
 

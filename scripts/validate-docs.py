@@ -15,7 +15,7 @@ bad = []
 for f in files:
     if not f.exists():
         continue
-    text = re.sub(r"```.*?```", "", f.read_text(), flags=re.S)
+    text = re.sub(r"```.*?```", "", f.read_text(encoding="utf-8"), flags=re.S)
     for target in re.findall(r"\]\(([^)\s]+)\)", text):
         if target.startswith(("http://", "https://", "mailto:", "#")):
             continue
