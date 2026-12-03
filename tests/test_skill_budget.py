@@ -1,6 +1,6 @@
 """Text budgets as a ratchet (SPEC D4 / section 8, first slice): each measured size must stay at or under
 tests/budgets.json, and a PR may lower a budget but never raise it above the base branch's value."""
-import importlib.util, json, subprocess, unittest
+import importlib.util, json, os, subprocess, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +13,8 @@ ROOT_INSTRUCTIONS = ("AGENTS.md", "PROJECT.md", "claude/CLAUDE.md")
 
 def measure(root=ROOT):
     return {
-        "skill_md_lines": sum(len(p.read_text().splitlines()) for p in root.glob("skills/*/SKILL.md")),
+        "skill_md_lines": sum(len((root / p).read_text(encoding="utf-8").splitlines())
+                              for p in tl.tracked(root, "skills/*/SKILL.md") if (root / p).is_file()),
         "agent_text_bytes": sum((root / p).stat().st_size for p in tl.text_files(root)),
         "root_instruction_bytes": sum((root / p).stat().st_size for p in ROOT_INSTRUCTIONS),
     }
@@ -50,6 +51,10 @@ class T(unittest.TestCase):
     def test_budgets_never_raised_against_base(self):
         base = base_budgets()
         if base is None:
+            if os.environ.get("GITHUB_ACTIONS") and subprocess.run(
+                ["git", "-C", str(ROOT), "rev-parse", "-q", "--verify", "origin/master"], capture_output=True
+            ).returncode != 0:
+                self.fail("origin/master is missing: check out with fetch-depth 0")
             self.skipTest("origin/master has no tests/budgets.json yet")
         self.assertEqual(raised(json.loads(BUDGETS.read_text()), base), {})
 

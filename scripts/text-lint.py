@@ -3,7 +3,7 @@
 
 Checks (each prints `FAIL <check> <file>:<line> <detail>`; exit 1 on any):
   machine-path  no absolute home path (/Users/<x>, /home/<x>, C:\\Users\\<x>) outside tests/
-  stale-path    no `.cursor/state` (the hooks use `.claude/state`; a line that says "legacy" may name it) and no
+  stale-path    no `.cursor/state` (the hooks use `.claude/state`; "legacy `.cursor/state`" may name it) and no
                 `hooks/hooks.json` as a kit file (Claude Code auto-loads that path; the kit ships hooks/cursor-hooks.json)
   slash-ref     every `/name` in backticks is a kit skill (skills/<name>/SKILL.md) or listed in EXTERNAL below
   doc-index     docs/prompts/README.md and docs/tools/README.md link every NN-*.md next to them
@@ -24,7 +24,7 @@ EXTERNAL = {
 }
 # Append-only decision logs keep old names on purpose.
 HISTORY = {"DECISIONS.md"}
-HOME_PATH = re.compile(r"/Users/[A-Za-z]|/home/[a-z]|C:\\+Users\\+[A-Za-z]")
+HOME_PATH = re.compile(r"(?<![\w/:.-])(?:/Users/[A-Za-z]|/home/[a-z])|C:\\+Users\\+[A-Za-z]")
 SLASH_REF = re.compile(r"`/([a-z][a-z0-9-]*)`")
 INDEXES = ("docs/prompts", "docs/tools")
 
@@ -35,7 +35,8 @@ def tracked(root, *patterns):
 
 
 def text_files(root):
-    return tracked(root, "*.md", "*.mdc", "*.template", "*.mdc.example")
+    """Tracked agent-facing text that exists in the working tree (an unstaged delete is skipped)."""
+    return [p for p in tracked(root, "*.md", "*.mdc", "*.template", "*.mdc.example") if (Path(root) / p).is_file()]
 
 
 def lint(root):
@@ -56,7 +57,7 @@ def lint(root):
         if rel in HISTORY:
             continue
         for n, line in enumerate((root / rel).read_text(encoding="utf-8").splitlines(), 1):
-            if ".cursor/state" in line and "legacy" not in line.lower():
+            if ".cursor/state" in line and not re.search(r"legacy\W+`?\.cursor/state", line, re.I):
                 fails.append(("stale-path", rel, n, "`.cursor/state` -> `.claude/state`"))
             if re.search(r"(?<![\w~.-])hooks/hooks\.json", line):
                 fails.append(("stale-path", rel, n, "`hooks/hooks.json` -> `hooks/cursor-hooks.json`"))

@@ -6,9 +6,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
-ls = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", "*.md", "*.mdc"], capture_output=True, text=True)
+ls = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "--", "*.md", "*.mdc"], capture_output=True, text=True)
 if ls.returncode == 0 and ls.stdout.strip():
-    files = [ROOT / p for p in ls.stdout.splitlines()]
+    files = [ROOT / p for p in ls.stdout.split("\0") if p]
 else:  # not a git checkout (e.g. a release tarball): every markdown file under ROOT
     files = sorted(p for p in ROOT.rglob("*.md*") if p.suffix in (".md", ".mdc") and ".git" not in p.parts)
 bad = []
