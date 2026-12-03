@@ -72,7 +72,7 @@ question the user already answered in the trigger message.
      if it exists), create dir, then `move_agent_to_root` into it **before**
      writing files
 
-2. **Interview depth**
+2. **Interview depth** (check the answer is `1` or `2` before going on)
    - **1 — Minimal**: folder structure + academic `AGENTS.md` / `COURSE.md` +
      ask “where are the slides/PDFs?”
    - **2 — Completo**: everything in 1, plus map PDFs/módulos into `COURSE.md`,
@@ -81,13 +81,13 @@ question the user already answered in the trigger message.
      open slide path exists), point at learning-path / teach playbooks when
      installed
 
-3. **Disciplina** — list folders detected under preferred parent (`~/PUCPR/`)
+3. **Disciplina** — list folders detected under preferred parent (`~/PUCPR/`; verify with `ls`)
    plus **outra** (free text). Seed known names when detectable, e.g.:
    Programação Imperativa, Arquitetura de Banco de Dados, Programação WEB,
    Conectividade em Sistemas Ciberfísicos, Ética, Resolução de Problemas de
    Natureza Discreta.
 
-4. **Work type** (changes scaffold defaults):
+4. **Work type** (changes scaffold defaults; confirm one of the four before step 2):
    - **PBL** → ensure `PBLs/` (or keep existing)
    - **lista** → ensure `Listas/`
    - **prova-prep** → ensure room for cram plan / formativa notes; do not invent exam content
@@ -113,18 +113,18 @@ Never invent a second hook/MCP system inside the course folder. Do not fork ai-m
 
 From kit templates (`templates/faculdade/` or skill-local copies):
 
-1. Ensure work-type dirs exist (`PBLs/`, `Listas/`, `Projeto/`, `.scratch/` as needed) — create empty dirs only; never delete student files
+1. Ensure work-type dirs exist (`PBLs/`, `Listas/`, `Projeto/`, `.scratch/` as needed) — create empty dirs only; never delete student files; verify with `ls`
 2. Create `AGENTS.md` only if absent — continual-learning sections **plus** seed
    pedagogical preference bullets appropriate to the disciplina (PT-first when
-   applicable). Do **not** invent personal grades or secrets
+   applicable). Do **not** invent personal grades or secrets; check with `grep -c '^## Learned' AGENTS.md`
 3. Create `COURSE.md` only if absent (academic project-brain; see template) —
-   include an **Agent skills** table (filled in phase 4)
+   include an **Agent skills** table (filled in phase 4); verify `test -s COURSE.md`
 4. Create a short `README.md` only if absent (how to study in this folder +
-   pointer to official sources + Matt `/teach` as primary study entry)
+   pointer to official sources + Matt `/teach` as primary study entry); check `test -f README.md`
 5. Append faculdade `.gitignore` snippet if missing (ignore `.scratch/` noise,
-   OS junk; do **not** ignore deliverable source the student must hand in)
+   OS junk; do **not** ignore deliverable source the student must hand in); verify with `git check-ignore`
 6. Optionally create `.claude/state/` **only** if the user also wants full
-   agent-repo behavior or already ran `/setup-project` — otherwise skip
+   agent-repo behavior or already ran `/setup-project` — otherwise skip; check with `test -d .claude/state`
 
 Prefer filling gaps over replacing existing `MISSION.md`, `NOTES.md`,
 `Plano-de-Ensino*`, `Modulos/`, `Slides/`, `PBLs/`, `learning-records/`,
@@ -159,9 +159,9 @@ Follow `references/skills-wiring.md`. Summary:
 `/teach` is a different skill (explain code via `/how` + `/why`).
 
 1. **Detect** Matt teach, pstack how/why/teach, and the “wire by default” set
-   in `skills-wiring.md`. Summarize present vs missing.
+   in `skills-wiring.md`. Summarize present vs missing; confirm each with `ls`.
 2. **Write `COURSE.md` → Agent skills** with concrete triggers (PT OK in the
-   trigger column). Always list Matt `/teach` first when present.
+   trigger column). Always list Matt `/teach` first when present; verify with `grep -n teach COURSE.md`.
 3. **Matt teach workspace (depth 2, or user asks):**
    - If `MISSION.md` / `learning-records/` already exist → link only; do not
      clobber; say “continue with `/teach`”
@@ -170,6 +170,7 @@ Follow `references/skills-wiring.md`. Summary:
      optional `NOTES.md` / `RESOURCES.md` placeholders — **never** generate
      full `lessons/*.html` during setup
    - Depth 1: document only; do not create teach stubs unless user asks
+   - Check: `ls MISSION.md learning-records` shows only what existed or was approved
 4. **Also document when present (do not auto-run):**
    - `grilling` / `grill-me` — stress-test plano de estudo / abordagem de PBL
    - `grill-with-docs` + `domain-modeling` — cursos de modelagem (ex. BD)
@@ -181,12 +182,13 @@ Follow `references/skills-wiring.md`. Summary:
    - `create-learning-path` — oferecer em **prova-prep**
    - pstack `how` / `why` / `teach` — explicar código/exemplo
    - pstack `recall` — “onde parei nesta disciplina?”
+   - Check: each listed skill is installed (`ls`) before it enters `COURSE.md`
 5. **Skip by default** (see skills-wiring): `implement`, `to-spec`, `simplify`,
    issue tracker Matt, `poteto-mode`/`arena`/`swarm`/`interrogate`, full
-   `principle-*` list — point heavy eng at `/setup-project` instead
+   `principle-*` list — point heavy eng at `/setup-project` instead; verify none of them is in `COURSE.md`
 6. **Default: no GitHub issue tracker.** Only if user insists, delegate to
-   `/setup-matt-pocock-skills` / `/setup-project` phase 4
-7. Optional `pucpr-canvas`: detect only; never fake
+   `/setup-matt-pocock-skills` / `/setup-project` phase 4; check `docs/agents/` was not created
+7. Optional `pucpr-canvas`: detect only (check with `ls`); never fake
 
 ### 5. Continual-learning ready
 
@@ -212,21 +214,21 @@ disciplina facts and user answers from this interview.
 Encode in `AGENTS.md` (and optionally one short local rule file **only if**
 depth 2 and user asks):
 
-1. **No full PBL/prova solution** — guide the next step only
-2. **Official sources first** — `Modulos/*.pdf`, `Slides/`, enunciados in `PBLs/`
-3. **PT-first** when the disciplina materials are PT
+1. **No full PBL/prova solution** — guide the next step only; check `grep -n 'PBL' AGENTS.md` shows the rule
+2. **Official sources first** — `Modulos/*.pdf`, `Slides/`, enunciados in `PBLs/`; verify the paths exist
+3. **PT-first** when the disciplina materials are PT; confirm the language of the materials, then write the rule in `AGENTS.md`
 4. **Hand-in checklist** (surface in Done report and `COURSE.md`):
    - deliverable paths are files, not empty folder shells mistaken for sources
    - flatten when the LMS expects a flat zip
    - `gcc` / language check when applicable
-5. Respect user scope corrections over plano wording alone when studying for exams
+5. Respect user scope corrections over plano wording alone when studying for exams; check `AGENTS.md` for the bullet
 
 ### 7. Optional smoke (depth 2 or when user asks)
 
 Offer, do not force:
 
 1. Confirm slide/PDF paths exist (`test -f` / list dir)
-2. Toolchain sniff when relevant (`gcc --version`, `node -v`, etc.)
+2. Toolchain sniff when relevant (`gcc --version`, `node -v`, etc.); expect a version string
 3. If `/setup-project` was also applied: optional codebase-memory
    pings; if ai-memory is in play, confirm loopback `/mcp` → 405 or note repair via `/setup-ai-memory`
    (delegate; do not duplicate those instructions here)
@@ -254,6 +256,14 @@ Always end with a compact checklist:
 - Next: `/teach` (Matt) for study sessions; pstack `/how`/`/teach` for code
   explain; `/setup-project` if full Cursor stack still missing
 ```
+
+Check: each line comes from a step result, none guessed.
+
+## Failures
+
+- `~/PUCPR` does not exist → ask for the parent folder; never create it silently.
+- `COURSE.md` already exists → keep it, add only the missing sections, and say so in the report.
+- `move_agent_to_root` fails after creating the folder → stop and ask the user to open that folder.
 
 ## Guardrails
 

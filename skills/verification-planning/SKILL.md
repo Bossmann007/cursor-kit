@@ -50,7 +50,7 @@ Name:
 - which boundary the behavior crosses
 - which failure would matter most
 
-**Done when:** claim, uncertainty, and important failure modes are concrete.
+**Done when:** claim, uncertainty, and important failure modes are concrete and written into `.claude/state/checkpoint.json`.
 
 ### 2. Design the evidence path
 
@@ -60,13 +60,15 @@ state transitions, invariants, boundaries, artifacts, repeat/reverse ability.
 Generate alternatives before choosing. Prefer the path that yields a
 trustworthy conclusion with proportionate cost and safety.
 
-**Done when:** preferred path + known limits + a weaker/stronger fallback exist.
+**Done when:** preferred path + known limits + a weaker/stronger fallback exist and are listed in `tests`.
 
 ### 3. Set a verification budget
 
 List distinct claims. Assign one owner (agent step or command) per claim.
 Choose the minimum non-duplicative evidence. Reuse evidence only while code,
 inputs, environment, and state stay valid. Required repo/CI checks still apply.
+
+**Done when:** every claim has one owner and one command in `tests`.
 
 ### 4. Create a verification affordance when needed
 
@@ -77,6 +79,8 @@ for an agent (fixture, demo script, assert, narrow probe).
 Treat the affordance as part of the evidence path, not an automatic product
 feature. Decide temporary vs durable before building. Ask before new
 dependencies or persistent diagnostic surfaces.
+
+**Done when:** one `command` shows the state you need, and the affordance is marked temporary or durable.
 
 ### 5. Make the path runnable
 
@@ -92,6 +96,8 @@ After implementation, follow the planned path. Report whether each claim was
 uncertainty. No completion claims without fresh evidence (same spirit as
 superpowers verification-before-completion).
 
+**Done when:** every claim is marked `established`, `limited` or `refuted` with fresh command output.
+
 ## Output (compact)
 
 ```text
@@ -101,6 +107,11 @@ Evidence path: <commands / checks / affordance>
 Budget: <min checks; what skipped and why>
 Status: established | limited | refuted | not-run-yet
 ```
+
+## Failures
+
+- No existing command covers the claim → build the smallest affordance (step 4) and record its command in `tests`.
+- The evidence disagrees with the claim → mark it `refuted`, fix the code, rerun the same path.
 
 ## Compose with
 

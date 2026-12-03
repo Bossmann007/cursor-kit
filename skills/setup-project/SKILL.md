@@ -65,17 +65,19 @@ Summarize what was OK vs repaired in one short block before continuing.
 
 From kit templates (`AGENTS.md.template`, `PROJECT.md.template`, `state/checkpoint.json.example`, `gitignore.snippet`):
 
-1. Ensure `.claude/state/` exists
-2. Create `AGENTS.md` only if absent — continual-learning sections only:
+1. Ensure `.claude/state/` exists; verify with `test -d`
+2. Create `AGENTS.md` only if absent — continual-learning sections only; check with `grep -c '^## Learned'` (expect 2):
    - `## Learned User Preferences`
    - `## Learned Workspace Facts`
-3. Create `PROJECT.md` only if absent
-4. Create `.claude/state/checkpoint.json` only if absent
-5. Append kit gitignore snippet if `checkpoint.json` ignore is missing
+3. Create `PROJECT.md` only if absent; verify with `test -s PROJECT.md`
+4. Create `.claude/state/checkpoint.json` only if absent; check it parses with `python3 -m json.tool`
+5. Append kit gitignore snippet if `checkpoint.json` ignore is missing; verify with `git check-ignore .claude/state/checkpoint.json`
 
 Prefer the kit's `install.sh` when the machine has `~/Projects/cursor-kit` linked; otherwise copy the same files from this plugin repo root.
 
 Do **not** copy global `~/.cursor/rules` into the project.
+
+Check: `git status --short` lists only the files above.
 
 ### 3. Project brain
 
@@ -87,6 +89,8 @@ If `PROJECT.md` is still template-empty, or the user said yes to filling it:
 
 Depth **1**: ask before filling an existing non-empty `PROJECT.md`.
 Depth **2**: fill/refresh from manifests unless the user declines.
+
+Check: every command in `PROJECT.md` exists in a manifest; confirm with `grep`.
 
 ### 4. Matt Pocock engineering config
 
@@ -108,6 +112,8 @@ Document for the user (do not invent secrets):
 - Incremental index: `.cursor/hooks/state/continual-learning-index.json` (created by the plugin when it runs)
 
 Do not invent learned bullets during setup.
+
+Check: `grep -c '^## Learned' AGENTS.md` prints 2.
 
 ### 6. Team-kit + pstack reminders
 
@@ -140,32 +146,32 @@ report only.
 
 If interview depth is **2** and the repo looks JS/TS (`package.json` with js/ts tooling, or `*.ts`/`*.tsx` dominant):
 
-1. Ask whether to install **measure-only** quality gates from `templates/quality-gates/` (recommended default when no ESLint max-lines rule exists).
-2. If yes, follow kit `docs/prompts/05-quality-gates-install.md` (copy templates, adapt paths, run measure, **do not autofix**).
-3. Always point to kit `docs/02-playbook-onboarding.md` and `docs/tools/05-quality-gates.md`.
-4. If not JS/TS, one line: quality-gates templates are N/A; document whatever gate the stack uses in `PROJECT.md`.
-5. If the target repo will be used from Cursor **Projects** (Cloud) and has no `.cursor/environment.json`, offer to copy kit `templates/cloud/environment.json` → `.cursor/environment.json` so Builds install kit skills on the VM (see `docs/tools/09-cloud-projects.md`).
+1. Ask whether to install **measure-only** quality gates from `templates/quality-gates/` (recommended default when no ESLint max-lines rule exists); check first with `ls .eslintrc*`.
+2. If yes, follow kit `docs/prompts/05-quality-gates-install.md` (copy templates, adapt paths, run measure, **do not autofix**); confirm the measure command runs and exits.
+3. Always point to kit `docs/02-playbook-onboarding.md` and `docs/tools/05-quality-gates.md`; verify both paths exist.
+4. If not JS/TS, one line: quality-gates templates are N/A; document whatever gate the stack uses in `PROJECT.md` and check the line landed with `grep`.
+5. If the target repo will be used from Cursor **Projects** (Cloud) and has no `.cursor/environment.json`, offer to copy kit `templates/cloud/environment.json` → `.cursor/environment.json` so Builds install kit skills on the VM (see `docs/tools/09-cloud-projects.md`); verify with `test -f .cursor/environment.json`.
 
 ### 6c. ai-memory companion — arrumar (always check; install on depth 2)
 
 Part of stack setup. Delegate to `/setup-ai-memory` — do not reimplement upstream.
 
-1. **Always (depth 1 + 2):** if companion is installed but broken (no binary, server down, MCP missing, or hooks wiped), **repair** via `/setup-ai-memory` / `scripts/install-ai-memory.sh`. After repair, confirm kit hooks still present (`./sync-hooks.sh` is merge-safe).
-2. **Depth 2 only:** if companion was never installed, **install** it (recommended default on this stack; user may decline once). Point at `docs/prompts/07-ai-memory-wire.md` + `docs/tools/10-ai-memory.md`.
-3. **Depth 1:** if never installed, one line: long-horizon wiki skipped; use depth 2 or `/setup-ai-memory` later.
-4. Reminder: new Cursor repos auto-capture once companion is healthy — no per-repo reinstall. Optional `.ai-memory.toml` only if the user wants custom workspace/project naming.
+1. **Always (depth 1 + 2):** if companion is installed but broken (no binary, server down, MCP missing, or hooks wiped), **repair** via `/setup-ai-memory` / `scripts/install-ai-memory.sh`. After repair, confirm kit hooks still present (`./sync-hooks.sh` is merge-safe; check `grep -c ai-memory ~/.cursor/hooks.json`).
+2. **Depth 2 only:** if companion was never installed, **install** it (recommended default on this stack; user may decline once). Point at `docs/prompts/07-ai-memory-wire.md` + `docs/tools/10-ai-memory.md`; verify with the step 4 checks of `/setup-ai-memory`.
+3. **Depth 1:** if never installed, one line: long-horizon wiki skipped; use depth 2 or `/setup-ai-memory` later (check: `command -v ai-memory`).
+4. Reminder: new Cursor repos auto-capture once companion is healthy — no per-repo reinstall. Optional `.ai-memory.toml` only if the user wants custom workspace/project naming; check it with `cat`.
 5. **Seed the new project (all depths, when ai-memory is healthy):** run `~/Projects/cursor-kit/scripts/seed-project.sh <repo>`. It installs the ai-memory routing snippet + managed skills into the repo (`install-instructions --compact`), applies the cross-project **profile** as a managed block via `ai-memory profile apply` (no-op until >=2 projects share a habit), and, only with `AI_MEMORY_BOOTSTRAP=1` on an existing git repo and user consent (sends repo text to the configured LLM), runs `ai-memory bootstrap`. Handoff/brief delivery at SessionStart needs no repo step.
-6. Keep AGENTS / PROJECT / checkpoint authoritative. Report: OK | repaired | installed | declined | N/A (non-macOS / blocked).
+6. Keep AGENTS / PROJECT / checkpoint authoritative; verify with `git diff --stat` that nothing else changed. Report: OK | repaired | installed | declined | N/A (non-macOS / blocked).
 
 Do not reinvent matt-pocock, pstack, or ai-memory core here.
 
 ### 7. Optional smoke (depth 2 or when user asks)
 
-Offer, do not force:
+Offer, do not force. Done when each offered check printed its result:
 
-1. `codebase-memory` `index_repository` / `list_projects` for this root
-2. If ai-memory wired: `curl` loopback `/mcp` → 405, or MCP `memory_status`
-3. Point at kit smoke A/B/C in `docs/02-playbook-onboarding.md` (continue / PROJECT decision / failure retry)
+1. `codebase-memory` `index_repository` / `list_projects` for this root; confirm the root is listed
+2. If ai-memory wired: `curl` loopback `/mcp` → 405, or MCP `memory_status`; check the code
+3. Point at kit smoke A/B/C in `docs/02-playbook-onboarding.md` (continue / PROJECT decision / failure retry); verify the file exists
 
 ### 8. Done report
 
@@ -187,6 +193,14 @@ Always end with a compact checklist:
 - External inventory: docs/EXTERNAL-COMPONENTS.md
 - Next: reload window if MCP/plugins changed; then normal work (or `/poteto-mode` for non-trivial)
 ```
+
+Check: each line comes from a step result, none guessed.
+
+## Failures
+
+- `~/.cursor/hooks.json` has no kit hooks → run `./sync-hooks.sh` (merge-safe) and recheck step 1.
+- `curl` to `/mcp` does not return 405 → repair through `/setup-ai-memory`, then rerun the check.
+- `move_agent_to_root` fails after `git init` → stop and ask the user to open the new folder.
 
 ## Guardrails
 
