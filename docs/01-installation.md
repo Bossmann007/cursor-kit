@@ -6,7 +6,7 @@ Referência rápida. Para o caminho narrado, use o [playbook](02-playbook-onboar
 
 ```bash
 cd ~/Projects
-git clone https://github.com/Bossmann007/cursor-kit.git
+git clone https://github.com/Bossmann007/estack.git
 ```
 
 O repo vive direto em `~/Projects` (sem symlink). Não commite paths da sua máquina em templates públicos.
@@ -18,7 +18,7 @@ Copie o padrão de [`mcp.json.template`](../mcp.json.template) para `~/.cursor/m
 ## 3. Hooks do kit → `~/.cursor`
 
 ```bash
-~/Projects/cursor-kit/sync-hooks.sh
+~/Projects/estack/sync-hooks.sh
 # Windows: ~\cursor-kit\sync-hooks.ps1
 ```
 
@@ -26,7 +26,7 @@ Isto copia `hooks/*.py` para `~/.cursor/hooks/` **e** gera `~/.cursor/hooks.json
 
 ## 4. Plugin cursor-kit + rules + skills
 
-Cursor **rejeita** symlink em `~/.cursor/plugins/local/` cujo target fica **fora** dessa pasta (log: `loadUserLocalPlugin cursor-kit rejected: symlink target … is outside …/plugins/local`). Não use `ln -sfn ~/Projects/cursor-kit ~/.cursor/plugins/local/cursor-kit` se o clone vive em `~/Projects/` ou similar.
+Cursor **rejeita** symlink em `~/.cursor/plugins/local/` cujo target fica **fora** dessa pasta (log: `loadUserLocalPlugin cursor-kit rejected: symlink target … is outside …/plugins/local`). Não use `ln -sfn ~/Projects/estack ~/.cursor/plugins/local/cursor-kit` se o clone vive em `~/Projects/` ou similar.
 
 Opção A — sync (clone fica onde está; re-rode após mudar skills/rules/hooks):
 
@@ -34,13 +34,13 @@ Opção A — sync (clone fica onde está; re-rode após mudar skills/rules/hook
 mkdir -p ~/.cursor/plugins/local
 rsync -a --delete \
   --exclude '.git/' --exclude '__pycache__/' --exclude 'node_modules/' \
-  ~/Projects/cursor-kit/ ~/.cursor/plugins/local/cursor-kit/
+  ~/Projects/estack/ ~/.cursor/plugins/local/cursor-kit/
 ```
 
 Opção B — desenvolver o plugin in-place (target dentro de `plugins/local`):
 
 ```bash
-# o plugin local é uma cópia (rsync) de ~/Projects/cursor-kit, não um symlink:
+# o plugin local é uma cópia (rsync) de ~/Projects/estack, não um symlink:
 #   ~/.cursor/plugins/local/cursor-kit
 ```
 
@@ -49,7 +49,7 @@ O plugin declara `skills/`, `rules/` e `hooks/cursor-hooks.json`. Rules do kit (
 Opcional (espelho global, se preferir rules fora do plugin):
 
 ```bash
-~/Projects/cursor-kit/sync-rules.sh
+~/Projects/estack/sync-rules.sh
 # Windows: ~\cursor-kit\sync-rules.ps1
 ```
 
@@ -81,7 +81,7 @@ Preferível. `/setup-project` no chat do Cursor.
 Fallback:
 
 ```bash
-~/Projects/cursor-kit/install.sh /ABS/PATH/TO/your-repo
+~/Projects/estack/install.sh /ABS/PATH/TO/your-repo
 ```
 
 ## 7. Aba Projects (Cloud)

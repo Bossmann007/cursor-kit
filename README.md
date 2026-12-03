@@ -9,7 +9,7 @@
 
 # Cursor Kit
 
-**Repo:** [Bossmann007/cursor-kit](https://github.com/Bossmann007/cursor-kit) · companion opcional [ai-memory](https://github.com/akitaonrails/ai-memory)
+**Repo:** [Bossmann007/estack](https://github.com/Bossmann007/estack) · companion opcional [ai-memory](https://github.com/akitaonrails/ai-memory)
 
 Stack para desenvolvimento com agentes. **Claude Code é o agente principal**; Cursor, Codex e Gemini são suportados via `./sync-all.sh`. Templates, hooks, memória e o orquestrador `/setup-project`. Memória de longo prazo (wiki/handoff) é companion via `/setup-ai-memory`.
 
@@ -30,7 +30,7 @@ Não inclui Obsidian, Graphify visual, agent-browser nem proxy CLI tipo RTK. Lim
 ## Instalação rápida (Claude Code, Cursor, Codex)
 
 ```bash
-cd ~/Projects/cursor-kit && ./sync-all.sh   # TOOLS="claude cursor codex gemini" para escolher
+cd ~/Projects/estack && ./sync-all.sh   # TOOLS="claude cursor codex gemini" para escolher
 ```
 
 ## Atalhos depois do onboarding
@@ -65,9 +65,9 @@ Cursor rejeita symlink cujo target fica fora de `~/.cursor/plugins/local/`. Sync
 
 ```bash
 rsync -a --delete --exclude '.git/' --exclude '__pycache__/' \
-  ~/Projects/cursor-kit/ ~/.cursor/plugins/local/cursor-kit/
-~/Projects/cursor-kit/sync-hooks.sh
-~/Projects/cursor-kit/sync-rules.sh   # opcional se o plugin já carrega rules/
+  ~/Projects/estack/ ~/.cursor/plugins/local/cursor-kit/
+~/Projects/estack/sync-hooks.sh
+~/Projects/estack/sync-rules.sh   # opcional se o plugin já carrega rules/
 # depois: Developer → Reload Window
 ```
 
@@ -76,7 +76,7 @@ Branch de trabalho pessoal (Enzo). `enzo`. Default do repo continua `master` at�
 ## Testes do kit
 
 ```bash
-python -m unittest discover -s ~/Projects/cursor-kit/tests
+python -m unittest discover -s ~/Projects/estack/tests
 ```
 
 ## Licença

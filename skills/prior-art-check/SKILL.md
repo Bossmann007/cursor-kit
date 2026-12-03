@@ -35,7 +35,7 @@ Goal: do not build what already exists, better and maintained. Search cheap laye
    - **Connectors:** connected ones are the `mcp__claude_ai_<Name>__*` tools and the "claude.ai <Name>" servers awaiting
      authentication in this session. Registry: ToolSearch `select:mcp__mcp-registry__search_mcp_registry,mcp__mcp-registry__suggest_connectors,mcp__mcp-registry__list_connectors`.
    - **Skills:** installed ones are in the session's skill list and `~/.claude/skill-index.md` (layer 1). ToolSearch `select:SearchSkills`.
-   - **Plugins:** offline catalog with installs and **always-on token cost per turn**: `python3 ~/Projects/cursor-kit/scripts/find-plugins.py <keywords> -n 8`.
+   - **Plugins:** offline catalog with installs and **always-on token cost per turn**: `python3 ~/Projects/estack/scripts/find-plugins.py <keywords> -n 8`.
      Installed: `claude plugin list`; cost and components: `claude plugin details <name>`. ToolSearch `select:SearchPlugins`.
      Prefer high installs, low always-on cost.
    - **OpenBot marketplace** (Enzo's bots install from it): OpenBot > Marketplace > Apps and [openbot.run/plugins](https://openbot.run/plugins). Read only.
@@ -43,7 +43,7 @@ Goal: do not build what already exists, better and maintained. Search cheap laye
 4. **Curated awesome lists:** [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code), [BehiSecc/awesome-claude-skills](https://github.com/BehiSecc/awesome-claude-skills), [ComposioHQ/awesome-claude-skills](https://github.com/ComposioHQ/awesome-claude-skills) and [webfuse-com/awesome-claude](https://github.com/webfuse-com/awesome-claude). Grep the README instead of reading it:
    `gh api repos/<owner>/<repo>/readme --jq .content | base64 -d | grep -i -E "<keywords>"`
    **[awesomeclaude.ai](https://awesomeclaude.ai/)**, every sitemap page, cached 7 days ([awesome-claude-code](https://awesomeclaude.ai/awesome-claude-code) is the visual directory of hesreallyhim's list):
-   `python3 ~/Projects/cursor-kit/scripts/find-awesomeclaude.py <keywords>` prints matching lines, nearby GitHub repos and skipped pages.
+   `python3 ~/Projects/estack/scripts/find-awesomeclaude.py <keywords>` prints matching lines, nearby GitHub repos and skipped pages.
    When the need is a Claude Code extension (skill, hook, command, subagent, plugin, MCP), run this layer even if an earlier layer found a candidate.
    **Hermes Agent catalogs** (NousResearch, MIT): [skills](https://hermes-agent.nousresearch.com/docs/skills) and
    [plugins](https://hermes-agent.nousresearch.com/docs/plugins) docs, with sources in `NousResearch/hermes-agent`

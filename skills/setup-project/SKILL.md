@@ -17,7 +17,7 @@ disable-model-invocation: false
 Orchestrate one coherent per-repo setup on top of the global Cursor environment.
 Compose existing skills and templates — do not rewrite them inline.
 
-Canonical kit root: `~/Projects/cursor-kit` (the git checkout itself, no symlink).
+Canonical kit root: `~/Projects/estack` (the git checkout itself, no symlink).
 If missing, resolve from the plugin/repo path that contains `AGENTS.md.template`.
 
 Read `references/layers.md` before writing files so global vs per-repo stays clear.
@@ -48,7 +48,7 @@ If the user already stated mode/depth in the trigger message, skip the matching 
 
 ### 1. Global pré-check (repair only if broken)
 
-On Claude Code the table below maps to: MCP → `claude mcp list` (codebase-memory, context7, ai-memory); hooks → `~/.claude/settings.json`; pstack/superpowers → `claude plugin list`. Repair any tool in one go with `~/Projects/cursor-kit/sync-all.sh` (merge-safe). Cursor-only paths (`~/.cursor/...`) apply when Cursor is the active tool.
+On Claude Code the table below maps to: MCP → `claude mcp list` (codebase-memory, context7, ai-memory); hooks → `~/.claude/settings.json`; pstack/superpowers → `claude plugin list`. Repair any tool in one go with `~/Projects/estack/sync-all.sh` (merge-safe). Cursor-only paths (`~/.cursor/...`) apply when Cursor is the active tool.
 
 Check, do not duplicate:
 
@@ -73,7 +73,7 @@ From kit templates (`AGENTS.md.template`, `PROJECT.md.template`, `state/checkpoi
 4. Create `.claude/state/checkpoint.json` only if absent; check it parses with `python3 -m json.tool`
 5. Append kit gitignore snippet if `checkpoint.json` ignore is missing; verify with `git check-ignore .claude/state/checkpoint.json`
 
-Prefer the kit's `install.sh` when the machine has `~/Projects/cursor-kit` linked; otherwise copy the same files from this plugin repo root.
+Prefer the kit's `install.sh` when the machine has `~/Projects/estack` linked; otherwise copy the same files from this plugin repo root.
 
 Do **not** copy global `~/.cursor/rules` into the project.
 
@@ -160,7 +160,7 @@ Part of stack setup. Delegate to `/setup-ai-memory` — do not reimplement upstr
 2. **Depth 2 only:** if companion was never installed, **install** it (recommended default on this stack; user may decline once). Point at `docs/prompts/07-ai-memory-wire.md` + `docs/tools/10-ai-memory.md`; verify with the step 4 checks of `/setup-ai-memory`.
 3. **Depth 1:** if never installed, one line: long-horizon wiki skipped; use depth 2 or `/setup-ai-memory` later (check: `test -x ~/Applications/ai-memory/ai-memory || command -v ai-memory`).
 4. Reminder: new Cursor repos auto-capture once companion is healthy — no per-repo reinstall. Optional `.ai-memory.toml` only if the user wants custom workspace/project naming; check it with `cat`.
-5. **Seed the new project (all depths, when ai-memory is healthy):** run `~/Projects/cursor-kit/scripts/seed-project.sh <repo>`. It installs the ai-memory routing snippet + managed skills into the repo (`install-instructions --compact`), applies the cross-project **profile** as a managed block via `ai-memory profile apply` (no-op until >=2 projects share a habit), and, only with `AI_MEMORY_BOOTSTRAP=1` on an existing git repo and user consent (sends repo text to the configured LLM), runs `ai-memory bootstrap`. Handoff/brief delivery at SessionStart needs no repo step.
+5. **Seed the new project (all depths, when ai-memory is healthy):** run `~/Projects/estack/scripts/seed-project.sh <repo>`. It installs the ai-memory routing snippet + managed skills into the repo (`install-instructions --compact`), applies the cross-project **profile** as a managed block via `ai-memory profile apply` (no-op until >=2 projects share a habit), and, only with `AI_MEMORY_BOOTSTRAP=1` on an existing git repo and user consent (sends repo text to the configured LLM), runs `ai-memory bootstrap`. Handoff/brief delivery at SessionStart needs no repo step.
 6. Keep AGENTS / PROJECT / checkpoint authoritative; verify with `git status --short` that you added no new (`??`) file beyond what this skill created. Report: OK | repaired | installed | declined | N/A (non-macOS / blocked).
 
 Do not reinvent matt-pocock, pstack, or ai-memory core here.

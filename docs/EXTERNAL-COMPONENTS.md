@@ -39,7 +39,7 @@ On desktop with the plugin installed, keep `~/.cursor/skills/` empty and do **no
 ```bash
 # Desktop (preferred): sync repo → local plugin, then Reload Window
 rsync -a --delete --exclude '.git/' --exclude '__pycache__/' \
-  ~/Projects/cursor-kit/ ~/.cursor/plugins/local/cursor-kit/
+  ~/Projects/estack/ ~/.cursor/plugins/local/cursor-kit/
 
 # Cloud / Projects VM only (no plugin): copy skills → ~/.cursor/skills inside the VM
 ./scripts/install-cloud-skills.sh
