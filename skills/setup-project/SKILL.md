@@ -66,7 +66,7 @@ Summarize what was OK vs repaired in one short block before continuing.
 From kit templates (`AGENTS.md.template`, `PROJECT.md.template`, `state/checkpoint.json.example`, `gitignore.snippet`):
 
 1. Ensure `.claude/state/` exists; verify with `test -d`
-2. Create `AGENTS.md` only if absent — continual-learning sections only; check with `grep -c '^## Learned'` (expect 2):
+2. Create `AGENTS.md` only if absent — continual-learning sections only; if you created it, check with `grep -c '^## Learned'` (expect 2):
    - `## Learned User Preferences`
    - `## Learned Workspace Facts`
 3. Create `PROJECT.md` only if absent; verify with `test -s PROJECT.md`
@@ -77,7 +77,7 @@ Prefer the kit's `install.sh` when the machine has `~/Projects/cursor-kit` linke
 
 Do **not** copy global `~/.cursor/rules` into the project.
 
-Check: `git status --short` shows no file beyond the ones above.
+Check: `git status --short` shows no new (`??`) file beyond the ones above; it may still list changes you did not make.
 
 ### 3. Project brain
 
@@ -113,7 +113,7 @@ Document for the user (do not invent secrets):
 
 Do not invent learned bullets during setup.
 
-Check: `grep -c '^## Learned' AGENTS.md` prints 2.
+If this run created `AGENTS.md`, check: `grep -c '^## Learned' AGENTS.md` prints 2.
 
 ### 6. Team-kit + pstack reminders
 
@@ -161,7 +161,7 @@ Part of stack setup. Delegate to `/setup-ai-memory` — do not reimplement upstr
 3. **Depth 1:** if never installed, one line: long-horizon wiki skipped; use depth 2 or `/setup-ai-memory` later (check: `test -x ~/Applications/ai-memory/ai-memory || command -v ai-memory`).
 4. Reminder: new Cursor repos auto-capture once companion is healthy — no per-repo reinstall. Optional `.ai-memory.toml` only if the user wants custom workspace/project naming; check it with `cat`.
 5. **Seed the new project (all depths, when ai-memory is healthy):** run `~/Projects/cursor-kit/scripts/seed-project.sh <repo>`. It installs the ai-memory routing snippet + managed skills into the repo (`install-instructions --compact`), applies the cross-project **profile** as a managed block via `ai-memory profile apply` (no-op until >=2 projects share a habit), and, only with `AI_MEMORY_BOOTSTRAP=1` on an existing git repo and user consent (sends repo text to the configured LLM), runs `ai-memory bootstrap`. Handoff/brief delivery at SessionStart needs no repo step.
-6. Keep AGENTS / PROJECT / checkpoint authoritative; verify with `git diff --stat` that nothing else changed. Report: OK | repaired | installed | declined | N/A (non-macOS / blocked).
+6. Keep AGENTS / PROJECT / checkpoint authoritative; verify with `git status --short` that you added no new (`??`) file beyond what this skill created. Report: OK | repaired | installed | declined | N/A (non-macOS / blocked).
 
 Do not reinvent matt-pocock, pstack, or ai-memory core here.
 
@@ -199,7 +199,7 @@ Check: each line comes from a step result, none guessed.
 ## Failures
 
 - `~/.cursor/hooks.json` has no kit hooks → run `./sync-hooks.sh` (merge-safe) and recheck step 1.
-- `curl` to `/mcp` does not return 405 (or 401 with auth) → repair through `/setup-ai-memory`, then rerun the check.
+- `curl` to `/mcp` does not return the healthy code from the `/setup-ai-memory` step 1 table → repair through `/setup-ai-memory`, then rerun the check.
 - `move_agent_to_root` fails after `git init` → stop and ask the user to open the new folder.
 
 ## Guardrails

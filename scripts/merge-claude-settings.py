@@ -7,16 +7,41 @@ Every command hook without a timeout (kit or not, e.g. ai-memory) gets DEFAULT_T
 "" matches everything anyway and is ignored on events without matcher support.
 usage: merge-claude-settings.py --kit KIT.json --existing SETTINGS.json --out OUT.json
 """
-import argparse, json, pathlib
+import argparse, json, pathlib, shlex
 
 KIT = ("checkpoint-session.py", "track-edits.py", "tool-failure.py", "checkpoint-stop.py",
        "backup-before-edit.py", "recommend-needs-source.py")  # tests check every template hook is listed
+# Hook scripts earlier kit versions installed and this one dropped or renamed. Kept only so a merge cleans old
+# installs: matched by script basename, removed from every event, never re-added.
+LEGACY = ("token-engine-session.py", "te-filter-output.py", "compress-tool-output.py")
 DEFAULT_TIMEOUT = 10
 SESSION_END_TIMEOUT = 2
 
 def is_kit(group):
     return any(h.get("command", "").strip().endswith(KIT) or any(k in h.get("command", "") for k in KIT)
                for h in group.get("hooks", []))
+
+def command_names(command):
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        tokens = command.split()
+    return {pathlib.PurePath(t).name for t in tokens}
+
+def drop_legacy(hooks):
+    """Remove LEGACY hooks from every event; drop groups and events that end up empty."""
+    for event in list(hooks):
+        groups = []
+        for g in hooks[event]:
+            kept = [h for h in g.get("hooks", []) if not command_names(h.get("command", "")) & set(LEGACY)]
+            if len(kept) == len(g.get("hooks", [])):
+                groups.append(g)
+            elif kept:
+                groups.append({**g, "hooks": kept})
+        if groups or not hooks[event]:
+            hooks[event] = groups
+        else:
+            del hooks[event]
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--kit", required=True); ap.add_argument("--existing", required=True); ap.add_argument("--out", required=True)
@@ -25,6 +50,7 @@ kit = json.loads(pathlib.Path(a.kit).read_text())
 ex_path = pathlib.Path(a.existing)
 cur = json.loads(ex_path.read_text()) if ex_path.is_file() and ex_path.read_text().strip() else {}
 hooks = cur.setdefault("hooks", {})
+drop_legacy(hooks)
 for event, groups in kit["hooks"].items():
     keep = [g for g in hooks.get(event, []) if not is_kit(g)]
     hooks[event] = keep + groups

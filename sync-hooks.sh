@@ -6,6 +6,8 @@ DST="${HOME}/.cursor/hooks"
 mkdir -p "$DST"
 cp "$SRC"/*.py "$DST"/
 chmod +x "$DST"/*.py
+# Hook scripts earlier kit versions installed and this one dropped or renamed (exact names only).
+rm -f "$DST/token-engine-session.py" "$DST/te-filter-output.py" "$DST/compress-tool-output.py"
 
 # Install global hooks.json from template with resolved hooks dir (no machine paths in git).
 # MERGE-SAFE: preserves non-kit companion commands (ai-memory, rtk, …).

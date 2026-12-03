@@ -20,8 +20,18 @@
 
 ## Upgrading an existing install
 
-- The session hook is now `checkpoint-session.py`; its `CLAUDE_DISABLED_HOOKS` key is `checkpoint-session`.
-- Sync only adds: hooks and MCP servers the kit dropped stay in `~/.claude/settings.json`, `~/.cursor/hooks.json` and the client MCP configs until you remove them (`claude mcp remove <name>`, or edit the file). Delete the stale scripts under `~/.claude/hooks` and `~/.cursor/hooks` too.
+The session hook is now `checkpoint-session.py`; its `CLAUDE_DISABLED_HOOKS` key is `checkpoint-session`.
+
+Cleaned by sync (exact names only; the merge scripts keep a `LEGACY` list of them for this):
+
+- `sync-claude.sh` / `sync-all.sh`: `merge-claude-settings.py` drops the old session, output-filter and compress hooks from every event of `~/.claude/settings.json` (other hooks, even in the same group, stay), and `sync-claude.sh` deletes their three scripts from `~/.claude/hooks`.
+- `sync-hooks.sh` / `.ps1`: `merge-hooks-json.py` does the same for `~/.cursor/hooks.json`, and the sync deletes the scripts from `~/.cursor/hooks`.
+- `sync-rules.sh` / `.ps1` delete `~/.cursor/rules/token-engine.mdc`. `sync-all.sh` does not run `sync-rules`, so run it once if you use the global Cursor rules.
+
+Stays manual:
+
+- The `token-engine` MCP server: `claude mcp remove token-engine`, and delete its entry from `~/.cursor/mcp.json` (and from the Codex and Gemini configs if you added it there). Sync only adds MCP servers.
+- `skills/digest-files/scripts/digest.sh` no longer looks for `markitdown` in the token-engine venv: put `markitdown` on `PATH` or set `$MARKITDOWN`.
 
 ## Deprecation
 

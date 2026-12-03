@@ -10,6 +10,8 @@ if [[ ! -d "$SRC" ]]; then
   exit 1
 fi
 cp "$SRC"/*.mdc "$DST"/
+# A rule earlier kit versions installed and this one dropped (exact name only).
+rm -f "$DST/token-engine.mdc"
 echo "Synced rules to $DST"
 
 PSTACK_EXAMPLE="${ROOT}/templates/pstack/pstack-models.mdc.example"

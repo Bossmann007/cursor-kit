@@ -87,7 +87,7 @@ question the user already answered in the trigger message.
    Conectividade em Sistemas Ciberfísicos, Ética, Resolução de Problemas de
    Natureza Discreta.
 
-4. **Work type** (changes scaffold defaults; confirm one of the four before step 2):
+4. **Work type** (changes scaffold defaults; confirm one of the four before phase 2 (scaffold)):
    - **PBL** → ensure `PBLs/` (or keep existing)
    - **lista** → ensure `Listas/`
    - **prova-prep** → ensure room for cram plan / formativa notes; do not invent exam content
@@ -116,7 +116,7 @@ From kit templates (`templates/faculdade/` or skill-local copies):
 1. Ensure work-type dirs exist (`PBLs/`, `Listas/`, `Projeto/`, `.scratch/` as needed) — create empty dirs only; never delete student files; verify with `ls`
 2. Create `AGENTS.md` only if absent — continual-learning sections **plus** seed
    pedagogical preference bullets appropriate to the disciplina (PT-first when
-   applicable). Do **not** invent personal grades or secrets; check with `grep -c '^## Learned' AGENTS.md`
+   applicable). Do **not** invent personal grades or secrets; if you created the file, check with `grep -c '^## Learned' AGENTS.md`
 3. Create `COURSE.md` only if absent (academic project-brain; see template) —
    include an **Agent skills** table (filled in phase 4); verify `test -s COURSE.md`
 4. Create a short `README.md` only if absent (how to study in this folder +

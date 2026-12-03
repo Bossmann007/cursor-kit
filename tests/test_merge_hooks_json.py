@@ -64,6 +64,36 @@ class MergeHooksJsonTest(unittest.TestCase):
         self.assertEqual(out["hooks"]["preToolUse"][0]["command"], "rtk hook cursor")
         self.assertEqual(out["hooks"]["stop"][0]["command"], "python3 /new/hooks/checkpoint-stop.py")
 
+    def test_cleans_legacy_hooks_of_an_old_install(self):
+        h = "/home/u/.cursor/hooks"
+        kit = json.loads((ROOT / "hooks.json.template").read_text().replace("__CURSOR_HOOKS_DIR__", h))
+        old = {
+            "version": 1,
+            "hooks": {
+                "sessionStart": [
+                    {"command": f"python3 {h}/token-engine-session.py"},
+                    {"command": "/Applications/ai-memory/ai-memory hook --event sessionStart"},
+                ],
+                "postToolUse": [
+                    {"command": f"python3 {h}/compress-tool-output.py", "matcher": "Shell|Read"},
+                    {"command": "rtk hook cursor", "matcher": "Shell"},
+                ],
+                "afterFileEdit": [{"command": f"python3 {h}/te-filter-output.py"}, {"command": "my-formatter"}],
+                "legacyOnly": [{"command": f"python3 {h}/compress-tool-output.py"}],
+            },
+        }
+        out = self.merge.merge_hooks(old, kit)
+        cmds = {ev: [e["command"] for e in es] for ev, es in out["hooks"].items()}
+        every = [c for cs in cmds.values() for c in cs]
+        for name in ("token-engine-session.py", "te-filter-output.py", "compress-tool-output.py"):
+            self.assertFalse([c for c in every if name in c], name)
+        self.assertEqual(sum("checkpoint-session.py" in c for c in cmds["sessionStart"]), 1)
+        self.assertIn("/Applications/ai-memory/ai-memory hook --event sessionStart", cmds["sessionStart"])
+        self.assertEqual(cmds["postToolUse"], ["rtk hook cursor"])  # no longer a kit event: companions stay
+        self.assertIn("my-formatter", cmds["afterFileEdit"])
+        self.assertNotIn("legacyOnly", out["hooks"])  # an event left empty is dropped
+        self.assertEqual(self.merge.merge_hooks(out, kit), out)  # a second merge changes nothing
+
     def test_cli_roundtrip(self):
         kit = {
             "version": 1,

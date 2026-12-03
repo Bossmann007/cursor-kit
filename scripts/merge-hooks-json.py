@@ -9,9 +9,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import sys
 from pathlib import Path
 from typing import Any
+
+# Hook scripts earlier kit versions installed and this one dropped or renamed. Kept only so a merge cleans old
+# installs: matched by script basename, removed from every event, never re-added.
+LEGACY = (
+    "token-engine-session.py",
+    "te-filter-output.py",
+    "compress-tool-output.py",
+)
 
 KIT_MARKERS = (
     "checkpoint-session.py",
@@ -19,6 +28,17 @@ KIT_MARKERS = (
     "track-edits.py",
     "checkpoint-stop.py",
 )
+
+
+def is_legacy_entry(entry: Any) -> bool:
+    if not isinstance(entry, dict):
+        return False
+    cmd = str(entry.get("command", ""))
+    try:
+        tokens = shlex.split(cmd)
+    except ValueError:
+        tokens = cmd.split()
+    return any(Path(t).name in LEGACY for t in tokens)
 
 
 def is_kit_entry(entry: Any) -> bool:
@@ -48,6 +68,10 @@ def merge_hooks(existing: dict[str, Any] | None, kit: dict[str, Any]) -> dict[st
     for event in all_events:
         kit_entries = list(kit_hooks.get(event) or [])
         existing_entries = list(existing_hooks.get(event) or [])
+        had_entries = bool(existing_entries)
+        existing_entries = [e for e in existing_entries if not is_legacy_entry(e)]
+        if had_entries and not existing_entries and event not in kit_hooks:
+            continue  # only legacy hooks were registered for this event
         preserved = [e for e in existing_entries if not is_kit_entry(e)]
         if event in kit_hooks:
             out["hooks"][event] = kit_entries + preserved

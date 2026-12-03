@@ -58,3 +58,4 @@ User approved Phase 7 build. Reference for future sessions.
 ## Update 2026-12 (public stack)
 
 - token-engine removed from the kit (Enzo, 2026-12-03); handled separately later. Rows above that name it are historical.
+- The removed hook and rule file names stay in the merge and sync scripts (`LEGACY`) only to clean old installs.

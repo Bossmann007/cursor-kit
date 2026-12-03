@@ -10,6 +10,8 @@ mkdir -p "$DST"
 # 1. hooks scripts
 cp "$ROOT"/hooks/*.py "$DST"/
 chmod +x "$DST"/*.py
+# Hook scripts earlier kit versions installed and this one dropped or renamed (exact names only).
+rm -f "$DST/token-engine-session.py" "$DST/te-filter-output.py" "$DST/compress-tool-output.py"
 
 # 2. settings.json merge (backup first)
 SETTINGS="${CL}/settings.json"
