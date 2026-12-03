@@ -41,6 +41,8 @@ Read `~/OpenBot/Agents/agent-2ab7683d-1761-4580-ac5f-39c11dfea523/time.md` (live
 If an existing bot or on-demand role already owns the job, say so in one line and stop unless Enzo insists.
 If the bot is in the Grok Bot roster, reuse its purpose and key rules from that table.
 
+Check: one line names the owner bot or on-demand role, or says the bot is new.
+
 ### 1. Interview (one round)
 
 Ask only what the trigger message did not answer. Lead each question with a recommended default.
@@ -58,6 +60,8 @@ Ask only what the trigger message did not answer. Lead each question with a reco
 | Kind | Live (own OpenBot agent) or on-demand role | none |
 | Autonomy | L0 on-demand, L1 scheduled read-only report, L2 scheduled work in its folder + push, L3 self-paced loop (step 5). Recommend L0 for a new bot, L1 once its output is stable | Routines, triggers, background work |
 
+Check: the interview table has an answer or a recommended default for every row.
+
 ### 2. Scaffold the folder
 
 ```bash
@@ -68,6 +72,8 @@ Ask only what the trigger message did not answer. Lead each question with a reco
 It creates `.claude/{skills,agents,references,state}`, seeds `.claude/state/checkpoint.json`
 from the kit example, and copies `templates/AGENTS.md.template` to `AGENTS.md` and writes a one-line `CLAUDE.md` (`@AGENTS.md`) so Claude Code and other agents (Codex, OpenBot, Cursor) read the same persona. It refuses an
 existing folder or a bad slug. Nothing else is touched.
+
+Check: `ls -a <bot folder>` lists `AGENTS.md` and `CLAUDE.md` after the scaffold.
 
 ### 3. Write the persona `AGENTS.md`
 
@@ -84,6 +90,8 @@ Match the style of the live bots (`~/OpenBot/Agents/agent-fd1ff77d-1a79-4b95-805
   leave it (no memory, ai-memory or other bots).
 - No `{{` may remain: `grep -n '{{' AGENTS.md` must print nothing.
 
+Check: `grep -n '{{' AGENTS.md` prints nothing before you go on.
+
 ### 4. Project skills and agents (only what the job needs)
 
 - Prefer global skills already installed (`~/.claude/skill-index.md`). Name the ones the bot should use
@@ -96,6 +104,8 @@ Match the style of the live bots (`~/OpenBot/Agents/agent-fd1ff77d-1a79-4b95-805
   frontmatter, and a restricted `tools:` line (default `Read, Grep, Glob, WebSearch, WebFetch, Write, Edit`).
 - Secrets: if a tool needs a key, write `.env.example` with variable names and a comment only, check
   `~/bots/.gitignore` covers `.env`, and tell Enzo to create `.env` himself with `chmod 600`. Never write a value.
+
+Check: each agent in `.claude/agents/` has the preamble and a `tools:` line.
 
 ### 5. Autonomy level
 
@@ -125,6 +135,8 @@ person asks. Routines run only while the Mac is awake with OpenBot open. Never a
 for the same job. Record the level in the bot's `AGENTS.md` (`## Autonomy`) and at the end
 of the "What it does" cell of its `time.md` row (e.g. `L1: routine 07:00`); do not add a column.
 
+Check: the level is recorded in `AGENTS.md` under `## Autonomy` (`grep -n '## Autonomy' AGENTS.md`).
+
 ### 6. Roster entries (diff, then Enzo's yes)
 
 - `~/OpenBot/Agents/agent-2ab7683d-1761-4580-ac5f-39c11dfea523/time.md`: one row in **Live bots** (`| Bot | Folder | OpenBot agent | What it does | Evidence it returns |`)
@@ -132,6 +144,8 @@ of the "What it does" cell of its `time.md` row (e.g. `L1: routine 07:00`); do n
 - `~/bots/README.md`: one line under `## Bots` (create that section after the intro if missing):
   ``- **<Name>** (`~/OpenBot/Agents/agent-<id>`): <purpose>. Draft only.`` Plus a row in the matching third-party table for
   every skill or agent copied in step 4 (source, commit, license).
+
+Check: the roster diff is shown to Enzo; nothing is written to `time.md` or `~/bots/README.md` before his yes.
 
 ### 7. OpenBot agent (channel "Time")
 
@@ -149,17 +163,21 @@ of the "What it does" cell of its `time.md` row (e.g. `L1: routine 07:00`); do n
   `time.md` row.
 - On-demand role: no agent now; the `time.md` row says how to create one.
 
+Check: the first task's reply quotes the first line of `AGENTS.md`, which proves the move.
+
 ### 8. Verify
 
-1. `agnix <bot folder>` (the draft before step 7, the agent folder after) → 0 errors (list warnings in the report).
-2. `find <bot folder> | sort` (show the tree).
+1. `agnix <bot folder>` (the draft before step 7, the agent folder after) → 0 errors (list warnings in the report). Check: the output reports 0 errors.
+2. `find <bot folder> | sort` (show the tree). Check: the tree lists `AGENTS.md`, `CLAUDE.md` and `.claude/`.
 3. `grep -rliE --exclude=.env '(api[_-]?key|token|secret|password)[[:space:]]*[:=][[:space:]]*[^<[:space:]]' <bot folder>`
-   → no files listed (`-l` prints file names only, so a real value never reaches the transcript; `.env` is Enzo's).
-4. `python3 -I ~/bots/scripts/openbot-harden.py --check` → exit 0.
-5. The first task's reply contains the evidence promised in `time.md`.
+   → no files listed (`-l` prints file names only, so a real value never reaches the transcript; `.env` is Enzo's). Check: the grep prints no file name.
+4. `python3 -I ~/bots/scripts/openbot-harden.py --check` → exit 0. Check: the exit code printed is 0.
+5. The first task's reply contains the evidence promised in `time.md`. Check: the reply shows that evidence, not a claim.
 
 Dry run (`--bots-dir` outside `~/bots`): run checks 1–3 above, print the step 5 setup without creating it, skip steps 6–7, print the roster diff instead of writing it,
 then delete the dry-run folder.
+
+Check: `agnix`, the secret scan and `openbot-harden.py --check` in step 8 ran and their output is in the report.
 
 ### 9. Done report
 
@@ -176,6 +194,16 @@ then delete the dry-run folder.
 - No equivalent here: (Grok Bot features Enzo asked for that we cannot do, from references/grok-bot-mapping.md)
 - Next: first task result / what waits on Enzo
 ```
+
+Check: every line of the report is filled; no `<...>` placeholder is left.
+
+## Failures
+
+- Scaffold refuses an existing folder → skip step 2 and continue from the first step whose output is missing.
+- `grep -n '{{' AGENTS.md` prints lines → fill them from the interview (step 3), then run the grep again.
+- `agnix` reports errors → fix the named file and rerun step 8.1; warnings go in the Done report.
+- Secret pattern matched (step 8.3) → remove the value from the file, tell Enzo to rotate it, and never copy it into a report.
+- `openbot-harden.py --check` exits non-zero → stop, put the exit code in the Done report, and do not hand-edit the agent folder.
 
 ## Guardrails
 
