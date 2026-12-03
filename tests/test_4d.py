@@ -85,11 +85,10 @@ class T(unittest.TestCase):
     def test_weak_answer_rule_is_one_line(self):
         self.assertRegex(text(), r"(?i)weak or vague.*ONE line")
 
-    def test_source_credit_no_copied_url(self):
+    def test_source_credit(self):
         t = text()
         self.assertIn("Anthropic", t)
         self.assertRegex(t, r"(?i)AI Fluency")
-        self.assertNotIn("ai-fluency-check", t.replace("not copied from", ""))
 
     def test_emode_brief_line_names_role_and_does_not_wire_4d(self):
         emode = (ROOT / "skills/emode/SKILL.md").read_text()

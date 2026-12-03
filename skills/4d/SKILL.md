@@ -27,7 +27,7 @@ other skills.
    - Question: in the user's chat language (Brazilian Portuguese when the user writes it), built from the table intent.
    - Options: 4, labeled `A)`, `B)`, `C)`, `D)`, written from the project context, the recommended one first and
      ending with "(Recommended)". The automatic "Other" option is where the user answers by voice or free text; say
-     so in the first card.
+     so in the first card. An "Other" answer is a real answer: condense it into the card line, never record it as open.
    - If an answer is weak or vague, give ONE line: what was missing and why it matters. Then move on; do not block
      or lecture.
 3. Close with the 4D card and the training line (format below), in the chat, ready to paste at the top of a brief or
@@ -35,7 +35,7 @@ other skills.
    Check: the card has 8 lines, one per question, each in the user's own words condensed, and one training line.
 
 If `AskUserQuestion` is not available (no user present, a routine), ask the same 8 questions one at a time in plain
-text, and stop at the first one that has no answer.
+text and wait for each answer; never send them as one list.
 
 ## Questions
 
