@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Fail if README.md, docs/EVIDENCE.md or any skills/*/SKILL.md links to a local file that does not exist."""
+"""Fail if any tracked .md or .mdc file links to a local file that does not exist."""
 import re
+import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-files = [ROOT / "README.md", ROOT / "docs/EVIDENCE.md", *sorted((ROOT / "skills").glob("*/SKILL.md"))]
+ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
+ls = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", "*.md", "*.mdc"], capture_output=True, text=True)
+if ls.returncode == 0 and ls.stdout.strip():
+    files = [ROOT / p for p in ls.stdout.splitlines()]
+else:  # not a git checkout (e.g. a release tarball): every markdown file under ROOT
+    files = sorted(p for p in ROOT.rglob("*.md*") if p.suffix in (".md", ".mdc") and ".git" not in p.parts)
 bad = []
 for f in files:
     if not f.exists():

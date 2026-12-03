@@ -10,5 +10,6 @@ Wrappers em português. Blocos para colar no agente em **inglês**.
 | [04 memory bootstrap](04-memory-bootstrap.md) | AGENTS / PROJECT / checkpoint |
 | [05 quality gates install](05-quality-gates-install.md) | ESLint. **medir só** |
 | [06 file-size refactor](06-file-size-refactor.md) | Quebrar arquivos após o 05 |
+| [07 ai-memory wire](07-ai-memory-wire.md) | Ligar o companion ai-memory |
 
 Voltar. [Playbook](../02-playbook-onboarding.md) · [Overview](../00-overview.md)

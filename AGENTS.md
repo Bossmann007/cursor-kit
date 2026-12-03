@@ -8,7 +8,7 @@
 - Prefer `/poteto-mode` for non-trivial kit packaging/architecture work
 - Human-facing kit docs may be PT; pasteable prompts stay English; avoid absolute machine-specific paths in shared docs
 - New kit skills should be prompt-driven orchestrators (compose existing skills/templates), not monoliths; draft SKILL.md for approval before running setup against real repos
-- Steal onboarding/playbook/quality-gates/skill *form* from peer toolkits when useful; create native skills (do not vendor third-party SKILL.md verbatim); wire into `setup-project` / `setup-pucpr`; keep stack advantages (hooks + `.cursor/state`, `/setup-project`, ponytail/caveman/cbm, continual-learning, pstack/team-kit)
+- Steal onboarding/playbook/quality-gates/skill *form* from peer toolkits when useful; create native skills (do not vendor third-party SKILL.md verbatim); wire into `setup-project` / `setup-pucpr`; keep stack advantages (hooks + `.claude/state`, `/setup-project`, ponytail/caveman/cbm, continual-learning, pstack/team-kit)
 - Quality gates are first-class: measure-only vs autofix stay separate; `/setup-project` depth 2 may offer measure-only gates and optional ai-memory companion
 - Cursor-primary workflow: cursor-kit plugin is the sole skill SoT on desktop (`~/.cursor/plugins/local/cursor-kit/skills/`). Keep `~/.cursor/skills` empty. Do not keep kit or promoted skill copies under `~/.cursor/skills`, `~/.agents/skills`, or Agent Store. Codex is occasional only; if used, prefer the plugin path over local skill trees
 - Long-horizon memory: optional **ai-memory** companion (`/setup-ai-memory`); kit AGENTS/PROJECT/checkpoint stay authoritative for prefs/decisions/live task

@@ -1,0 +1,58 @@
+"""Text budgets as a ratchet (SPEC D4 / section 8, first slice): each measured size must stay at or under
+tests/budgets.json, and a PR may lower a budget but never raise it above the base branch's value."""
+import importlib.util, json, subprocess, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BUDGETS = ROOT / "tests/budgets.json"
+spec = importlib.util.spec_from_file_location("text_lint", ROOT / "scripts/text-lint.py")
+tl = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(tl)
+ROOT_INSTRUCTIONS = ("AGENTS.md", "PROJECT.md", "claude/CLAUDE.md")
+
+
+def measure(root=ROOT):
+    return {
+        "skill_md_lines": sum(len(p.read_text().splitlines()) for p in root.glob("skills/*/SKILL.md")),
+        "agent_text_bytes": sum((root / p).stat().st_size for p in tl.text_files(root)),
+        "root_instruction_bytes": sum((root / p).stat().st_size for p in ROOT_INSTRUCTIONS),
+    }
+
+
+def over(measured, budgets):
+    return {k: (measured[k], budgets[k]) for k in budgets if measured[k] > budgets[k]}
+
+
+def raised(budgets, base):
+    return {k: (budgets[k], base[k]) for k in budgets if k in base and budgets[k] > base[k]}
+
+
+def base_budgets(ref="origin/master"):
+    r = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:tests/budgets.json"], capture_output=True, text=True)
+    return json.loads(r.stdout) if r.returncode == 0 else None
+
+
+class T(unittest.TestCase):
+    def test_over_budget_fails_and_at_budget_passes(self):
+        self.assertEqual(over({"a": 11}, {"a": 10}), {"a": (11, 10)})
+        self.assertEqual(over({"a": 10}, {"a": 10}), {})
+
+    def test_raising_a_budget_fails_and_lowering_passes(self):
+        self.assertEqual(raised({"a": 11}, {"a": 10}), {"a": (11, 10)})
+        self.assertEqual(raised({"a": 9}, {"a": 10}), {})
+
+    def test_kit_is_within_budget(self):
+        budgets = json.loads(BUDGETS.read_text())
+        measured = measure()
+        self.assertEqual(set(budgets), set(measured))
+        self.assertEqual(over(measured, budgets), {}, f"measured {measured}")
+
+    def test_budgets_never_raised_against_base(self):
+        base = base_budgets()
+        if base is None:
+            self.skipTest("origin/master has no tests/budgets.json yet")
+        self.assertEqual(raised(json.loads(BUDGETS.read_text()), base), {})
+
+
+if __name__ == "__main__":
+    unittest.main()

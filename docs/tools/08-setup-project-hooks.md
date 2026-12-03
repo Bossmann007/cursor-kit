@@ -13,7 +13,7 @@ Depth 2 deve oferecer quality gates (JS/TS) e apontar o [playbook](../02-playboo
 
 Fonte. `cursor-kit/hooks/*.py` + `hooks.json.template` → `sync-hooks.sh` / `sync-hooks.ps1` → `~/.cursor/hooks/` e `~/.cursor/hooks.json`.
 
-Plugin path. `hooks/hooks.json` usa `${CURSOR_PLUGIN_ROOT}` quando o cursor-kit está ligado como plugin local.
+Plugin path. `hooks/cursor-hooks.json` usa `${CURSOR_PLUGIN_ROOT}` quando o cursor-kit está ligado como plugin local.
 
 Eventos. sessionStart, postToolUseFailure, afterFileEdit, stop (checkpoint).
 

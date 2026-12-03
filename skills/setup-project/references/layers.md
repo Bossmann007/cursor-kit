@@ -8,7 +8,7 @@ Use this when deciding what to write. Prefer repair over duplicate.
 |-------|---------------|------|
 | Rules | plugin `rules/` and/or `~/.cursor/rules/*.mdc` | ponytail, caveman, cbm-first, session-continuity, memory-security, pstack-models |
 | MCP | `~/.cursor/mcp.json` | codebase-memory, context7, notion; **ai-memory** companion (repair in `/setup-project` pré-check / §6c) |
-| Hooks | plugin `hooks/hooks.json` and/or `~/.cursor/hooks.json` + `~/.cursor/hooks/` | sessionStart, failures, track-edits, checkpoint-stop; companions (ai-memory, rtk) preserved by merge-safe `sync-hooks` |
+| Hooks | plugin `hooks/cursor-hooks.json` and/or `~/.cursor/hooks.json` + `~/.cursor/hooks/` | sessionStart, failures, track-edits, checkpoint-stop; companions (ai-memory, rtk) preserved by merge-safe `sync-hooks` |
 | User skills | `~/.cursor/skills/` | Matt Pocock + `find-skills` — **not** plugin-shipped kit skills when plugin is installed |
 | Kit plugin skills | `~/.cursor/plugins/local/cursor-kit/skills/` | `setup-project`, `setup-pucpr`, `setup-ai-memory`, `verification-planning`, `simplify`, `blindspot-pass` (source of truth on desktop) |
 | Plugins | Cursor plugin UI | pstack, cursor-team-kit, continual-learning, this cursor-kit plugin |

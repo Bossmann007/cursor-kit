@@ -49,7 +49,7 @@ cbm-first, session-continuity, memory-security), and a checkpoint hook. Optional
 |------|----------|-----------|
 | 2026-08-29 | superpowers default; ralph-loop optional; skip OMH | DECISIONS.md Phase 7 |
 | 2026-08-29 | Global MCP: codebase-memory, context7, notion | CBM |
-| 2026-08-29 | Checkpoints in `.cursor/state/checkpoint.json` | Episodic memory without Obsidian |
+| 2026-08-29 | Checkpoints in `.claude/state/checkpoint.json` (hooks migrate the legacy dir) | Episodic memory without Obsidian |
 | 2026-09-12 | Ship rules + hooks.json in plugin on `enzo` | Make kit usable as Enzo working config without machine-only copies |
 | 2026-09-17 | Add native `verification-planning` + `simplify`; wire into setup-* | Digest peer skill *form* (Akita/Osmani); not vendored third-party copies |
 | 2026-09-17 | Drop unused env skills; ship `blindspot-pass` in plugin only | User never used context-engine/dev-workflow/project-brain/update-checkpoint |
@@ -63,4 +63,4 @@ cbm-first, session-continuity, memory-security), and a checkpoint hook. Optional
 
 ## Current work
 
-See `.cursor/state/checkpoint.json` for live task state.
+See `.claude/state/checkpoint.json` for live task state.

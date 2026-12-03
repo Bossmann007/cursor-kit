@@ -52,7 +52,6 @@ Course brain — semi-static. Update when ementa paths, toolchain, or exam scope
 | modelagem / glossário (ex. BD) | `/domain-modeling` (+ `/grill-with-docs`) | Only if relevant |
 | pesquisa com citação | `/research` | Professor PDFs still first |
 | não compila / bug no meu código | `/diagnosing-bugs` | |
-| não entendi a última explicação | `/wait-what` | |
 | onde parei nesta disciplina | pstack `/recall` | |
 | roadmap de prova | `/create-learning-path` | If teaching plugin installed |
 | (other detected) | | |
@@ -80,5 +79,5 @@ Teach workspace paths (if any): `MISSION.md`, `learning-records/`, `lessons/`, `
 
 ## Current work
 
-Optional: `.cursor/state/checkpoint.json` if this folder is also a full agent repo (`/setup-project`).
+Optional: `.claude/state/checkpoint.json` if this folder is also a full agent repo (`/setup-project`).
 Otherwise track in NOTES.md / learning-records / chat.

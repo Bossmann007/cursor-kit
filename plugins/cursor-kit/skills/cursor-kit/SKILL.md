@@ -10,7 +10,7 @@ Use the compatible part of this repository as the default operating layer for Co
 ## Stack
 
 - `codebase-memory` MCP: explore code structure with graph/search tools before broad reads.
-- `ai-memory` MCP: long-horizon wiki and handoff context only; `AGENTS.md`, `PROJECT.md`, and `.cursor/state` remain authoritative.
+- `ai-memory` MCP: long-horizon wiki and handoff context only; `AGENTS.md`, `PROJECT.md`, and `.claude/state` remain authoritative.
 - Kit skills: `setup-project`, `setup-ai-memory`, `setup-pucpr`, `verification-planning`, `simplify`, and `blindspot-pass`.
 
 ## Working rules
@@ -19,7 +19,7 @@ Use the compatible part of this repository as the default operating layer for Co
 2. For non-trivial work, establish an evidence path before editing: target files, validation command, and expected result.
 3. After behavior is proven, run a simplify pass; before shipping, run a blind-spot pass for edge cases, silent failures, security, and accessibility.
 4. When exploring a codebase, prefer `codebase-memory` search/graph/snippet/trace tools. Read a whole file only when it is the task-focus file, small, or needed after targeted exploration.
-5. Keep session continuity in this order: `AGENTS.md`, `PROJECT.md` decisions, `.cursor/state/checkpoint.json`, `.cursor/state/failures.jsonl`, then ai-memory handoff context.
+5. Keep session continuity in this order: `AGENTS.md`, `PROJECT.md` decisions, `.claude/state/checkpoint.json`, `.claude/state/failures.jsonl`, then ai-memory handoff context.
 6. Never write secrets to memory, project docs, checkpoints, skill output, commits, or ai-memory.
 7. Explain non-trivial choices using a named principle or evidence from a run, test, log, or screenshot. Do not claim success without verification.
 8. In Portuguese conversations, answer in Portuguese; keep code and identifiers in English unless the target project is Portuguese-first.
