@@ -4,7 +4,7 @@
 set -euo pipefail
 AM="${AI_MEMORY_BIN:-${HOME}/Applications/ai-memory/ai-memory}"
 REPO="${1:-$PWD}"
-[[ -x "$AM" ]] || { echo "seed-project: ai-memory missing (run sync-all.sh)"; exit 1; }
+[[ -x "$AM" ]] || { echo "seed-project: ai-memory missing (run scripts/sync-all.sh)"; exit 1; }
 curl -s -o /dev/null -m 3 "http://127.0.0.1:49374/mcp" || { echo "seed-project: ai-memory server down"; exit 1; }
 cd "$REPO"
 # 1. usage snippet + managed skills in the repo's rules file (bracketed block, no secrets)

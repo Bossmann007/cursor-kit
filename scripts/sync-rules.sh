@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copy kit plugin rules into ~/.cursor/rules (global always-on). Idempotent overwrite of kit-owned names only.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="${ROOT}/rules"
 DST="${HOME}/.cursor/rules"
 mkdir -p "$DST"

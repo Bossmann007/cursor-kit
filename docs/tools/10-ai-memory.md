@@ -28,7 +28,7 @@ Detalhe upstream: [docs/macos.md](https://github.com/akitaonrails/ai-memory/blob
 
 ## Coexistência de hooks
 
-`sync-hooks.sh` / `.ps1` é **merge-safe**: atualiza só comandos do kit; preserva entradas companion (ex. `ai-memory hook …`, `rtk`).
+`scripts/sync-hooks.sh` / `.ps1` é **merge-safe**: atualiza só comandos do kit; preserva entradas companion (ex. `ai-memory hook …`, `rtk`).
 
 ## Verificação rápida
 

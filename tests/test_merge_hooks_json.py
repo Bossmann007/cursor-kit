@@ -66,7 +66,7 @@ class MergeHooksJsonTest(unittest.TestCase):
 
     def test_cleans_legacy_hooks_of_an_old_install(self):
         h = "/home/u/.cursor/hooks"
-        kit = json.loads((ROOT / "hooks.json.template").read_text().replace("__CURSOR_HOOKS_DIR__", h))
+        kit = json.loads((ROOT / "templates" / "hooks.json.template").read_text().replace("__CURSOR_HOOKS_DIR__", h))
         old = {
             "version": 1,
             "hooks": {

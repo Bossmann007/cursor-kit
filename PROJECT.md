@@ -5,7 +5,7 @@ Project brain — cursor-kit (Enzo Bossmann working configuration).
 ## Stack
 
 - Language: Markdown + Python (hooks) + shell/PowerShell installers
-- Runtime: Claude Code (primary), Cursor, Codex; install via `./sync-all.sh`
+- Runtime: Claude Code (primary), Cursor, Codex; install via `./scripts/sync-all.sh`
 - Package manager: n/a
 - Branch: `enzo` is the working base for Enzo's personal/kit setup
 
@@ -17,13 +17,13 @@ rsync -a --delete --exclude '.git/' --exclude '__pycache__/' \
   "$(pwd)/" ~/.cursor/plugins/local/cursor-kit/
 
 # global hooks + hooks.json
-./sync-hooks.sh          # Windows: .\sync-hooks.ps1
+./scripts/sync-hooks.sh          # Windows: .\scripts\sync-hooks.ps1
 
-# global rules (optional if plugin rules already apply)
-./sync-rules.sh          # Windows: .\sync-rules.ps1
+# global rules (required for Cursor: the Cursor plugin manifest was removed 2026-12-03)
+./scripts/sync-rules.sh          # Windows: .\scripts\sync-rules.ps1
 
 # per-repo scaffold
-./install.sh /ABS/PATH/TO/repo
+./scripts/install.sh /ABS/PATH/TO/repo
 
 # tests
 python -m unittest discover -s tests
@@ -47,7 +47,7 @@ cbm-first, session-continuity, memory-security), and a checkpoint hook. Optional
 
 | Date | Decision | Rationale |
 |------|----------|-----------|
-| 2026-08-29 | superpowers default; ralph-loop optional; skip OMH | DECISIONS.md Phase 7 |
+| 2026-08-29 | superpowers default; ralph-loop optional; skip OMH | docs/DECISIONS.md Phase 7 |
 | 2026-08-29 | Global MCP: codebase-memory, context7, notion | CBM |
 | 2026-08-29 | Checkpoints in `.cursor/state/checkpoint.json` | Episodic memory without Obsidian |
 | 2026-09-12 | Ship rules + hooks.json in plugin on `enzo` | Make kit usable as Enzo working config without machine-only copies |

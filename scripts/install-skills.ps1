@@ -1,5 +1,5 @@
 # Install curated skills for Enzo (PUCPR + solo dev projects)
-# See SKILLS-CURATED.md for mapping
+# See docs/SKILLS-CURATED.md for mapping
 
 param(
     [string]$TempDir = "$env:TEMP\cursor-skills-setup"
@@ -67,7 +67,7 @@ Get-ChildItem $src -Directory | Where-Object { $skip -notcontains $_.Name } | Fo
 
 # cursor-kit plugin skills: only copy to ~/.cursor/skills when plugin is absent
 # (Cloud / machines without local plugin). Desktop prefers the plugin.
-$kitSkillsSrc = Join-Path $PSScriptRoot "skills"
+$kitSkillsSrc = Join-Path (Split-Path -Parent $PSScriptRoot) "skills"
 $forceUser = $env:FORCE_USER_SKILLS -eq "1"
 if ((-not $pluginPresent -or $forceUser) -and (Test-Path $kitSkillsSrc)) {
     Get-ChildItem $kitSkillsSrc -Directory | ForEach-Object {
@@ -128,4 +128,4 @@ Get-ChildItem $rulesDst -Filter *.mdc | ForEach-Object {
     }
 }
 
-Write-Host "Done. See SKILLS-CURATED.md"
+Write-Host "Done. See docs/SKILLS-CURATED.md"

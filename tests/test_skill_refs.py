@@ -23,7 +23,7 @@ class T(unittest.TestCase):
     def test_principles_is_wired_and_documented(self):
         self.assertIn("principles", kit_refs("emode"))
         self.assertIn("principles", kit_refs("senior-check"))
-        for doc in ("README.md", "SKILLS-CURATED.md"):
+        for doc in ("README.md", "docs/SKILLS-CURATED.md"):
             self.assertRegex((ROOT / doc).read_text(), r"`/?principles`", doc)
 
 
