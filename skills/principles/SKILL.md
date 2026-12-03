@@ -2,8 +2,8 @@
 name: principles
 description: >
   Default approaches with when to do differently and how to check them. Part A, Engineering: KISS, size first, done
-  has proof, small PRs, reuse, guards as tools, pinned versions, Hyrum, Postel (RFC 9413), Goodhart, Gall, YAGNI,
-  Chesterton, Lindy, bus factor. Part B, Work and life: deadlines, study, projects, relationships, money, health,
+  has proof (vacuous truth), small PRs, reuse, guards as tools (safety and liveness), pinned versions, Hyrum, Postel
+  (RFC 9413), Goodhart, Gall, YAGNI, Chesterton, Lindy, bus factor, graceful degradation. Part B, Work and life: deadlines, study, projects, relationships, money, health,
   numbers. Use when choosing a design (emode Size/Decision), before review (emode Verify), in senior-check, or on
   "princípios", "KISS", "estamos complicando?".
 ---
@@ -42,7 +42,10 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
   verify green on it; nothing pushed after the review. Source: emode +
   [90-90 rule](https://lawsofsoftwareengineering.com/laws/ninety-ninety-rule/). Method: pstack `principle-prove-it-works`.
 - Different when: a throwaway draft or prototype, marked as such.
-- Check: `scripts/verify; echo $?` prints 0; the reviewed SHA equals `git rev-parse HEAD`.
+- Check: `scripts/verify; echo $?` prints 0, and its output shows how many tests ran and how many were skipped.
+  0 ran, or all relevant ones skipped, is not green: [vacuously true](https://en.wikipedia.org/wiki/Vacuous_truth).
+  Example: a gate suite reported OK while 18 tests that needed one dependency were skipped: those 18 proved nothing. The reviewed
+  SHA equals `git rev-parse HEAD`.
 
 ### 4. Small PRs, about 400 lines at most
 
@@ -63,8 +66,12 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
 - Default: a rule that matters becomes an automatic check (verify, hook, CI) that fails on its own, e.g. a verify step
   that fails on a forbidden commit trailer. What can fail once will ([Murphy](https://lawsofsoftwareengineering.com/laws/murphys-law/),
   as margin). When it broke: pstack `principle-fix-root-causes`.
+  A guard has two properties: safety (it blocks the bad case) and liveness (normal work still gets through).
+  A gate change let gh reads pass inside for-loops (live) but let a zsh trick run commands (not safe), so it was
+  reverted: when the two conflict, safety wins and the false positive is accepted.
 - Different when: a harmless style preference; it stays in the rule text.
-- Check: "which command fails if this rule is broken?" No command, no guard.
+- Check: "which command fails if this rule is broken?" No command, no guard. Test both properties: one case it
+  must block, one it must let pass.
 
 ### 7. Pinned versions
 
@@ -86,14 +93,15 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
   injection guards. [Postel](https://lawsofsoftwareengineering.com/laws/postels-law/) as revised by
   [RFC 9413](https://www.rfc-editor.org/rfc/rfc9413): too much tolerance locks you into others' bugs.
 - Different when: reading messy data only to display it, where accepting it is harmless; mark it '?'.
-- Check: a test that feeds bad input and asserts the error message.
+- Check: a test that feeds bad input and asserts the error message; `scripts/verify` runs it.
 
 ### 10. The metric is not the goal
 
 - Default: coverage, benchmark scores and test counts are for conversation; before celebrating, check the number
   still tracks the goal ([Goodhart](https://lawsofsoftwareengineering.com/laws/goodharts-law/)).
 - Different when: the number is the contract itself (an agreed max latency, a size limit).
-- Check: "if this number improved and the goal did not, how would we notice?"
+- Check: "if this number improved and the goal did not, how would we notice?" Read the goal's own output
+  (`scripts/verify`), not only the count.
 
 ### Also (one line each)
 
@@ -102,6 +110,7 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
 - [Chesterton](https://en.wikipedia.org/wiki/Chesterton%27s_fence): know why something exists before removing it, unless you made it recently and know.
 - [Lindy](https://lawsofsoftwareengineering.com/laws/lindy-effect/): mature dependencies by default; a new one needs an ADR saying why.
 - [Bus factor](https://lawsofsoftwareengineering.com/laws/bus-factor/): how to run, deploy and recover is written (README, runbook), not only in a head.
+- [Graceful degradation](https://en.wikipedia.org/wiki/Graceful_degradation): a running program, when a dependency fails, continues on a smaller working path and says so; exception: safety guards fail closed (block when unsure).
 
 ## B. Work and life
 
@@ -134,3 +143,8 @@ Each line: the default (the law, linked); when to differ.
 - **Numbers and news**: before chasing a number or trusting a statistic, ask if it became an empty target, and find the
   primary source ([Goodhart](https://lawsofsoftwareengineering.com/laws/goodharts-law/), [Campbell](https://en.wikipedia.org/wiki/Campbell%27s_law));
   differ when the number is the goal itself.
+
+## Failures
+
+- Check shows 0 tests run or all skipped → not green; find why they skip, make them run, rerun the check.
+- Guard blocks normal work → add a case it must let pass, then narrow the rule; never switch the guard off.
