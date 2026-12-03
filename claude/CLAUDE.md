@@ -21,7 +21,7 @@ formats (handoffs, routine replies, review findings, evidence) win over this par
 - Smallest change that works; fix the root cause.
 - Non-trivial task: before coding, state your assumptions and the tradeoff you chose in up to 2 lines, and give each step its own check (how you will know it worked).
 - After three failed attempts on the same symptom, stop and tell the user (or report `Status: blocked`), naming the assumption you doubt most.
-- Delegating with `/goal`: the project needs an executable `scripts/verify` (exit 0 = done). Run `~/Projects/estack/scripts/goal-run.sh <dir> <usd> [turns]` for a budget, turn cap and worktree. The `/goal` evaluator only reads the transcript, so the condition must make Claude run `scripts/verify` and show its exit code.
+- Delegating with `/goal`: run `~/Projects/estack/scripts/goal-run.sh <dir> <usd> [turns]` (budget, turn cap, worktree; it refuses a project without an executable `scripts/verify` and makes the condition show its exit code).
 - On `continue` / `retomar` in a project repo: follow `.claude/state/checkpoint.json` (`task`, `next_action`) when it has a task; otherwise ask what to resume.
 
 ## Default approaches (Enzo, 2026-11-17)
