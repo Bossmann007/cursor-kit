@@ -1,6 +1,6 @@
 # Copy kit plugin rules into ~/.cursor/rules (global always-on).
 
-$root = $PSScriptRoot
+$root = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $root "rules"
 $dst = Join-Path $env:USERPROFILE ".cursor\rules"
 New-Item -ItemType Directory -Force $dst | Out-Null

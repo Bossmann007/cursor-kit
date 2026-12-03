@@ -469,12 +469,12 @@ class ExamplePage(unittest.TestCase):
 
 class KitDocs(unittest.TestCase):
     def test_listed_in_readme_and_curated(self) -> None:
-        for doc in ("README.md", "SKILLS-CURATED.md"):
+        for doc in ("README.md", "docs/SKILLS-CURATED.md"):
             with self.subTest(doc=doc):
                 self.assertRegex((ROOT / doc).read_text(), r"`/?estilo-apps`")
 
     def test_font_attribution_in_curated(self) -> None:
-        t = (ROOT / "SKILLS-CURATED.md").read_text()
+        t = (ROOT / "docs" / "SKILLS-CURATED.md").read_text()
         self.assertIn("Figtree", t)
         self.assertIn("OFL", t)
 

@@ -6,7 +6,7 @@ A aba **Projects** usa Cloud Agents (VM Ubuntu). Ela **não** lê `~/.cursor/ski
 
 ### Se o Project for o próprio `cursor-kit`
 
-O repo já tem [`.cursor/environment.json`](../../.cursor/environment.json). No Build, roda:
+O repo `cursor-kit` não tem mais `.cursor/environment.json` (removido 2026-12-03). Para usar o kit nesse Project, copie [`templates/cloud/environment.json`](../../templates/cloud/environment.json) como em "outro repo" abaixo; o Build então roda:
 
 ```bash
 bash scripts/install-cloud-skills.sh

@@ -2,7 +2,7 @@
 # Install cursor-kit into Claude Code: hooks, global CLAUDE.md, MCP servers. Idempotent, merge-safe.
 # Env: SKIP_MCP=1 skip `claude mcp add`; SKIP_AI_MEMORY=1 skip ai-memory MCP.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CL="${HOME}/.claude"
 DST="${CL}/hooks"
 mkdir -p "$DST"
@@ -15,7 +15,7 @@ chmod +x "$DST"/*.py
 SETTINGS="${CL}/settings.json"
 [[ -f "$SETTINGS" ]] && cp "$SETTINGS" "${SETTINGS}.bak.$(date +%Y%m%d%H%M%S)"
 KIT_RESOLVED="$(mktemp)"; MERGED="$(mktemp)"
-sed -e "s|__CLAUDE_HOOKS_DIR__|${DST}|g" "$ROOT/claude-hooks.json.template" > "$KIT_RESOLVED"
+sed -e "s|__CLAUDE_HOOKS_DIR__|${DST}|g" "$ROOT/templates/claude-hooks.json.template" > "$KIT_RESOLVED"
 python3 "$ROOT/scripts/merge-claude-settings.py" --kit "$KIT_RESOLVED" --existing "$SETTINGS" --out "$MERGED"
 mv "$MERGED" "$SETTINGS"; rm -f "$KIT_RESOLVED"
 echo "merged kit hooks into $SETTINGS"

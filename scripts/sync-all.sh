@@ -4,7 +4,7 @@
 # Env: TOOLS="claude cursor codex gemini" (default: claude cursor codex; gemini opt-in), SKIP_AI_MEMORY=1.
 set -euo pipefail
 umask 077
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TOOLS="${TOOLS:-claude cursor codex}"
 has() { [[ " $TOOLS " == *" $1 "* ]]; }
 say() { echo "sync-all: $*"; }
@@ -19,11 +19,11 @@ if [[ "${SKIP_AI_MEMORY:-}" != "1" ]]; then
 fi
 
 # 2. per-tool kit wiring
-has claude && SKIP_AI_MEMORY=1 "$ROOT/sync-claude.sh"
+has claude && SKIP_AI_MEMORY=1 "$ROOT/scripts/sync-claude.sh"
 has claude && "$ROOT/scripts/install-claude-plugins.sh"
 has claude && python3 "$ROOT/scripts/apply-skill-curation.py"
 has claude && python3 "$ROOT/scripts/build-skill-index.py"
-if has cursor; then "$ROOT/sync-hooks.sh"; python3 "$ROOT/scripts/merge-mcp.py" --client cursor --file ~/.cursor/mcp.json; fi
+if has cursor; then "$ROOT/scripts/sync-hooks.sh"; python3 "$ROOT/scripts/merge-mcp.py" --client cursor --file ~/.cursor/mcp.json; fi
 if has codex; then
   mkdir -p ~/.codex
   [[ -e ~/.codex/AGENTS.md ]] || ln -s ~/AGENTS.md ~/.codex/AGENTS.md

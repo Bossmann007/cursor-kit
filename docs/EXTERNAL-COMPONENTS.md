@@ -8,13 +8,13 @@ continual-learning, pstack/team-kit).
 | Component | Source | Where it lives | Update procedure |
 |-----------|--------|----------------|------------------|
 | ai-memory | [akitaonrails/ai-memory](https://github.com/akitaonrails/ai-memory) | Companion binary (default `~/Applications/ai-memory`) + LaunchAgent + MCP/hooks via `/setup-ai-memory` | re-run `scripts/install-ai-memory.sh` or upgrade release tarball; reload MCP; see `docs/tools/10-ai-memory.md` |
-| codebase-memory | MCP (see `mcp.json.template`) | `~/.cursor/mcp.json` | update MCP entry / package per upstream |
+| codebase-memory | MCP (see `templates/mcp.json.template`) | `~/.cursor/mcp.json` | update MCP entry / package per upstream |
 | continual-learning | Cursor plugin | UI plugins | update in Cursor plugin UI |
 | cursor-team-kit | Cursor plugin | UI plugins (`deslop`, CI/PR skills) | update in Cursor plugin UI |
 | pstack | Cursor plugin (usage companion — **not** vendored into cursor-kit) | UI plugins + `/setup-pstack` → `~/.cursor/rules/pstack-models.mdc`; skills (`/poteto-mode`, `/how`, `/why`, `/teach`, …) stay in the pstack plugin | update plugin; re-run `/setup-pstack` if models drift |
 | poteto-mode | pstack (or bundled skill path) | pstack plugin skills | update with pstack |
 | humanizer | [blader/humanizer](https://github.com/blader/humanizer) | Cursor plugin cache / local install | update plugin; do not vendor into cursor-kit |
-| Matt Pocock skills | [mattpocock/skills](https://github.com/mattpocock/skills) | Kit ships `setup-matt-pocock-skills` + curated engineering skills in the **plugin**; book rules still under `~/.cursor/rules/books/` | re-run allowlist / refresh plugin skills from upstream when needed; see `SKILLS-CURATED.md` |
+| Matt Pocock skills | [mattpocock/skills](https://github.com/mattpocock/skills) | Kit ships `setup-matt-pocock-skills` + curated engineering skills in the **plugin**; book rules still under `~/.cursor/rules/books/` | re-run allowlist / refresh plugin skills from upstream when needed; see `docs/SKILLS-CURATED.md` |
 | book rules | [mattpocock/agent-rules-books](https://github.com/mattpocock/agent-rules-books) | `~/.cursor/rules/books/` | re-run install script allowlist |
 | superpowers | Cursor plugin (public) | plugin cache | optional; verification-before-completion pairs with kit `verification-planning` |
 | context7 | MCP / plugin | global MCP | update via Cursor |
@@ -46,7 +46,7 @@ rsync -a --delete --exclude '.git/' --exclude '__pycache__/' \
 # Script no-ops on desktop when the local plugin is already present.
 ```
 
-Windows curated Matt + env skills (`install-skills.ps1`) also skips copying
+Windows curated Matt + env skills (`scripts/install-skills.ps1`) also skips copying
 plugin-shipped skills when the local plugin exists.
 
 Last reviewed: 2026-09-19 (plugin skill SoT; pstack usage companion Option A; Agent Store cleared).

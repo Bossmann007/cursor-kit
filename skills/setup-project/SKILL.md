@@ -1,7 +1,7 @@
 ---
 name: setup-project
 description: >
-  Bootstrap or repair a repo for the Bossmann agent stack (Claude Code primary; Cursor/Codex/Gemini via sync-all.sh) (cursor-kit templates,
+  Bootstrap or repair a repo for the Bossmann agent stack (Claude Code primary; Cursor/Codex/Gemini via scripts/sync-all.sh) (cursor-kit templates,
   pstack models, Matt Pocock engineering skills, cursor-team-kit,
   continual-learning, verification-planning, simplify, blindspot-pass). Use
   whenever the user asks to set up / setar / scaffold a project or repo for
@@ -18,7 +18,7 @@ Orchestrate one coherent per-repo setup on top of the global Cursor environment.
 Compose existing skills and templates — do not rewrite them inline.
 
 Canonical kit root: `~/Projects/estack` (the git checkout itself, no symlink).
-If missing, resolve from the plugin/repo path that contains `AGENTS.md.template`.
+If missing, resolve from the plugin/repo path that contains `templates/AGENTS.md.template`.
 
 Read `references/layers.md` before writing files so global vs per-repo stays clear.
 
@@ -48,14 +48,14 @@ If the user already stated mode/depth in the trigger message, skip the matching 
 
 ### 1. Global pré-check (repair only if broken)
 
-On Claude Code the table below maps to: MCP → `claude mcp list` (codebase-memory, context7, ai-memory); hooks → `~/.claude/settings.json`; pstack/superpowers → `claude plugin list`. Repair any tool in one go with `~/Projects/estack/sync-all.sh` (merge-safe). Cursor-only paths (`~/.cursor/...`) apply when Cursor is the active tool.
+On Claude Code the table below maps to: MCP → `claude mcp list` (codebase-memory, context7, ai-memory); hooks → `~/.claude/settings.json`; pstack/superpowers → `claude plugin list`. Repair any tool in one go with `~/Projects/estack/scripts/sync-all.sh` (merge-safe). Cursor-only paths (`~/.cursor/...`) apply when Cursor is the active tool.
 
 Check, do not duplicate:
 
 | Check | Healthy signal | Repair |
 |-------|----------------|--------|
 | pstack models | `~/.cursor/rules/pstack-models.mdc` exists | Follow `/setup-pstack` (detect models → confirm → write rule) |
-| Hooks | `~/.cursor/hooks.json` has sessionStart / afterFileEdit / stop | Restore via kit `./sync-hooks.sh` (**merge-safe** — preserves companions like ai-memory); do not invent a second hook system inside the repo; do not overwrite hooks.json from scratch when companions are present |
+| Hooks | `~/.cursor/hooks.json` has sessionStart / afterFileEdit / stop | Restore via kit `./scripts/sync-hooks.sh` (**merge-safe** — preserves companions like ai-memory); do not invent a second hook system inside the repo; do not overwrite hooks.json from scratch when companions are present |
 | ai-memory companion | Binary on PATH or `~/Applications/ai-memory/ai-memory`; `curl` `http://127.0.0.1:49374/mcp` → 405; MCP `ai-memory` in `~/.cursor/mcp.json`; hooks.json has kit **and** ai-memory commands | **Repair if broken** via `/setup-ai-memory` (or `scripts/install-ai-memory.sh`). If never installed: depth 1 → one-line note + skip; depth 2 → install/repair in §6c (default recommend yes on this stack). Keep AGENTS/PROJECT/checkpoint authoritative |
 | Plugins | cursor-team-kit, continual-learning, pstack available | If missing, tell user to `/add-plugin` (or install this `cursor-kit` plugin); do not fake plugin install |
 
@@ -63,7 +63,7 @@ Summarize what was OK vs repaired in one short block before continuing.
 
 ### 2. Cursor-kit scaffold (idempotent)
 
-From kit templates (`AGENTS.md.template`, `PROJECT.md.template`, `state/checkpoint.json.example`, `gitignore.snippet`):
+From kit templates (`templates/AGENTS.md.template`, `templates/PROJECT.md.template`, `state/checkpoint.json.example`, `templates/gitignore.snippet`):
 
 1. Ensure `.claude/state/` exists; verify with `test -d`
 2. Create `AGENTS.md` only if absent — continual-learning sections only; if you created it, check with `grep -c '^## Learned'` (expect 2):
@@ -73,7 +73,7 @@ From kit templates (`AGENTS.md.template`, `PROJECT.md.template`, `state/checkpoi
 4. Create `.claude/state/checkpoint.json` only if absent; check it parses with `python3 -m json.tool`
 5. Append kit gitignore snippet if `checkpoint.json` ignore is missing; verify with `git check-ignore .claude/state/checkpoint.json`
 
-Prefer the kit's `install.sh` when the machine has `~/Projects/estack` linked; otherwise copy the same files from this plugin repo root.
+Prefer the kit's `scripts/install.sh` when the machine has `~/Projects/estack` linked; otherwise copy the same files from this plugin repo root.
 
 Do **not** copy global `~/.cursor/rules` into the project.
 
@@ -156,7 +156,7 @@ If interview depth is **2** and the repo looks JS/TS (`package.json` with js/ts 
 
 Part of stack setup. Delegate to `/setup-ai-memory` — do not reimplement upstream.
 
-1. **Always (depth 1 + 2):** if companion is installed but broken (no binary, server down, MCP missing, or hooks wiped), **repair** via `/setup-ai-memory` / `scripts/install-ai-memory.sh`. After repair, confirm kit hooks still present (`./sync-hooks.sh` is merge-safe; check `grep -c ai-memory ~/.cursor/hooks.json`).
+1. **Always (depth 1 + 2):** if companion is installed but broken (no binary, server down, MCP missing, or hooks wiped), **repair** via `/setup-ai-memory` / `scripts/install-ai-memory.sh`. After repair, confirm kit hooks still present (`./scripts/sync-hooks.sh` is merge-safe; check `grep -c ai-memory ~/.cursor/hooks.json`).
 2. **Depth 2 only:** if companion was never installed, **install** it (recommended default on this stack; user may decline once). Point at `docs/prompts/07-ai-memory-wire.md` + `docs/tools/10-ai-memory.md`; verify with the step 4 checks of `/setup-ai-memory`.
 3. **Depth 1:** if never installed, one line: long-horizon wiki skipped; use depth 2 or `/setup-ai-memory` later (check: `test -x ~/Applications/ai-memory/ai-memory || command -v ai-memory`).
 4. Reminder: new Cursor repos auto-capture once companion is healthy — no per-repo reinstall. Optional `.ai-memory.toml` only if the user wants custom workspace/project naming; check it with `cat`.
@@ -198,7 +198,7 @@ Check: each line comes from a step result, none guessed.
 
 ## Failures
 
-- `~/.cursor/hooks.json` has no kit hooks → run `./sync-hooks.sh` (merge-safe) and recheck step 1.
+- `~/.cursor/hooks.json` has no kit hooks → run `./scripts/sync-hooks.sh` (merge-safe) and recheck step 1.
 - `curl` to `/mcp` does not return 405 → repair through `/setup-ai-memory`, then rerun the check.
 - `move_agent_to_root` fails after `git init` → stop and ask the user to open the new folder.
 
@@ -207,8 +207,8 @@ Check: each line comes from a step result, none guessed.
 - Composition over duplication: delegate to `setup-pstack`, `setup-matt-pocock-skills`, `/setup-ai-memory`; fill `PROJECT.md` from manifests inline (no separate `project-brain` skill)
 - No competing **episodic** state — AGENTS.md + PROJECT.md + `.claude/state` stay authoritative; ai-memory wiki is an optional long-horizon companion (not a second checkpoint)
 - No Hermes / Claude Code / OMH runtime assumptions
-- Windows users may still use `install.ps1`; on macOS/Linux prefer `install.sh`
-- Global hooks: merge, do not clobber companions (`./sync-hooks.sh` is merge-safe)
+- Windows users may still use `scripts/install.ps1`; on macOS/Linux prefer `scripts/install.sh`
+- Global hooks: merge, do not clobber companions (`./scripts/sync-hooks.sh` is merge-safe)
 - If `move_agent_to_root` fails after creating a new repo, stop and ask the user to open that folder before writing further project files
 
 ## Out of scope

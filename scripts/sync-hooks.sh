@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="${ROOT}/hooks"
 DST="${HOME}/.cursor/hooks"
 mkdir -p "$DST"
@@ -9,7 +9,7 @@ chmod +x "$DST"/*.py
 
 # Install global hooks.json from template with resolved hooks dir (no machine paths in git).
 # MERGE-SAFE: preserves non-kit companion commands (ai-memory, rtk, …).
-TEMPLATE="${ROOT}/hooks.json.template"
+TEMPLATE="${ROOT}/templates/hooks.json.template"
 HOOKS_JSON="${HOME}/.cursor/hooks.json"
 MERGE_PY="${ROOT}/scripts/merge-hooks-json.py"
 if [[ -f "$TEMPLATE" ]]; then

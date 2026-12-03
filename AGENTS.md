@@ -18,8 +18,8 @@
 
 - Kit lives at `~/Projects/estack` (git checkout, no symlink; GitHub `Bossmann007/estack`)
 - Working branch for Enzo's personal kit config: `enzo` (default shipping branch remains `master` until merged)
-- Hooks + rules source of truth: `cursor-kit/hooks/` + `hooks.json.template` → `sync-hooks.sh` / `.ps1` (merge-safe; preserves companion hooks); `cursor-kit/rules/` (+ optional `sync-rules.sh`); pstack seed at `templates/pstack/pstack-models.mdc.example`
-- Plugin entry: `.cursor-plugin/plugin.json` with `skills`, `rules`, `hooks` (setup orchestrators including `setup-matt-pocock-skills`, quality skills, and promoted engineering skills under `skills/`); desktop sync via rsync → `~/.cursor/plugins/local/cursor-kit/`; keep `~/.cursor/skills` and Agent Store empty of skill copies
+- Hooks + rules source of truth: `cursor-kit/hooks/` + `templates/hooks.json.template` → `scripts/sync-hooks.sh` / `.ps1` (merge-safe; preserves companion hooks); `cursor-kit/rules/` (+ optional `scripts/sync-rules.sh`); pstack seed at `templates/pstack/pstack-models.mdc.example`
+- Plugin entry: `.claude-plugin/plugin.json` (`skills`) and `.claude-plugin/marketplace.json`. The Cursor and Codex plugin manifests (`.cursor-plugin/`, `.agents/`, `.cursor/environment.json`) were removed 2026-12-03: Enzo no longer uses the kit in Cursor or Codex
 - Companion plugins (UI install): continual-learning, cursor-team-kit, **pstack** as usage companion (skills stay in pstack plugin — not vendored into cursor-kit; then `/setup-pstack`); inventory in `docs/EXTERNAL-COMPONENTS.md`
 - Optional long-horizon companion: [ai-memory](https://github.com/akitaonrails/ai-memory) via `scripts/install-ai-memory.sh` / `/setup-ai-memory` (native macOS + LaunchAgent); `sync-hooks` merge-safe so companion hooks survive kit sync
 - Stranger onboarding docs: `docs/00-overview.md`, `docs/02-playbook-onboarding.md`, `docs/prompts/`, `templates/quality-gates/`

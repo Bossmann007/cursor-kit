@@ -9,7 +9,7 @@ class T(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as home:
             (Path(home) / "Projects").mkdir()
             os.symlink(ROOT, Path(home) / "Projects" / "estack")
-            r = subprocess.run(["bash", str(ROOT / "install.sh"), d], env={**os.environ, "HOME": home}, capture_output=True, text=True)
+            r = subprocess.run(["bash", str(ROOT / "scripts" / "install.sh"), d], env={**os.environ, "HOME": home}, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertTrue((Path(d) / ".claude/state/checkpoint.json").exists())
             self.assertFalse((Path(d) / ".cursor/state").exists())
@@ -30,8 +30,8 @@ class T(unittest.TestCase):
                     (d / n).write_text("# old\n")
             (rules / "token-engine.mdc").write_text("old\n")
             (rules / "mine.mdc").write_text("mine\n")
-            for script, env in (("sync-hooks.sh", {}), ("sync-claude.sh", {"SKIP_MCP": "1", "SKIP_AI_MEMORY": "1"}),
-                                ("sync-rules.sh", {})):
+            for script, env in (("scripts/sync-hooks.sh", {}), ("scripts/sync-claude.sh", {"SKIP_MCP": "1", "SKIP_AI_MEMORY": "1"}),
+                                ("scripts/sync-rules.sh", {})):
                 r = self._sync(script, home, **env)
                 self.assertEqual(r.returncode, 0, f"{script}: {r.stderr}")
             for d in (hooks_cur, hooks_cl):
@@ -49,12 +49,12 @@ class T(unittest.TestCase):
             hooks.mkdir(parents=True)
             (hooks / "te-filter-output.py").write_text("# old\n")
             (Path(home) / ".claude/settings.json").write_text("{not json")
-            r = self._sync("sync-claude.sh", home, SKIP_MCP="1", SKIP_AI_MEMORY="1")
+            r = self._sync("scripts/sync-claude.sh", home, SKIP_MCP="1", SKIP_AI_MEMORY="1")
             self.assertNotEqual(r.returncode, 0)
             self.assertTrue((hooks / "te-filter-output.py").exists())
 
     def test_mcp_template_is_pinned(self):
-        t = (ROOT / "mcp.json.template").read_text()
+        t = (ROOT / "templates" / "mcp.json.template").read_text()
         self.assertNotIn("@latest", t)
 
 

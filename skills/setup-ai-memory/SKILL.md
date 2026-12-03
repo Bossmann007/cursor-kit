@@ -13,7 +13,7 @@ disable-model-invocation: false
 
 # Setup ai-memory
 
-**Multi-tool (primary path):** run `~/Projects/estack/sync-all.sh` (subset via `TOOLS="claude cursor codex gemini"`). It installs/repairs the binary + LaunchAgent and wires every tool. Verify with `claude mcp list`, `codex mcp list`, `ai-memory doctor`. Cursor-specific steps below apply only to Cursor.
+**Multi-tool (primary path):** run `~/Projects/estack/scripts/sync-all.sh` (subset via `TOOLS="claude cursor codex gemini"`). It installs/repairs the binary + LaunchAgent and wires every tool. Verify with `claude mcp list`, `codex mcp list`, `ai-memory doctor`. Cursor-specific steps below apply only to Cursor.
 
 Opt-in **companion** for long-horizon project memory. Compose upstream
 [ai-memory](https://github.com/akitaonrails/ai-memory) with cursor-kit — do not
@@ -74,7 +74,7 @@ Check: `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:49374/mcp` print
 
 ### 3. Preserve kit hooks
 
-After wiring, if the user runs `./sync-hooks.sh`, it must be **merge-safe**
+After wiring, if the user runs `./scripts/sync-hooks.sh`, it must be **merge-safe**
 (kit scripts only; companions preserved). If an old overwrite wiped ai-memory
 entries, re-run `ai-memory install-hooks --agent cursor --apply` via the real
 binary path under `~/Applications/ai-memory/ai-memory` (not a broken symlink).
