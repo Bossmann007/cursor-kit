@@ -18,7 +18,7 @@ the claim to evidence that can establish, limit, or refute it.
 Purpose is not picking a familiar technique. Purpose is deciding how *this*
 system can reveal the truth of *this* change.
 
-Stack defaults (Bossmann Cursor):
+Stack defaults:
 
 - Explore via **codebase-memory** (`search_graph` / `trace_path` / `get_code_snippet`)
 - Record the plan in `.claude/state/checkpoint.json` (`tests`, `next_action`)
@@ -117,7 +117,7 @@ Status: established | limited | refuted | not-run-yet
 
 | Skill / tool | Role |
 |--------------|------|
-| `dev-workflow` / `/poteto-mode` | Call this in PLAN (or before IMPLEMENT) for non-trivial work |
+| `emode` / `/poteto-mode` | Call this in the Spec step (or before implementing) for non-trivial work |
 | `blindspot-pass` | Second pass after the path runs |
 | `simplify` | Only after behavior is proven |
 | quality-gates templates | Measure-only static gates — not a substitute for the claim |

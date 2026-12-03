@@ -8,7 +8,7 @@ full Cursor agent repo.
 
 | Asset | Expected path | Role |
 |-------|---------------|------|
-| User skills | `~/.cursor/skills/` | `setup-project`, Matt `teach`, `grilling`, `research`, `diagnosing-bugs`, … |
+| Kit plugin skills | plugin `skills/` | `setup-project`, Matt `teach`, `grilling`, `research`, `diagnosing-bugs`, … |
 | pstack plugin | Cursor plugin UI | `how`, `why`, pstack `teach`, `recall`, … (code-explain — not Matt teach) |
 | Teaching plugins | Cursor plugin UI | e.g. teaching (`create-learning-path`), optional `pucpr-*` |
 | Rules | `~/.cursor/rules/*.mdc` | stack rules; do **not** copy into course by default |

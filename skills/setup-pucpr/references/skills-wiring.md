@@ -7,7 +7,7 @@ Never stub a missing skill. Never auto-run heavy skills during setup.
 
 | Source | Path hint | Role for PUCPR |
 |--------|-----------|----------------|
-| **Matt / user `teach`** (primary) | `~/.cursor/skills/teach` | Multi-session teaching workspace: `MISSION.md`, `lessons/`, `learning-records/`, `RESOURCES.md`, `NOTES.md` |
+| **Matt / user `teach`** (primary) | kit skill `skills/teach` | Multi-session teaching workspace: `MISSION.md`, `lessons/`, `learning-records/`, `RESOURCES.md`, `NOTES.md` |
 | **pstack `teach`** | pstack plugin skills | Explain a body of code: runs `how` + `why`, plain understanding — **not** the course workspace orchestrator |
 
 If both exist, document both with distinct triggers in `COURSE.md`:

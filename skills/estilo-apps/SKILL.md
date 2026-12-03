@@ -16,10 +16,6 @@ Enzo's visual identity for his own apps. `frontend-design` decides layout, flow 
 look: colour, type, shape, spacing. Apply both. The look is inspired by a pastel brand sheet and pushed toward
 pink; it uses no logo, mascot or font from that brand, and never its name in an app UI.
 
-Files in this folder: `tokens.css` (the 3 themes as CSS custom properties, plus `@font-face`), `fonts/` (Figtree
-woff2, 300/400/600), `exemplo.html` (a type specimen sheet per theme, then every component in all 3 themes), `scripts/contrast.py` (colour check),
-`CREDITS.md` and `OFL.txt` (font source, licence, verified stand-ins).
-
 ## When to use
 
 - A new screen, app, PWA or landing page in one of Enzo's projects.
@@ -30,18 +26,18 @@ woff2, 300/400/600), `exemplo.html` (a type specimen sheet per theme, then every
 
 ### Colour roles
 
-Every theme defines the same roles in `tokens.css`. Components use the role, never the hex.
+Every theme defines the same roles in `tokens.css`, which holds the hex values. Components use the role, never the hex.
 
-| Role | Job | Rosa (default) | Lavanda | Escuro |
-|---|---|---|---|---|
-| `bg` | page | #F2B5D4 | #AB9FF2 | #2A1424 |
-| `ink` | text, outline borders | #4A2440 | #3C315B | #FCE4F0 |
-| `soft` | quiet card, chips | #FCE4F0 | #E2DFFE | #3A1E33 |
-| `surface` | raised card, inputs (cream in light themes) | #FFFDF8 | #FFFDF8 | #47263E |
-| `accent-fill` | filled buttons, links on `surface` | #B84D86 | #4F40B8 | #F08CC0 |
-| `on-accent` | text on `accent-fill` | #FFFFFF | #FFFFFF | #2A1424 |
-| `accent-deco` | decoration only: blobs, chart marks, rules. Never behind text | #D9649F | #7D6BE0 | #D9649F |
-| `positive` / `negative` | money in / out | #276A4C / #A8344B | same | #7DD3A8 / #FF8FA3 |
+| Role | Job |
+|---|---|
+| `bg` | page |
+| `ink` | text, outline borders |
+| `soft` | quiet card, chips |
+| `surface` | raised card, inputs (cream in light themes) |
+| `accent-fill` | filled buttons, links on `surface` |
+| `on-accent` | text on `accent-fill` |
+| `accent-deco` | decoration only: blobs, chart marks, rules. Never behind text |
+| `positive` / `negative` | money in / out |
 
 Measured contrast (WCAG 2.x), the numbers behind the rules:
 
