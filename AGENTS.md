@@ -3,13 +3,12 @@
 ## Learned User Preferences
 
 - Cursor-only dev environment (macOS primary; Windows scripts still shipped)
-- Prefer minimal tokens: caveman_stats on demand only
 - Prefer `/setup-project` for new or existing repos on this stack
 - `/setup-project` locked decisions: A2 (per-repo + global repair if broken), B3 (existing or new — ask), interview depth 1 minimal vs 2 completo — ask; ship as plugin inside cursor-kit
 - Prefer `/poteto-mode` for non-trivial kit packaging/architecture work
 - Human-facing kit docs may be PT; pasteable prompts stay English; avoid absolute machine-specific paths in shared docs
 - New kit skills should be prompt-driven orchestrators (compose existing skills/templates), not monoliths; draft SKILL.md for approval before running setup against real repos
-- Steal onboarding/playbook/quality-gates/skill *form* from peer toolkits when useful; create native skills (do not vendor third-party SKILL.md verbatim); wire into `setup-project` / `setup-pucpr`; keep stack advantages (token-engine, hooks + `.cursor/state`, `/setup-project`, ponytail/caveman/cbm, continual-learning, pstack/team-kit)
+- Steal onboarding/playbook/quality-gates/skill *form* from peer toolkits when useful; create native skills (do not vendor third-party SKILL.md verbatim); wire into `setup-project` / `setup-pucpr`; keep stack advantages (hooks + `.cursor/state`, `/setup-project`, ponytail/caveman/cbm, continual-learning, pstack/team-kit)
 - Quality gates are first-class: measure-only vs autofix stay separate; `/setup-project` depth 2 may offer measure-only gates and optional ai-memory companion
 - Cursor-primary workflow: cursor-kit plugin is the sole skill SoT on desktop (`~/.cursor/plugins/local/cursor-kit/skills/`). Keep `~/.cursor/skills` empty. Do not keep kit or promoted skill copies under `~/.cursor/skills`, `~/.agents/skills`, or Agent Store. Codex is occasional only; if used, prefer the plugin path over local skill trees
 - Long-horizon memory: optional **ai-memory** companion (`/setup-ai-memory`); kit AGENTS/PROJECT/checkpoint stay authoritative for prefs/decisions/live task
@@ -19,7 +18,6 @@
 
 - Kit lives at `~/Projects/cursor-kit` (git checkout, no symlink; GitHub `Bossmann007/cursor-kit`)
 - Working branch for Enzo's personal kit config: `enzo` (default shipping branch remains `master` until merged)
-- Pairs with [token-engine](https://github.com/Bossmann007/token-engine) at `~/Projects/token-engine` (GitHub `Bossmann007/token-engine`)
 - Hooks + rules source of truth: `cursor-kit/hooks/` + `hooks.json.template` → `sync-hooks.sh` / `.ps1` (merge-safe; preserves companion hooks); `cursor-kit/rules/` (+ optional `sync-rules.sh`); pstack seed at `templates/pstack/pstack-models.mdc.example`
 - Plugin entry: `.cursor-plugin/plugin.json` with `skills`, `rules`, `hooks` (setup orchestrators including `setup-matt-pocock-skills`, quality skills, and promoted engineering skills under `skills/`); desktop sync via rsync → `~/.cursor/plugins/local/cursor-kit/`; keep `~/.cursor/skills` and Agent Store empty of skill copies
 - Companion plugins (UI install): continual-learning, cursor-team-kit, **pstack** as usage companion (skills stay in pstack plugin — not vendored into cursor-kit; then `/setup-pstack`); inventory in `docs/EXTERNAL-COMPONENTS.md`

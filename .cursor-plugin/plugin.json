@@ -2,7 +2,7 @@
   "name": "cursor-kit",
   "displayName": "Cursor Kit",
   "version": "0.3.1",
-  "description": "Enzo Bossmann Cursor stack: templates, hooks, rules (ponytail/caveman/token-engine/cbm), /setup-project, /setup-ai-memory, /verification-planning, /simplify, /blindspot-pass, pstack seed, continual-learning-ready AGENTS.md. Pairs with token-engine + optional ai-memory companion.",
+  "description": "Enzo Bossmann Cursor stack: templates, hooks, rules (ponytail/caveman/cbm), /setup-project, /setup-ai-memory, /verification-planning, /simplify, /blindspot-pass, pstack seed, continual-learning-ready AGENTS.md. Optional ai-memory companion.",
   "author": {
     "name": "Bossmann007"
   },
@@ -12,7 +12,6 @@
   "keywords": [
     "setup",
     "cursor-kit",
-    "token-engine",
     "pstack",
     "poteto",
     "agents-md",

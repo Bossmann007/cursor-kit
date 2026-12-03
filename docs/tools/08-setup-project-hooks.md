@@ -19,7 +19,7 @@ Eventos. sessionStart, postToolUse, postToolUseFailure, afterFileEdit, stop (che
 
 ## Rules
 
-Fonte. `cursor-kit/rules/*.mdc` (plugin) e opcionalmente `sync-rules.sh` → `~/.cursor/rules/`. Inclui ponytail, caveman, token-engine, cbm-first, session-continuity, memory-security. pstack: seed em `templates/pstack/` + `/setup-pstack`.
+Fonte. `cursor-kit/rules/*.mdc` (plugin) e opcionalmente `sync-rules.sh` → `~/.cursor/rules/`. Inclui ponytail, caveman, cbm-first, session-continuity, memory-security. pstack: seed em `templates/pstack/` + `/setup-pstack`.
 
 `sync-hooks.sh` / `.ps1` é **merge-safe**: atualiza só hooks do kit; preserva companions (ai-memory, rtk). Ver [10 ai-memory](10-ai-memory.md).
 

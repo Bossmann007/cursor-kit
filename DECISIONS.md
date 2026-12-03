@@ -54,3 +54,7 @@ User approved Phase 7 build. Reference for future sessions.
 - Install everything with `./sync-all.sh`; skills shadowed by built-ins/superpowers are not linked (see `sync-claude.sh`).
 - Notion dropped; TiDB is per project (never global); ai-memory is the long-term memory layer.
 - Notion/superpowers/OMH rows above are historical (Phase 7, 2026-08).
+
+## Update 2026-12 (public stack)
+
+- token-engine removed from the kit (Enzo, 2026-12-03); handled separately later. Rows above that name it are historical.

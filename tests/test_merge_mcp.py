@@ -17,7 +17,7 @@ class T(unittest.TestCase):
             m = json.loads(f.read_text())["mcpServers"]
             self.assertEqual(m["x"], {"env": {"K": "v"}})
             self.assertEqual(m["context7"], {"url": "keep"})
-            self.assertIn("token-engine", m)
+            self.assertIn("codebase-memory", m)
             self.assertEqual(f.stat().st_mode & 0o777, 0o600)
             self.assertIn("up to date", run("cursor", f).stdout)
 

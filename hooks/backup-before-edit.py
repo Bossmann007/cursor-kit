@@ -18,7 +18,7 @@ from pathlib import Path
 HOME = Path.home()
 BACKUPS = HOME / "Backups" / "edits"
 NAMES = {"AGENTS.md", "CLAUDE.md"}
-SKIP_UNDER = ("transcripts", "te-cache", "paste-cache", "file-history", "sessions", "shell-snapshots")
+SKIP_UNDER = ("transcripts", "paste-cache", "file-history", "sessions", "shell-snapshots")
 KEEP_DAYS = 30
 
 

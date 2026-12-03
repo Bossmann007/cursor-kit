@@ -3,13 +3,7 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "python3 __CURSOR_HOOKS_DIR__/token-engine-session.py"
-      }
-    ],
-    "postToolUse": [
-      {
-        "command": "python3 __CURSOR_HOOKS_DIR__/compress-tool-output.py",
-        "matcher": "Shell|Read"
+        "command": "python3 __CURSOR_HOOKS_DIR__/checkpoint-session.py"
       }
     ],
     "postToolUseFailure": [

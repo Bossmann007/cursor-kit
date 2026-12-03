@@ -9,7 +9,7 @@
   "homepage": "https://github.com/Bossmann007/cursor-kit",
   "repository": "https://github.com/Bossmann007/cursor-kit",
   "license": "MIT",
-  "keywords": ["agents", "workflow", "token-engine", "ai-memory", "verification"],
+  "keywords": ["agents", "workflow", "ai-memory", "verification"],
   "skills": "./skills/",
   "interface": {
     "displayName": "Cursor Kit",

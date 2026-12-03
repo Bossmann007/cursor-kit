@@ -32,11 +32,10 @@ Resolve the CLI in this order (do not use the ancient system `python3` on macOS 
 
 1. `$MARKITDOWN` if set
 2. `command -v markitdown`
-3. `~/Projects/token-engine/.venv/bin/markitdown` (common on this stack)
-4. Else install into a real 3.10+ venv:
+3. Else install into a real 3.10+ venv:
 
 ```bash
-# Prefer Homebrew or an existing project/token-engine venv
+# Prefer Homebrew or an existing project venv
 python3.12 -m pip install -U 'markitdown[all]'   # or: uv pip install ...
 # Verify:
 markitdown --version   # expect 0.1.x+, not 0.0.1a1
@@ -83,7 +82,7 @@ Prefer `convert_local()` for local-only paths when using the API in untrusted co
 
 1. Confirm the `.md` exists and size > 0.
 2. Do **not** dump huge Markdown into the chat. Summarize: path, bytes/lines, first heading if any.
-3. If the agent must reason over the content and the file is large, use token-engine `caveman_compress` on excerpts, or read only the sections needed (CBM / targeted Read).
+3. If the agent must reason over the content and the file is large, read only the sections needed (CBM / targeted Read).
 4. Optional: add a one-line note in `PROJECT.md` or course notes only if the user asked to record digests.
 
 ### 4. Report

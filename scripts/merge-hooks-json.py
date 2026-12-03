@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Merge kit hooks.json into an existing Cursor hooks.json without dropping companions.
 
-Kit-owned entries are identified by known script basenames (token-engine, checkpoint, …).
+Kit-owned entries are identified by known script basenames (checkpoint, track-edits, …).
 Non-kit commands (ai-memory, rtk, user hooks) are preserved per event.
 Events that exist only in the existing file are kept intact.
 """
@@ -14,8 +14,7 @@ from pathlib import Path
 from typing import Any
 
 KIT_MARKERS = (
-    "token-engine-session.py",
-    "compress-tool-output.py",
+    "checkpoint-session.py",
     "tool-failure.py",
     "track-edits.py",
     "checkpoint-stop.py",

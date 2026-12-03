@@ -227,7 +227,7 @@ Offer, do not force:
 
 1. Confirm slide/PDF paths exist (`test -f` / list dir)
 2. Toolchain sniff when relevant (`gcc --version`, `node -v`, etc.)
-3. If `/setup-project` was also applied: optional token-engine / codebase-memory
+3. If `/setup-project` was also applied: optional codebase-memory
    pings; if ai-memory is in play, confirm loopback `/mcp` → 405 or note repair via `/setup-ai-memory`
    (delegate; do not duplicate those instructions here)
 
@@ -276,7 +276,7 @@ Always end with a compact checklist:
 - Solving PBLs, TDEs, listas, or exams for the student
 - Inventing enunciados, gabaritos, or “o que cai” without evidence
 - Replacing `/setup-project` for generic non-academic repos
-- Packaging releases of token-engine / rewriting global hooks
+- Rewriting global hooks
 - Full skill-creator eval loops (separate follow-up when the user asks)
 
 ## Templates (kit)

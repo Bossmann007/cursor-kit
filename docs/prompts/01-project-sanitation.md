@@ -20,7 +20,6 @@ Rules:
 4. Do not start mechanical fixes until the human approves the list.
 5. Do not delete files without listing them first.
 6. Prefer idempotent steps. Do not clobber filled AGENTS.md or PROJECT.md.
-7. If token-engine MCP is available, compress large tool outputs before keeping them in context.
 
 Output format:
 ## Inventory

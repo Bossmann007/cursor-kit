@@ -81,7 +81,7 @@ binary path under `~/Applications/ai-memory/ai-memory` (not a broken symlink).
 
 1. LaunchAgent running (or foreground `serve`)
 2. Loopback `/mcp` returns 405
-3. MCP lists ai-memory beside token-engine / codebase-memory
+3. MCP lists ai-memory beside codebase-memory
 4. `hooks.json` still includes kit `*.py` hooks **and** ai-memory hook commands
 5. Remind: Reload Cursor MCP / window
 6. Optional: `memory_status` via MCP; do not dump secrets

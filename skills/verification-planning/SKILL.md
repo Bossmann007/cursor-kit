@@ -21,7 +21,6 @@ system can reveal the truth of *this* change.
 Stack defaults (Bossmann Cursor):
 
 - Explore via **codebase-memory** (`search_graph` / `trace_path` / `get_code_snippet`)
-- Compress large logs via **token-engine**
 - Record the plan in `.claude/state/checkpoint.json` (`tests`, `next_action`)
 - Prefer **measure-only** quality gates; do not autofix unless the user asks
 - After the path runs, optional `/blindspot-pass` for missed edges

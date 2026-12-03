@@ -2,7 +2,7 @@
 name: setup-project
 description: >
   Bootstrap or repair a repo for the Bossmann agent stack (Claude Code primary; Cursor/Codex/Gemini via sync-all.sh) (cursor-kit templates,
-  token-engine, pstack models, Matt Pocock engineering skills, cursor-team-kit,
+  pstack models, Matt Pocock engineering skills, cursor-team-kit,
   continual-learning, verification-planning, simplify, blindspot-pass). Use
   whenever the user asks to set up / setar / scaffold a project or repo for
   agents, wire AGENTS.md + PROJECT.md + .claude/state, run first-time Cursor kit
@@ -48,15 +48,14 @@ If the user already stated mode/depth in the trigger message, skip the matching 
 
 ### 1. Global pré-check (repair only if broken)
 
-On Claude Code the table below maps to: MCP → `claude mcp list` (token-engine, codebase-memory, context7, ai-memory); hooks → `~/.claude/settings.json`; pstack/superpowers → `claude plugin list`. Repair any tool in one go with `~/Projects/cursor-kit/sync-all.sh` (merge-safe). Cursor-only paths (`~/.cursor/...`) apply when Cursor is the active tool.
+On Claude Code the table below maps to: MCP → `claude mcp list` (codebase-memory, context7, ai-memory); hooks → `~/.claude/settings.json`; pstack/superpowers → `claude plugin list`. Repair any tool in one go with `~/Projects/cursor-kit/sync-all.sh` (merge-safe). Cursor-only paths (`~/.cursor/...`) apply when Cursor is the active tool.
 
 Check, do not duplicate:
 
 | Check | Healthy signal | Repair |
 |-------|----------------|--------|
 | pstack models | `~/.cursor/rules/pstack-models.mdc` exists | Follow `/setup-pstack` (detect models → confirm → write rule) |
-| token-engine MCP | `~/.cursor/mcp.json` has `token-engine` pointing at a real Python/venv | Point at `~/Projects/token-engine` / `~/Projects/token-engine`; remind user to enable MCP + reload if needed |
-| Hooks | `~/.cursor/hooks.json` has sessionStart / postToolUse / stop | Restore via kit `./sync-hooks.sh` (**merge-safe** — preserves companions like ai-memory); do not invent a second hook system inside the repo; do not overwrite hooks.json from scratch when companions are present |
+| Hooks | `~/.cursor/hooks.json` has sessionStart / afterFileEdit / stop | Restore via kit `./sync-hooks.sh` (**merge-safe** — preserves companions like ai-memory); do not invent a second hook system inside the repo; do not overwrite hooks.json from scratch when companions are present |
 | ai-memory companion | Binary on PATH or `~/Applications/ai-memory/ai-memory`; `curl` `http://127.0.0.1:49374/mcp` → 405; MCP `ai-memory` in `~/.cursor/mcp.json`; hooks.json has kit **and** ai-memory commands | **Repair if broken** via `/setup-ai-memory` (or `scripts/install-ai-memory.sh`). If never installed: depth 1 → one-line note + skip; depth 2 → install/repair in §6c (default recommend yes on this stack). Keep AGENTS/PROJECT/checkpoint authoritative |
 | Plugins | cursor-team-kit, continual-learning, pstack available | If missing, tell user to `/add-plugin` (or install this `cursor-kit` plugin); do not fake plugin install |
 
@@ -164,10 +163,9 @@ Do not reinvent matt-pocock, pstack, or ai-memory core here.
 
 Offer, do not force:
 
-1. Ping token-engine (`caveman_stats` or a tiny compress) if MCP is up
-2. `codebase-memory` `index_repository` / `list_projects` for this root
-3. If ai-memory wired: `curl` loopback `/mcp` → 405, or MCP `memory_status`
-4. Point at kit smoke A/B/C in `docs/02-playbook-onboarding.md` (continue / PROJECT decision / failure retry)
+1. `codebase-memory` `index_repository` / `list_projects` for this root
+2. If ai-memory wired: `curl` loopback `/mcp` → 405, or MCP `memory_status`
+3. Point at kit smoke A/B/C in `docs/02-playbook-onboarding.md` (continue / PROJECT decision / failure retry)
 
 ### 8. Done report
 
@@ -202,6 +200,6 @@ Always end with a compact checklist:
 ## Out of scope
 
 - Implementing app features inside the target repo
-- Packaging releases of token-engine or forking ai-memory
+- Forking ai-memory
 - Rewriting global hooks from scratch when they already work
 - Full skill-creator eval loops (separate follow-up)

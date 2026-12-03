@@ -7,28 +7,13 @@ Referência rápida. Para o caminho narrado, use o [playbook](02-playbook-onboar
 ```bash
 cd ~/Projects
 git clone https://github.com/Bossmann007/cursor-kit.git
-git clone https://github.com/Bossmann007/token-engine.git
 ```
 
-Os dois repos vivem direto em `~/Projects` (sem symlink). Não commite paths da sua máquina em templates públicos.
+O repo vive direto em `~/Projects` (sem symlink). Não commite paths da sua máquina em templates públicos.
 
-## 2. token-engine (venv + MCP)
+## 2. MCP
 
-```bash
-cd ~/Projects/token-engine   # ou o clone real
-python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[cursor,dev]"
-token-engine cursor-setup
-token-engine benchmark --check-baseline
-```
-
-Copie o padrão de [`mcp.json.template`](../mcp.json.template) para `~/.cursor/mcp.json` (ou mescle). Troque os placeholders:
-
-- `command` → `…/token-engine/.venv/bin/python` (Windows. `…\.venv\Scripts\python.exe`)
-- `PYTHONPATH` → `…/token-engine/src`
-
-Em Cursor. Settings → MCP → enable `token-engine` (e `codebase-memory` / `context7` se usar). Reload da janela.
+Copie o padrão de [`mcp.json.template`](../mcp.json.template) para `~/.cursor/mcp.json` (ou mescle). Em Cursor. Settings → MCP → enable `codebase-memory` / `context7` se usar. Reload da janela.
 
 ## 3. Hooks do kit → `~/.cursor`
 
@@ -37,7 +22,7 @@ Em Cursor. Settings → MCP → enable `token-engine` (e `codebase-memory` / `co
 # Windows: ~\cursor-kit\sync-hooks.ps1
 ```
 
-Isto copia `hooks/*.py` para `~/.cursor/hooks/` **e** gera `~/.cursor/hooks.json` a partir de `hooks.json.template` (paths resolvidos na máquina). Confirme sessionStart / postToolUse / stop. Detalhes em [ARCHITECTURE](ARCHITECTURE.md).
+Isto copia `hooks/*.py` para `~/.cursor/hooks/` **e** gera `~/.cursor/hooks.json` a partir de `hooks.json.template` (paths resolvidos na máquina). Confirme sessionStart / afterFileEdit / stop. Detalhes em [ARCHITECTURE](ARCHITECTURE.md).
 
 ## 4. Plugin cursor-kit + rules + skills
 
@@ -59,7 +44,7 @@ Opção B — desenvolver o plugin in-place (target dentro de `plugins/local`):
 #   ~/.cursor/plugins/local/cursor-kit
 ```
 
-O plugin declara `skills/`, `rules/` e `hooks/cursor-hooks.json`. Rules do kit (ponytail, caveman, token-engine, cbm-first, session-continuity, memory-security) aplicam com o plugin ligado. Depois: **Developer: Reload Window**.
+O plugin declara `skills/`, `rules/` e `hooks/cursor-hooks.json`. Rules do kit (ponytail, caveman, cbm-first, session-continuity, memory-security) aplicam com o plugin ligado. Depois: **Developer: Reload Window**.
 
 Opcional (espelho global, se preferir rules fora do plugin):
 
@@ -110,7 +95,7 @@ Detalhes: [tools/09-cloud-projects.md](tools/09-cloud-projects.md).
 
 ## Verificação mínima
 
-1. MCP `token-engine` aparece enabled.
+1. MCPs `codebase-memory` / `context7` aparecem enabled.
 2. `sync-hooks` rodou sem erro e `~/.cursor/hooks.json` existe.
 3. Skill `/setup-project` aparece (plugin ou `~/.cursor/skills/setup-project`).
 4. Rules do kit visíveis (plugin local ou `~/.cursor/rules/*.mdc` após `sync-rules`).

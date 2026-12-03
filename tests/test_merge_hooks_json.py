@@ -28,7 +28,7 @@ class MergeHooksJsonTest(unittest.TestCase):
         kit = {
             "version": 1,
             "hooks": {
-                "sessionStart": [{"command": "python3 /tmp/hooks/token-engine-session.py"}],
+                "sessionStart": [{"command": "python3 /tmp/hooks/checkpoint-session.py"}],
             },
         }
         out = self.merge.merge_hooks(None, kit)
@@ -39,7 +39,7 @@ class MergeHooksJsonTest(unittest.TestCase):
             "version": 1,
             "hooks": {
                 "sessionStart": [
-                    {"command": "python3 /new/hooks/token-engine-session.py"}
+                    {"command": "python3 /new/hooks/checkpoint-session.py"}
                 ],
                 "stop": [{"command": "python3 /new/hooks/checkpoint-stop.py"}],
             },
@@ -48,7 +48,7 @@ class MergeHooksJsonTest(unittest.TestCase):
             "version": 1,
             "hooks": {
                 "sessionStart": [
-                    {"command": "python3 /old/hooks/token-engine-session.py"},
+                    {"command": "python3 /old/hooks/checkpoint-session.py"},
                     {
                         "command": "/Applications/ai-memory/ai-memory hook --event sessionStart"
                     },
@@ -59,7 +59,7 @@ class MergeHooksJsonTest(unittest.TestCase):
         }
         out = self.merge.merge_hooks(existing, kit)
         session = out["hooks"]["sessionStart"]
-        self.assertEqual(session[0]["command"], "python3 /new/hooks/token-engine-session.py")
+        self.assertEqual(session[0]["command"], "python3 /new/hooks/checkpoint-session.py")
         self.assertTrue(any("ai-memory" in e.get("command", "") for e in session))
         self.assertEqual(out["hooks"]["preToolUse"][0]["command"], "rtk hook cursor")
         self.assertEqual(out["hooks"]["stop"][0]["command"], "python3 /new/hooks/checkpoint-stop.py")

@@ -25,7 +25,6 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(data["version"], 1)
         for event in (
             "sessionStart",
-            "postToolUse",
             "postToolUseFailure",
             "afterFileEdit",
             "stop",
@@ -48,7 +47,6 @@ class PackagingTests(unittest.TestCase):
         names = {
             "ponytail.mdc",
             "caveman.mdc",
-            "token-engine.mdc",
             "cbm-first.mdc",
             "session-continuity.mdc",
             "memory-security.mdc",

@@ -41,15 +41,6 @@ resolve_markitdown() {
     command -v markitdown
     return
   fi
-  for candidate in \
-    "${HOME}/Projects/token-engine/.venv/bin/markitdown" \
-    "${HOME}/Projects/token-engine/.venv/bin/markitdown"
-  do
-    if [[ -x "$candidate" ]]; then
-      echo "$candidate"
-      return
-    fi
-  done
   return 1
 }
 

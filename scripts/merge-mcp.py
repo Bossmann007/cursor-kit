@@ -13,15 +13,12 @@ import time
 from pathlib import Path
 
 HOME = Path.home()
-TE = HOME / "Projects/token-engine"
 SECRET_KEY = re.compile(r"(pass|secret|token|apikey|api_key|auth|cookie|credential)", re.I)
 
 
 def servers(client: str) -> dict:
     http = "httpUrl" if client == "gemini" else "url"
     return {
-        "token-engine": {"command": str(TE / ".venv/bin/python"), "args": ["-m", "token_engine.mcp.server"],
-                         "env": {"PYTHONPATH": str(TE / "src")}},
         "codebase-memory": {"command": str(HOME / ".local/bin/codebase-memory-mcp"), "args": []},
         "context7": {http: "https://mcp.context7.com/mcp"},
         "ai-memory": {http: "http://127.0.0.1:49374/mcp"},

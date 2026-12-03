@@ -2,7 +2,7 @@
 
 Isto é um **fluxo Cursor**, não uma lista de plugins. Cada peça cobre uma falha que as outras não cobrem. Sozinhas são conveniências. Juntas formam o loop.
 
-Leia isto antes de instalar. Os cards em [`tools/`](tools/) e o [playbook](02-playbook-onboarding.md) assumem estes sete pilares.
+Leia isto antes de instalar. Os cards em [`tools/`](tools/) e o [playbook](02-playbook-onboarding.md) assumem estes seis pilares.
 
 ## 1. Orquestração, não implementação solo
 
@@ -18,21 +18,13 @@ Código é a última etapa. Brainstorm → plano → implementação → revisã
 
 Ver [plan-ship](tools/01-plan-ship.md) e [WORKFLOWS](WORKFLOWS.md).
 
-## 3. Economia de tokens (token-engine)
-
-Saídas grandes de ferramentas enchem o contexto. O **token-engine** comprime de forma fail-closed (só substitui se menor e com checks). No Claude Code, hooks (RTK e `te-filter-output`) filtram a saída grande antes de chegar ao modelo; o agente não comprime à mão.
-
-Isto é a vantagem deste stack frente a “fale menos” ou proxies CLI não publicados.
-
-Ver [token-engine](tools/03-token-engine.md).
-
-## 4. Personas compostas
+## 3. Personas compostas
 
 **Ponytail** governa o que se constrói (escada YAGNI). **Caveman** governa como se fala (menos enchimento). Independentes de propósito.
 
 Ver [ponytail + caveman](tools/04-ponytail-caveman.md).
 
-## 5. Quality gates como migração
+## 4. Quality gates como migração
 
 Lint novo não pula de off para erro bloqueante. Medir → zerar avisos → promover. Neste kit a peça de 1ª classe é **ESLint** (JS/TS) com teto de linhas configurável. Biome e Ruff ficam como nota, não como template v1.
 
@@ -40,13 +32,13 @@ Medir e consertar são prompts **separados**.
 
 Ver [quality gates](tools/05-quality-gates.md).
 
-## 6. Grafo / codebase-memory
+## 5. Grafo / codebase-memory
 
 Antes de grep cego, consulte o grafo estrutural (CBM). Não é um HTML visual tipo Graphify. É MCP de símbolos e caminhos.
 
 Ver [codebase-memory](tools/06-codebase-memory.md).
 
-## 7. Memória em camadas
+## 6. Memória em camadas
 
 | Camada | Onde | Papel |
 |--------|------|--------|
@@ -62,10 +54,10 @@ Ver [memory layers](tools/07-memory-layers.md) e [MEMORY](MEMORY.md).
 ## Como as peças se encaixam
 
 ```text
-Instalar kit + token-engine
+Instalar kit
     → /setup-project (repo)
     → plan (superpowers / poteto)
-    → implementar (subagents + CBM + compress)
+    → implementar (subagents + CBM)
     → quality gates (medir; depois consertar)
     → ship (team-kit)
     → memória (checkpoint + continual-learning)
@@ -77,7 +69,7 @@ Instalar kit + token-engine
 - Ondas paralelas dependem de disciplina do prompt, não de runtime que bloqueia overlap de arquivo.
 - Quality gates v1 = JS/TS (ESLint). Outras linguagens não vêm templates.
 - Continual-learning precisa do plugin habilitado e tempo mínimo de sessão.
-- Paths de MCP são placeholders. Máquina absoluta no repo é bug.
+- Máquina absoluta no repo é bug.
 
 ## Próximo passo
 

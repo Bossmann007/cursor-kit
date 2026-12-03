@@ -51,6 +51,5 @@ Off: "stop ponytail" / "normal mode". Pair with **caveman** rule for terse prose
 
 ## Token efficiency (Cursor)
 
-- Before pasting large tool output (>500 tokens): call `caveman_compress`
 - Re-read same file? Use diff/pointer, not full file again
 - Prefer `find_symbol` / targeted reads over whole-file reads when possible

@@ -15,4 +15,4 @@ Não vivem no repo alvo. Se o global não tiver as rules, o `/setup-project` dev
 
 ## Ver também
 
-- [Overview §4](../00-overview.md)
+- [Overview §3](../00-overview.md)

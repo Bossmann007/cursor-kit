@@ -226,7 +226,7 @@ class Merge(unittest.TestCase):
             self.assertIn(f'"{name}"', kit_src, f"{name} missing from KIT in merge-claude-settings.py")
         with tempfile.TemporaryDirectory() as d:
             kit = Path(d) / "kit.json"
-            kit.write_text(tpl.replace("__CLAUDE_HOOKS_DIR__", "/h").replace("__TE_PY__", "python3"))
+            kit.write_text(tpl.replace("__CLAUDE_HOOKS_DIR__", "/h"))
             cur = Path(d) / "s.json"
             cur.write_text("{}")
             counts = []

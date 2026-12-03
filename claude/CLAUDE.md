@@ -35,7 +35,7 @@ Defaults; Replies, Work, Security and a bot's own Hard rules and reply formats w
 
 ## Context
 
-- Big Bash output is filtered by hooks (RTK, `te-filter-output`); do not compress by hand. Full text stays in `~/.claude/te-cache`; read it there when the filtered text hides detail.
+- Big Bash output is filtered by RTK; do not compress by hand.
 - Code structure: codebase-memory first (`search_graph`, `get_code_snippet`); do not re-read files.
 - History and decisions: ai-memory MCP (session-aware bridge: omit scope for the current project). If a result says
   `resolved_by: shared_slot` or `default_after_mismatch`, it hit another project: redo it with `workspace` + `project`

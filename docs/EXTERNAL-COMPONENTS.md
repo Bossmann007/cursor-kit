@@ -2,12 +2,11 @@
 
 Third-party skills, plugins, and companions used with cursor-kit. None auto-update;
 re-check occasionally. Prefer **form** from peers; keep stack advantages
-(token-engine, hooks + `.claude/state`, `/setup-project`, ponytail/caveman/cbm,
+(hooks + `.claude/state`, `/setup-project`, ponytail/caveman/cbm,
 continual-learning, pstack/team-kit).
 
 | Component | Source | Where it lives | Update procedure |
 |-----------|--------|----------------|------------------|
-| token-engine | [Bossmann007/token-engine](https://github.com/Bossmann007/token-engine) | `~/Projects/token-engine` + MCP in `~/.cursor/mcp.json` | pull repo; keep venv; reload MCP |
 | ai-memory | [akitaonrails/ai-memory](https://github.com/akitaonrails/ai-memory) | Companion binary (default `~/Applications/ai-memory`) + LaunchAgent + MCP/hooks via `/setup-ai-memory` | re-run `scripts/install-ai-memory.sh` or upgrade release tarball; reload MCP; see `docs/tools/10-ai-memory.md` |
 | codebase-memory | MCP (see `mcp.json.template`) | `~/.cursor/mcp.json` | update MCP entry / package per upstream |
 | continual-learning | Cursor plugin | UI plugins | update in Cursor plugin UI |
