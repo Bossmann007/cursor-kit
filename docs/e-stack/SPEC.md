@@ -106,7 +106,7 @@ e-stack/                                  public repo, MIT
 │   ├── trigger/<unit>/…                  claude plugin eval trigger cases, --ablation none
 │   ├── parity/                           one case per removed or merged skill, --ablation none
 │   ├── ablation/<unit>/…                 task cases (dev and test), run by evals/run.py with and without
-│   ├── matrix/                           optional: dev-set runs on other models (7.2)
+│   ├── matrix/                           optional: test-set runs on other models (7.2) 
 │   ├── run.py                            paired runner: task suites, matrix, head-to-head
 │   ├── h2h/                              tasks.yaml, PREREG.md, normalize.py
 │   ├── results/                          committed JSON + generated pages
