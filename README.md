@@ -19,7 +19,7 @@ Stack para desenvolvimento com agentes. **Claude Code é o agente principal**; C
 2. Siga a [instalação](docs/01-installation.md) (kit + MCP + hooks).
 3. Faça o [playbook de onboarding](docs/02-playbook-onboarding.md) até o smoke A/B/C.
 
-Critério de sucesso. Um estranho clona os dois repos e, em cerca de 1–2h, tem fluxo disciplinado no Cursor.
+Critério de sucesso. Um estranho clona o repo e, em cerca de 1–2h, tem fluxo disciplinado no Cursor.
 
 ## O que este kit é (e não é)
 

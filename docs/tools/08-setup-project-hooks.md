@@ -15,7 +15,7 @@ Fonte. `cursor-kit/hooks/*.py` + `hooks.json.template` → `sync-hooks.sh` / `sy
 
 Plugin path. `hooks/hooks.json` usa `${CURSOR_PLUGIN_ROOT}` quando o cursor-kit está ligado como plugin local.
 
-Eventos. sessionStart, postToolUse, postToolUseFailure, afterFileEdit, stop (checkpoint).
+Eventos. sessionStart, postToolUseFailure, afterFileEdit, stop (checkpoint).
 
 ## Rules
 

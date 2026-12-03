@@ -2,7 +2,7 @@
 
 Do zero até um repo real com o stack Cursor rodando. Tempo alvo. cerca de 1–2 horas na primeira vez.
 
-Pré-requisito. [Instalação](01-installation.md) (clones, venv, MCP, hooks, plugin).
+Pré-requisito. [Instalação](01-installation.md) (clone, MCP, hooks, plugin).
 
 ## Passo 1. Abrir o Cursor no lugar certo
 
