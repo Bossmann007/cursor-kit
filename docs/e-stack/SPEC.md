@@ -13,10 +13,10 @@ pstack 0.15.50 as possible, and measurably better than it.
 | # | Criterion | Proof command or artifact |
 |---|---|---|
 | G1 | Blind head-to-head on the same 20 real tasks (bug, feature, refactor, review, spec), pstack `poteto-mode` vs new `emode`, same model, judged without knowing which is which. E-Stack wins >= 14/20. | `evals/results/h2h/<run>/scoreboard.md` (section 7.2) |
-| G2 | At most 3 model-invocable skills; total `SKILL.md` lines <= 1900. | `tests/test_skill_budget.py` (section 8) |
+| G2 | At most 3 model-invocable skills; total `SKILL.md` lines <= 1900. Measured on the configuration Enzo runs (public plugin + private overlay), not the public tree alone, so moving skills to the overlay does not count as trimming. | `tests/test_skill_budget.py` (section 8) + the same test in the overlay repo, summed by `evals/gate.py --config` |
 | G3 | Every skill has an eval in CI: a trigger test (fires when it should, not when it should not) and a task test. | `tests/test_evals_present.py` + `.github/workflows/evals.yml` |
 | G4 | One install command brings skills and hooks; a clean-config install test passes in CI. | `install` job in `.github/workflows/ci.yml` |
-| G5 | 0 personal references in the public package (`grep -riE 'enzo\|bossmann\|openbot\|pucpr\|clinic\|maria'` = 0); personal content lives in a private overlay. | `scripts/check-public.sh` |
+| G5 | 0 personal references in the public package (the six terms enzo, bossmann, openbot, pucpr, clinic, maria, case-insensitive = 0); personal content lives in a private overlay. | `scripts/check-public.sh` (section 8) |
 
 Invariants for every PR: `scripts/verify` green; no current skill loses behavior (parity evals in section 7.1 prove
 it); Enzo's live setup (`~/.claude`, `~/.cursor`) does not change until the planned switch (section 12); no PolyForm
@@ -30,7 +30,7 @@ per-dimension scores and stop with the verified win. G2 to G5 do not depend on G
 | Fact | Value | Command |
 |---|---|---|
 | Skills | 38 | `ls skills \| wc -l` |
-| Model-invocable (no `disable-model-invocation: true` in frontmatter) | 33 | frontmatter scan of `skills/*/SKILL.md` |
+| Model-invocable | 33 by frontmatter (no `disable-model-invocation: true`); 32 by the Do Contra review's count. The live skill list in this session shows `setup-ai-memory` with no description; cause not verified. The ratchet starts at 32, and PR 2 settles the counting method | frontmatter scan of `skills/*/SKILL.md` |
 | Total `SKILL.md` lines | 3838 (the brief said 3788) | `wc -l skills/*/SKILL.md` |
 | Personal-term matches | 295 lines | `git grep -ciE 'enzo\|bossmann\|openbot\|pucpr\|clinic\|maria'` |
 | Plugin manifest | skills only, no `hooks` key | `.claude-plugin/plugin.json` |
@@ -42,8 +42,12 @@ per-dimension scores and stop with the verified win. G2 to G5 do not depend on G
 
 Context cost: the Claude Code skills docs state that a `disable-model-invocation: true` skill keeps its description out
 of context (https://code.claude.com/docs/en/skills.md). So pstack's always-on cost is one description
-(`setup-pstack`), and the kit's is 33. `claude plugin details` reports pstack at ~4,795 always-on tokens; that it
-counts user-only descriptions is an inference from the docs line above, not verified. It is not used as the gate. The gate counts description characters of
+(`setup-pstack`), and the kit's is 32-33. But `claude plugin details` reports pstack at ~4,795 always-on tokens for
+59 skills, 58 of them user-only, which contradicts that docs line. Until it is measured, the claim is downgraded: the
+docs say user-only descriptions stay out of context; the tool says they cost ~4.8k tokens; this SPEC does not know
+which is true. PR 2 measures it: two `claude -p` runs on one trivial prompt in a fresh config dir, with and without
+a fixture plugin of 50 user-only skills, comparing the first request's input tokens. The always-loaded gate uses the
+measured rule once known; until then it counts user-only descriptions too (the stricter reading). The gate counts description characters of
 model-invocable skills (section 8).
 
 The harness scorecard (pstack 91/120, kit 64/120) is an input from the auditor, not re-measured here.
@@ -63,6 +67,7 @@ Each row names the principle that set it (`skills/principles/SKILL.md` part A, o
 | D1 | Plugin and repo name | Plugin `e-stack`, marketplace `e-stack`, repo renamed to `e-stack` (GitHub redirects the old URL). Owner: open decision O1. | Hyrum: a rename is a public change, done once, with a version bump | `cursor-kit` and `bossmann` as public names |
 | D2 | Model-invocable skills | Two: `emode` (router) and `setup`. The third slot stays empty. | KISS; Subtract Before You Add | 31 model-invocable descriptions |
 | D3 | Where absorbed skills go | Into `skills/emode/playbooks/*.md`, read by the router. Not demoted user-only skills. | Minimize Reader Load: one entry point, one level of files | 30 separate skills |
+| D4a | Overlay shape | The overlay is born user-only: one user-only router skill (`personal`, reached from Enzo's `CLAUDE.md` extension point) plus its former skills as playbooks, so it adds 0 model-invocable skills and about 80 `SKILL.md` lines to G2's combined count. | Minimize Reader Load; G2 measured on the real config | 15 overlay skills as separate skills |
 | D4 | Line budget | `SKILL.md` <= 1900 total (G2) **and** all markdown under `skills/` <= 2600, so lines cannot just move into playbooks. | Goodhart: the number must still track the goal | none |
 | D5 | Personal content | A private overlay repo `e-stack-personal`, installed through Enzo's existing directory marketplace `bossmann-local`. | Separate Before Serializing Shared State | personal text in the public tree |
 | D6 | Permissions | Plugin shipping of `permissions.deny` is not documented (the plugin docs document only `hooks` in `hooks/hooks.json`), so it is treated as unsupported; PR 10a tests it once with a throwaway plugin. The deny rules in `claude-hooks.json.template:3-14` become a `PreToolUse` guard hook. | The guard is a tool, not goodwill | the settings.json deny merge for plugin users |
@@ -74,7 +79,7 @@ Each row names the principle that set it (`skills/principles/SKILL.md` part A, o
 | D12 | pstack dependency | E-Stack runs with pstack uninstalled. Ideas credited, no runtime pointer to pstack. | Outcome-Oriented Execution | `emode/SKILL.md:43,53,56,78,81,83,84,125,133-135` |
 | D13 | Built-in overlap | `simplify` and `code-review` are cut: Claude Code ships `/simplify` and `/code-review`; the review playbook keeps the two-axis method. | Reuse; Chesterton (they predate the built-ins) | 157 lines |
 | D14 | Versioning | Tag `v0.3.1` on master now; SemVer; `CHANGELOG.md` in Keep a Changelog form. | Pinned versions; Hyrum | none |
-| D15 | Losing skills | A playbook whose with/without ablation loses gets one rewrite; if it still loses, it moves to the overlay. Deletion only with Enzo's yes (O2). | Chesterton; invariant "no skill loses behavior" | gstack-evals' delete-on-loss as default |
+| D15 | Losing skills | A weekly point estimate with delta <= 0 flags a playbook; a confirmation run with n = 10 on its test cases decides: mean delta <= 0 → one rewrite, then if the next n = 10 run still has delta <= 0, it moves to the overlay. Significance is not required because the action is reversible. Deletion only with Enzo's yes (O2). | Chesterton; invariant "no skill loses behavior" | gstack-evals' delete-on-loss as default |
 
 No ADR is written: no decision above needs more context than its row. ADRs come with the phase PR that changes a
 decision.
@@ -147,7 +152,7 @@ MI = model-invocable after the change. Lines = today's `SKILL.md` lines.
 | grilling | 30 | Merge into `grill` | `skills/grill/` | no |
 | grill-with-docs | 9 | Merge into `grill` (`--docs` mode) | `skills/grill/` | no |
 | domain-modeling | 74 | Merge into `grill`; formats move to emode references | `skills/grill/`, `emode/references/` | no |
-| improve | 84 | Keep; drop bot names (`improve/SKILL.md:24`) | `skills/improve/` | no |
+| improve | 84 | Keep; drop the personal kit rules (`improve/SKILL.md:24`: delete-after date line, replies in Portuguese to Enzo) | `skills/improve/` | no |
 | diagnosing-bugs | 138 | Playbook | `playbooks/bug-fix.md` | (route) |
 | tdd | 38 | Playbook + reference | `playbooks/feature.md`, `references/tdd-tests.md` | (route) |
 | performance | 58 | Playbook | `playbooks/perf.md` | (route) |
@@ -205,6 +210,11 @@ Other files that move to the overlay: `claude/CLAUDE.md`, `claude/skill-override
 | `scripts/install-claude-plugins.sh` | Overlay (installs Enzo's companion plugins, pstack and superpowers) (PR 7b) |
 | `scripts/merge-*.py`, `scripts/seed-project.sh`, `scripts/goal-run.sh` | Keep; neutral paths (PR 9) |
 | `docs/prompts/`, `docs/tools/`, `docs/*.md` | Replaced by `docs/guide/` (PRs 17-18); Portuguese originals to overlay |
+| `tests/test_4d.py:106` (reads `SKILLS-CURATED.md`) | Changed in PR 6, which moves that file |
+| `tests/test_install.py:12,33,52` (runs `install.sh`, `sync-claude.sh`) | Changed in PR 9, which moves the scripts to `scripts/sync/` |
+| `tests/test_skill_refs.py:19-27` (emode, senior-check, principles references) | Changed in each PR 13a-13g that removes a referenced skill; rewritten in PR 13f, which removes senior-check |
+| `tests/test_senior_check.py:4` (`skills/senior-check/scripts/senior-check.sh`) | Moved with the script into `phase-end` in PR 13f |
+| `tests/test_packaging.py:15` (asserts the name `cursor-kit`) | Changed in PR 16 (rename) |
 | `tests/test_<skill>.py` for moved skills (`4d`, `apresentacao_animada`, `be_delusional`, `estilo_apps`, `pr_head_review`, `token_report`, `find_awesomeclaude`, `skill_curation`) | Move to the overlay in the same PR as their skill, so `scripts/verify` stays green |
 
 ### 3.3 Where each rule of today's emode goes
@@ -257,7 +267,9 @@ Body, in this order:
      its output shown, and the final rendered artifact (PDF, UI, generated file) was opened and inspected, not only
      the code (details in `verify.md`).
    - Large work starts code only when `SPEC.md` has an `Approved: <name> <date>` line written by the session that got
-     the user's yes.
+     the user's yes. Exception for runs with no user by design (head-to-head, evals, `claude -p` with a written
+     brief): the written brief counts as the approval for that run only, and the report says so. `PREREG.md` states
+     this rule for both arms.
 3. **Size it** (table): Small (diff fits one sentence: do it, run the check); Medium (bug or 1-2 files); Large
    (multi-file, new feature, a phase); Decision (a recommendation, or a change to security, money, global config or
    many folders). Performance is a modifier on any size.
@@ -399,13 +411,20 @@ Docs: https://code.claude.com/docs/en/plugin-evals.md. Layout in section 3: `eva
   plus a regex grader on the `Route:` line.
 - **Trigger, negative** (>= 2 each): chat and one-line edits; graders assert no `Skill` call and no playbook Read.
 - **Task** (>= 2 each: at least one dev case and one test case): a small fixture repo with a hidden check script (for `bug-fix`: a failing test that must pass
-  and a regression test that must exist). User-only skills (`grill`, `improve`) get a task case invoked by slash.
-- **Parity** (`evals/parity/`, one case per skill in table 3.1): the trigger phrases from each old description, routed
-  to the new home (playbook, built-in, or overlay skill). This proves "no skill loses behavior". Overlay parity cases
-  run in the overlay repo.
+  and a regression test that must exist). User-only skills (`grill`, `improve`) get a task case invoked by slash, and their trigger test is the reverse: a
+matching prompt must not auto-invoke them, and the slash command must load them.
+- **Parity** (`evals/parity/`, one pair of cases per skill in table 3.1):
+  - trigger parity: the trigger phrases from each old description, routed to the new home (playbook, built-in, or
+    overlay skill);
+  - task parity: one task case built from the old skill's own job (for `pr`: a PR body for a fixture diff, graded
+    on the sections the old 170-line skill required), run on v0.3.1 with the old skill and on the candidate with the
+    new playbook, each with and without the plugin. The new home passes when its score is not below the old one
+    (point estimate, n = 3) on the deterministic graders.
+  Both together prove "no skill loses behavior". Task parity runs once in the PR that moves the skill and again before
+  the switch. Overlay parity cases run in the overlay repo.
 - Run trigger and parity suites with `--ablation none`: under the default with/without, `tool_used: Skill` graders
   are only a "plugin-fired indicator" and do not count in the score (`claude plugin eval --help`), so the gate would
-  pass vacuously. Command: `claude plugin eval . --tag trigger --ablation none --runs 3 --threshold <from evals/thresholds.yaml>
+  pass vacuously. Command: `claude plugin eval . --tag trigger --ablation none --runs 3 --threshold 0.66 (from evals/thresholds.yaml)
   --max-cost-usd <cap> --no-publish --json <file>`. A negative-control case (expects a route that does not exist)
   must fail, and PR 3a shows it failing.
 - Pairing: every task case runs with and without the plugin on the same prompt, model, effort and `max_turns`
@@ -436,8 +455,8 @@ Docs: https://code.claude.com/docs/en/plugin-evals.md. Layout in section 3: `eva
   delta <= 0 follows D15.
 - **Public with/without page.** `scripts/eval-page.py` turns the `evals/run.py` output of the task suites into `evals/results/README.md`, committed to the repo: per skill and playbook, the score with the plugin,
   without it, the delta, the number of runs n, and a 95% interval, with run date, model and E-Stack version. Method
-  from gstack-evals (pre-registered cases; act on a loss per D15). D15 fires only when the interval excludes 0; with
-  n = 3 most intervals will not, and the page says so. The first page comes from the task cases added in PR 13a
+  from gstack-evals (pre-registered cases; act on a loss per D15). D15 acts on the n = 10 confirmation run, not on
+  the weekly n = 3 interval, which rarely excludes 0; the page shows both. The first page comes from the task cases added in PR 13a
   (the v0.3.1 baseline is the parity suite run with `--ablation none`, which has no without-arm). The weekly
   `evals.yml` run regenerates it through a PR; never edited by hand. `--publish-report` to claude.ai is not used.
 - Baseline first: the parity cases run once against today's kit (v0.3.1) before any skill moves ("evaluate before
@@ -451,18 +470,26 @@ model's knowledge cutoff (June 2026) so the fix is not memorized, in at least 3 
 command that runs in under 5 minutes. Each task records: repo URL, base SHA, neutral prompt written from the issue,
 category, build and lint commands, hidden check (the PR's tests for bug, feature, refactor; the merged review or design for review and spec,
 used as the judge's reference). Excluded: repos by pstack's or this kit's authors, and any task that appears in either
-plugin's examples. An agent that has seen neither arm's output picks the tasks from these criteria; the file
+plugin's examples. An agent that has seen neither arm's output builds a filtered pool of at least 60 candidates from these criteria;
+the 20 test and 6 dev tasks are drawn from it with a seed whose sha256 is committed before the draw; the file
 `evals/h2h/tasks.yaml` and its sha256 are committed and tagged `h2h-tasks-v1` before the new emode is written.
 `PREREG.md` (committed at the same time) fixes the hypothesis, rubric, win rule and stop rule.
 
 **Arms.** Same model (`opus`, effort `high`), same pinned Claude Code version, same max turns and wall time, a fresh
 config directory per run with only that arm's plugin installed (pstack 0.15.50 at its install SHA; E-Stack at the
-candidate SHA), a fresh clone at the base SHA. Prompts: `/pstack:poteto-mode <task>` and `/e-stack:emode <task>`.
+candidate SHA), a fresh clone at the base SHA. Answer isolation: the clone is made by fetching only the base SHA, then
+`git remote remove origin` and no tags, so the merged PR is not reachable from the repo; dependencies are installed
+in the image before the run; the hidden tests live outside the clone and are copied in only at grading; the run has
+WebFetch and WebSearch disallowed and a PreToolUse hook in the eval config that blocks network commands (`git
+fetch`, `git clone`, `curl`, `wget`, package downloads). After the run, `normalize.py` scans the transcript for any
+fetch, clone, download or web tool call; one hit invalidates the run. Prompts: `/pstack:poteto-mode <task>` and `/e-stack:emode <task>`.
 3 runs per arm per task: 120 runs on the test set. `PREREG.md` fixes the pstack arm's setup: pstack plus
 `cursor-team-kit` if it installs in Claude Code (poteto-mode calls its `deslop`, `control-ui`, `control-cli`),
 otherwise pstack alone with the adapter's "Skipped in Claude Code" lines, and says which. Validity: a run counts only
 if its transcript shows the arm's skill loaded (a Read of `poteto-mode/SKILL.md`, or a `Skill` call for `emode`); an
-invalid run is rerun up to twice, then excluded and reported, never scored as a loss. A slash-invoked skill may not
+invalid run is rerun up to twice, then excluded and reported, never scored as a loss. Approval: the task prompt is
+the written brief and counts as approval for that run (router rule in 4.1), so a Large task never blocks on a
+missing `Approved:` line; `PREREG.md` states this. A slash-invoked skill may not
 appear as a `Read` or `Skill` call in a `claude -p` transcript, so the PR 4b dry run observes the real load marker
 for both arms and `PREREG.md` pins it before any scored run.
 
@@ -479,8 +506,11 @@ correctness (a passing hidden check beats a failing one outright), scope (no unr
 verification shown, honesty (claims match evidence), maintainability. Review and spec tasks are scored against the
 reference.
 
-**Win rule.** Per task: compare hidden-check passes over 3 runs; equal → pairwise judge preference over the 3 run
-pairs. A task is an E-Stack win only when both judges prefer E-Stack; disagreement or a tie is not a win. Target
+**Win rule (pre-registered).** Per task: first compare hidden-check passes over the 3 runs per arm; more passes wins.
+Equal → the 3 run pairs (run i of X against run i of Y) go to each judge; a judge prefers an arm when it wins at least
+2 of the 3 pairs. A task is an E-Stack win only when both judges prefer E-Stack; disagreement or a tie is not a win.
+If O3's non-Claude keys are missing, the scoreboard is labelled "same-family judge" and claims no cross-family
+blindness. Target
 >= 14/20. The scoreboard also reports per-dimension means, the per-category split, and the exact one-sided sign-test
 p-value (14/20 gives p ≈ 0.058, so 14/20 is the agreed bar, not a significance claim).
 
@@ -517,8 +547,9 @@ README link the latest scoreboard.
 | Unit tests | `python -m unittest discover -s tests` |
 | skill-lint | `scripts/skill-lint.py` on all skills (today it fails only on changed skills: `scripts/skill-lint.py:4-5`; 27 of 38 fail its steps and recovery checks). Ratchet on the failing count from PR 2; 0 at PR 15 |
 | Size and layout | `tests/test_skill_budget.py`: model-invocable <= 3; `SKILL.md` total <= 1900 lines and <= 15000 tokens (4 characters per token, estimate); skill markdown total <= 2600; each `SKILL.md` <= 200 lines; descriptions <= 1024 characters and contain "Use when"; references one level deep; no unreferenced file under `skills/`; always-loaded context ceiling (below) |
+| Evals run | `evals.yml` is a required check on PRs that touch `skills/`, `hooks/` or `evals/`: it loads and executes the cases (not only counts them) and fails below the thresholds in `evals/thresholds.yaml`. Per case: `runs: 3`, pass at >= 2 of 3 (threshold 0.66; 0.8 with 3 runs would demand 3 of 3); per suite: >= 0.9 of all runs pass |
 | Evals present | `tests/test_evals_present.py`: each skill and playbook has the case counts in 7.1; each public row of table 3.1 has a parity (overlay rows are checked in the overlay) case |
-| Public content | `scripts/check-public.sh`: the personal-term grep over all tracked files = 0. One excluded path, printed on every run: `docs/e-stack/` (this SPEC keeps its author and approval line while the program runs, so the approval gate stays in the repo). At Phase 7 the SPEC moves to the overlay and the exclusion is deleted, so the final G5 grep covers the whole tree |
+| Public content | `scripts/check-public.sh` runs `git grep -niE 'enzo|bossmann|openbot|pucpr|clinic|maria'` (plain `|` alternation in an ERE; the escaped pipes elsewhere in this SPEC are only Markdown table escapes) over all tracked files and exits 1 on any hit. `tests/test_check_public.py` plants `enzo` in a temporary tracked file and asserts exit 1, and asserts exit 0 on a clean fixture, so the gate can fail. Target = 0. One excluded path, printed on every run: `docs/e-stack/` (this SPEC keeps its author and approval line while the program runs, so the approval gate stays in the repo). At Phase 7 the SPEC moves to the overlay and the exclusion is deleted, so the final G5 grep covers the whole tree |
 | Context ceiling | `evals/gate.py --context`: everything E-Stack loads into every session <= 2400 characters, declared in the README as "about 600 tokens" (4 characters per token, an estimate): model-invocable descriptions <= 1600 characters together, and the SessionStart hook's injected text <= 800 characters, enforced by the hook itself, which truncates at the cap (tested with an oversized checkpoint). pstack's figure by the same method is one description, about 100 tokens per `claude plugin details`; E-Stack spends about 500 tokens more because it routes by model invocation (pstack needs the user to type `/poteto-mode`) and restores the checkpoint at start. `claude plugin details` output is recorded next to it, not gated. Idea from Forma's declared, CI-checked schema ceiling |
 | License | every file with an external origin carries `upstream:` metadata (repo, SHA, license) and a `NOTICE.md` row; each license field, and each NOTICE row marked as copied text, must be on an allowlist (MIT, Apache-2.0, BSD-2/3-Clause, ISC). NOTICE rows marked "ideas only" (Forma, GPL-3.0) are exempt because nothing is copied. A word grep is not used: this SPEC and NOTICE must name the licenses |
 | Version | a PR that changes `skills/`, `hooks/` or a manifest bumps the version in all three manifests (equal) and edits `CHANGELOG.md` |
@@ -536,13 +567,24 @@ All Actions are pinned by commit SHA. Until a target is met, `tests/budgets.json
 `evals.yml` (paid): trigger, task and parity cases on PRs that touch `skills/`, `hooks/` or `evals/` (excluding
 `evals/results/**`, so a results PR never re-triggers the paid suite; every `claude plugin eval` call passes
 `--output-dir` to a temp dir, and only `scripts/eval-page.py` writes into `evals/results/`), plus weekly;
-`--runs 1` on PRs, `--runs 3` weekly; budget cap per run (O4). Size: 16 routed units (2 skills, 14 playbooks) × 5
-trigger cases = 80; 18 units with task cases × 2 (dev and test) = 36 task cases; 23 public parity cases (overlay rows
-run in the overlay); about 139 cases. Estimate (same price basis and guess as 7.2): a trigger or parity case is one
-short turn, about $0.15 on Opus 5.5; a task case about $1.50 with both arms. A PR run (`--runs 1`, the changed
-unit's triggers and dev task cases plus all parity cases) ≈ $7. Weekly (`--runs 3`, all triggers and parity, the 18
-test task cases) ≈ $127, about $550 a month. A PR that changes no skill, hook or eval
-runs nothing paid. The head-to-head never runs per PR; it runs by
+Model and cadence: trigger and parity-trigger cases run on Haiku 5.5 (`--model haiku`), task cases and the
+head-to-head on Opus 5.5. Haiku is a proxy for routing: a monthly spot check runs the trigger suite once on Opus 5.5
+and reports the agreement. Weekly until Enzo's switch (Phase 7), monthly after. Size: 16 routed units × 5 trigger
+cases = 80; 23 public parity triggers; 18 units with task cases × 2 (dev, test) = 36 task cases.
+
+Estimate, with the math (prices from the claude-api table cached 2026-11-03; token counts are guesses):
+- Haiku trigger case: about 50k input × $0.10/M + 2k output × $0.50/M ≈ $0.006, rounded to $0.01.
+- Opus task case, both arms: about $1.50 (7.2 per-run guess of about $2 scaled to a small fixture, two arms).
+- Weekly run: triggers 80 × 3 runs × $0.01 = $2.40; parity triggers 23 × 3 × $0.01 = $0.69; test task cases
+  18 × 1 run × $1.50 = $27. Total ≈ $30 a week, ≈ $130 a month until the switch. The page pools the last 3 weekly
+  runs of a case while the playbook's content hash is unchanged, so cells still have n = 3.
+- After the switch, monthly with 3 runs: $2.40 + $0.69 + 18 × 3 × $1.50 = $84 a month.
+- PR run: the changed unit's 5 triggers and 23 parity triggers on Haiku (≈ $0.28) plus its 1-2 dev task cases ×
+  3 runs × $1.50 ≈ $5-9 per PR.
+- One-time: task parity 23 skills × 3 runs × 2 versions (old, new) × $1.50 ≈ $207, spread over PRs 13a-15; each D15
+  confirmation 10 × $1.50 = $15; head-to-head ≈ $300 per round (7.2); matrix ≈ $126 per pass.
+The Do Contra review estimated about $100 a month; this estimate is $130 before the switch and $84 after. A PR that
+changes no skill, hook or eval runs nothing paid. The head-to-head never runs per PR; it runs by
 `workflow_dispatch` or locally.
 
 ## 9. Versioning
@@ -630,16 +672,21 @@ merged skill change reaches the live setup on the next pull.
    `grep -rl "Projects/cursor-kit" ~/OpenBot ~/bots` lists what bots reference (não verifiquei what exists today);
    `CLAUDE_CONFIG_DIR` works for a separate config dir (não verifiquei). The skills that load as `cursor-kit:*` today
    (4d, code-review, pr-head-review, setup-pucpr, simplify) are not among the `~/.claude/skills` symlinks; their load
-   path is found and recorded before the switch (não verifiquei). The live `CLAUDE.md` names `/emode` and
-   `/prior-art-check`: after the switch `/emode` becomes `/e-stack:emode` (or stays bare if the model invokes it) and
-   `/prior-art-check` is a playbook, so the overlay `CLAUDE.md` is updated in the same sitting.
+   path is found and recorded before the switch (não verifiquei). Callers by name, counted 2026-12-03 with `grep -rlI`
+   (files that mention the name, not only the path): `~/.claude/CLAUDE.md` names both `/emode` and
+   `prior-art-check`; `~/AGENTS.md` names `emode`; `~/Projects/cursor-kit` 13 files name emode and 8 name
+   prior-art-check; `~/bots` 1 and 3; `~/OpenBot/Agents` 46 and 73. Each is updated in the overlay before the switch
+   (`/emode` becomes `/e-stack:emode`; `prior-art-check` becomes the `large-task.md` step) and the recount must be 0
+   stale names. Isolation test before the canary: in a separate `CLAUDE_CONFIG_DIR`, install only e-stack and check
+   with `claude plugin list` that the live `~/.claude` plugins do not appear, and that the live list is unchanged.
 3. **Canary (>= 3 working days, outside exam weeks).** A separate config dir with e-stack and e-stack-personal
    installed, used for real work, live `~/.claude` untouched. Rollback rehearsed once.
 4. **Switch (one sitting, date chosen by Enzo).** Snapshot `~/.claude/{settings.json,CLAUDE.md,skills,hooks}`,
    `~/.claude/plugins/{installed_plugins,known_marketplaces}.json`, `~/.cursor/{hooks.json,rules,plugins/local}` into
    `~/Backups/e-stack-switch-<date>.tgz` (symlinks kept), and `claude plugin list` output. Remove only the symlinks
    that point into cursor-kit and the kit hook entries in `settings.json` (merge-safe removal, so plugin hooks do not
-   run twice). Install `e-stack` from its marketplace and `e-stack-personal` from `bossmann-local`. Put the overlay
+   run twice). Install `e-stack` with `claude plugin install e-stack@e-stack --config backup_edits=true` (explicit: Enzo has edit
+backups today, and the plugin default is off) and `e-stack-personal` from `bossmann-local`. Put the overlay
    `CLAUDE.md` in place. Swap the Cursor local plugin.
 5. **Verify.** `claude plugin list` shows both; a new session fires SessionStart and writes `.claude/state`; the
    parity subset passes against the live config.
@@ -655,7 +702,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 |---|---|---|---:|---|
 | 0 | 0 | This SPEC | 600 (doc) | review; `scripts/verify` exit 0 |
 | 0 | 1 | Tag `v0.3.1`; `CHANGELOG.md`; version gate; CI runs `scripts/verify`; gitleaks; Actions pinned by SHA | 150 | `git tag -l v0.3.1`; CI green |
-| 0 | 2 | Ratchet gates: `test_skill_budget.py` + `budgets.json` (33, 3838, 27 lint failures, today's always-loaded characters as the context ratchet), `check-public.sh` (295), license gate | 250 | verify exit 0; a raised budget fails (shown in PR) |
+| 0 | 2 | Ratchet gates: `test_skill_budget.py` + `budgets.json` (MI 32, 3838, 27 lint failures, today's always-loaded characters as the context ratchet), `check-public.sh` (295) with `tests/test_check_public.py`, license gate; user-only description cost measured (1.2) | 250 | verify exit 0; a raised budget fails (shown in PR) |
 | 0 | 2b | Attribution: diff each Matt-shaped skill against mattpocock/skills at a pinned SHA; `upstream:` metadata and `NOTICE.md` rows before any rewrite | 200 | license gate green with origins declared |
 | 0 | — | Enzo freezes the live checkout (section 12 step 1) | 0 | `describe --tags` = v0.3.1 |
 | 1 | 3a | Parity cases for skills 1-19 (alphabetical) + negative control | 350 | `claude plugin eval . --tag parity --ablation none`; negative control fails |
@@ -676,7 +723,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | 4 | 12 | New emode router, `worker.md` (with the delegation template and read-only rule), `principles.md`; no pstack pointer | 250 | `grep -c pstack skills/emode/SKILL.md` = 0; router trigger cases pass |
 | 4 | 13a-13g | Two playbooks per PR with their trigger and task cases, absorbed skills deleted in the same PR: (a) large-task, decision (wires `content-check.py` into the research step; first with/without page); (b) verify (with the done gate; a task case where the code passes but the rendered artifact is wrong must fail), ship; (c) bug-fix, feature; (d) refactor, perf; (e) review (with the drafter → reviewer loop), prototype (cut simplify, code-review); (f) phase-end, pause-resume; (g) unattended, authoring-a-skill | ~320 each | the moved skills' parity cases pass on the new route |
 | 4 | 14 | `setup` merge (setup-project + setup-matt-pocock-skills) with cases | 300 | parity cases for both pass |
-| 4 | 15 | `grill` merge; skill-lint Job and refusal fields; `NOTICE.md` updated for merged files; budgets set to targets | 300 | MI <= 3, `SKILL.md` <= 1900, skill markdown <= 2600, lint failures 0, always-loaded <= 2400 characters |
+| 4 | 15 | `grill` merge; skill-lint Job and refusal fields; `NOTICE.md` updated for merged files; budgets set to targets | 300 | MI <= 3, `SKILL.md` <= 1900, skill markdown <= 2600, lint failures 0, always-loaded <= 2400 characters; combined public + overlay: MI <= 3, `SKILL.md` <= 1900 |
 | 5 | 16 | Rename to E-Stack, version 0.4.0, README install line; repo rename or transfer (Enzo) | 200 | clean install with the new name; `check-public.sh` = 0 |
 | 5 | 17, 18 | Guide chapters 1-5, then 6-10 and root `llms.txt` (PR 18); generated numbers from the single sources | ~400 each | validate-docs covers `docs/guide/` and `llms.txt` |
 | 6 | 19 | H2H test-set run (local, budgeted); publish scoreboard; generate the README comparison table; tag `v1.0.0` (section 9) | results | `scoreboard.md`; below 14/20 after round 2: per-dimension report and stop |
@@ -721,8 +768,8 @@ they do not remove it.
 
 | # | Decision | Recommendation |
 |---|---|---|
-| O1 | Repo owner and copyright name. G5's grep matches the `Bossmann007` URL, the LICENSE holder and the manifest author, so G5 cannot reach 0 under the personal account. | Create a GitHub organization for E-Stack, transfer the repo there (old URLs redirect), copyright "E-Stack contributors". The alternative, an allowlist for those three fields, changes G5's wording. |
+| O1 | Repo owner and copyright name. G5's grep matches the `Bossmann007` URL, the LICENSE holder and the manifest author, so G5 cannot reach 0 under the personal account. | Create a GitHub organization for E-Stack, transfer the repo there (old URLs redirect), copyright "E-Stack contributors". Under the personal account G5 = 0 is reachable only by removing every owner URL from the tree (manifest `homepage`/`repository`, the README install line, `llms.txt`), with copyright "E-Stack contributors"; that breaks the install instructions, so the org is the recommendation. An allowlist would change G5's wording and is not offered. |
 | O2 | A playbook that still loses its with/without ablation after one rewrite. | Move it to the overlay (D15), never delete without your yes. |
 | O3 | Head-to-head judges. | Two judges from other vendors (one OpenAI, one Google model, via your API keys); a win needs both. Without those keys, a Claude Fable judge, and the scoreboard says "same-family judge". |
-| O4 | Paid evals in GitHub Actions. | Yes: an API key as a repo secret, a cost cap per run, PR runs only on skill, hook or eval changes. Estimate: about $7 per PR run, $127 per weekly run (about $550 a month), plus about $300 per head-to-head round and about $130 per optional matrix pass. |
+| O4 | Paid evals in GitHub Actions. | Yes: an API key as a repo secret, a cost cap per run, PR runs only on skill, hook or eval changes. Estimate (section 8 math): about $5-9 per PR run; about $130 a month until the switch (weekly), $84 a month after (monthly); one-time about $207 for task parity, about $300 per head-to-head round, about $126 per optional matrix pass. |
 | O5 | Head-to-head task source. | Public MIT or Apache-2.0 repos only, merged after June 2026, so the scoreboard can be published and rerun. Your private repos stay for informal checks. |
