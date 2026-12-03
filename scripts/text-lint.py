@@ -3,8 +3,7 @@
 
 Checks (each prints `FAIL <check> <file>:<line> <detail>`; exit 1 on any):
   machine-path  no absolute home path (/Users/<x>, /home/<x>, C:\\Users\\<x>) outside tests/
-  stale-path    no `.cursor/state` (the hooks use `.claude/state`; "legacy `.cursor/state`" may name it) and no
-                `hooks/hooks.json` as a kit file (Claude Code auto-loads that path; the kit ships hooks/cursor-hooks.json)
+  stale-path    no `.cursor/state` (the hooks use `.claude/state`; "legacy `.cursor/state`" may name it)
   slash-ref     every `/name` in backticks is a kit skill (skills/<name>/SKILL.md) or listed in EXTERNAL below
   doc-index     docs/prompts/README.md and docs/tools/README.md link every NN-*.md next to them
 """
@@ -59,8 +58,6 @@ def lint(root):
         for n, line in enumerate((root / rel).read_text(encoding="utf-8").splitlines(), 1):
             if ".cursor/state" in line and not re.search(r"legacy\W+`?\.cursor/state", line, re.I):
                 fails.append(("stale-path", rel, n, "`.cursor/state` -> `.claude/state`"))
-            if re.search(r"(?<![\w~.-])hooks/hooks\.json", line):
-                fails.append(("stale-path", rel, n, "`hooks/hooks.json` -> `hooks/cursor-hooks.json`"))
             for name in SLASH_REF.findall(re.sub(r"pstack\s+`[^`]+`", "", line)):
                 if name not in skills and name not in EXTERNAL:
                     fails.append(("slash-ref", rel, n, f"`/{name}` is not a kit skill nor in EXTERNAL"))

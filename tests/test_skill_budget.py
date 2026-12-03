@@ -1,5 +1,6 @@
 """Text budgets as a ratchet (SPEC D4 / section 8, first slice): each measured size must stay at or under
-tests/budgets.json, and a PR may lower a budget but never raise it above the base branch's value."""
+tests/budgets.json, and a PR may lower a budget but never raise it above the base branch's value.
+Only skill text and root instructions are budgeted; new docs (SPEC, guide, CHANGELOG) are not."""
 import importlib.util, json, os, subprocess, unittest
 from pathlib import Path
 
@@ -15,7 +16,8 @@ def measure(root=ROOT):
     return {
         "skill_md_lines": sum(len((root / p).read_text(encoding="utf-8").splitlines())
                               for p in tl.tracked(root, "skills/*/SKILL.md") if (root / p).is_file()),
-        "agent_text_bytes": sum((root / p).stat().st_size for p in tl.text_files(root)),
+        "skills_md_lines": sum(len((root / p).read_text(encoding="utf-8").splitlines())
+                               for p in tl.tracked(root, "skills/**/*.md") if (root / p).is_file()),
         "root_instruction_bytes": sum((root / p).stat().st_size for p in ROOT_INSTRUCTIONS),
     }
 
@@ -41,6 +43,21 @@ class T(unittest.TestCase):
     def test_raising_a_budget_fails_and_lowering_passes(self):
         self.assertEqual(raised({"a": 11}, {"a": 10}), {"a": (11, 10)})
         self.assertEqual(raised({"a": 9}, {"a": 10}), {})
+
+    def test_new_doc_outside_skills_is_not_budgeted(self):
+        import shutil, tempfile
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        subprocess.run(["git", "init", "-q", str(d)], check=True)
+        for p, text in {"skills/x/SKILL.md": "a\nb\n", "AGENTS.md": "a", "PROJECT.md": "", "claude/CLAUDE.md": ""}.items():
+            (d / p).parent.mkdir(parents=True, exist_ok=True)
+            (d / p).write_text(text)
+        subprocess.run(["git", "-C", str(d), "add", "-A"], check=True)
+        before = measure(d)
+        (d / "docs").mkdir()
+        (d / "docs/SPEC.md").write_text("x" * 80000)
+        subprocess.run(["git", "-C", str(d), "add", "-A"], check=True)
+        self.assertEqual(measure(d), before)
 
     def test_kit_is_within_budget(self):
         budgets = json.loads(BUDGETS.read_text())

@@ -45,12 +45,11 @@ class TextLint(unittest.TestCase):
         self.assertEqual(checks({"tests/t.py": "'/Users/u/x'\n"}), [])
         self.assertEqual(checks({"docs/a.md": "https://example.com/home/docs and /work/home/runner\n"}), [])
 
-    def test_stale_path_blocks_old_state_dir_and_plugin_hooks_file(self):
+    def test_stale_path_blocks_old_state_dir(self):
         self.assertEqual(checks({"PROJECT.md": "See `.cursor/state/checkpoint.json`\n"}), ["stale-path"])
-        self.assertEqual(checks({"docs/a.md": "plugin `hooks/hooks.json`\n"}), ["stale-path"])
+        self.assertEqual(checks({"docs/a.md": "plugin `hooks/hooks.json` (SPEC D6 plans it)\n"}), [])
         self.assertEqual(checks({"docs/a.md": "hooks migrate legacy `.cursor/state` once\n"}), [])
         self.assertEqual(checks({"docs/a.md": "write `.cursor/state/x.json` (legacy installs too)\n"}), ["stale-path"])
-        self.assertEqual(checks({"docs/a.md": "`~/.cursor/hooks.json` and `hooks/cursor-hooks.json`\n"}), [])
         self.assertEqual(checks({"docs/DECISIONS.md": "| 8 | `.cursor/state/checkpoint.json` |\n"}), [])
 
     def test_slash_ref_blocks_unknown_commands(self):
