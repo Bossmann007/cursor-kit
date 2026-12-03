@@ -51,7 +51,7 @@ O `render.mjs` sai em 9:16 por padrão; em qualquer outra proporção passe `--w
 
 ## Correções em rodadas
 
-Uma mudança por mensagem e diga o que fica. Frases prontas:
+Um pedido por linha (várias linhas por mensagem servem) e diga o que fica. Frases prontas:
 
 - "Mantém tudo; muda só a cena 3: <o quê>."
 - "Mais devagar no meio (cenas 3 a 5); o resto igual."
