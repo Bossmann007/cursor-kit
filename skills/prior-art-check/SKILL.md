@@ -1,12 +1,12 @@
 ---
 name: prior-art-check
 description: >
-  Reuse-before-build check at planning time. Before building a component, tool, integration,
-  skill or workflow, search installed skills, Customize tab, OpenBot marketplace,
-  public skills, awesome lists, GitHub; decide adopt / adapt / build. Use when the user plans
-  a feature, tool, skill or MCP, says "isso já existe?", "tem plugin / connector /
+  Reuse-before-build check at planning time. Before building a non-trivial component, tool,
+  integration, skill or workflow, search installed skills, Customize tab, OpenBot
+  marketplace, public skills, awesome lists, GitHub; decide adopt / adapt / build. Use when the user plans
+  a feature, tool, skill, MCP or script, says "isso já existe?", "tem plugin / connector /
   algo pronto?", "reinventar a roda", or when /verification-planning step 0 calls it. Stuck
-  mode (2 failed attempts on one feature): "batendo cabeça", "não consegue implementar",
+  mode (2 failed attempts): "batendo cabeça", "não consegue implementar",
   "travou nisso", "pesquisa como os outros fizeram". Skip for tiny edits.
 disable-model-invocation: false
 ---
@@ -81,7 +81,7 @@ Goal: do not build what already exists, better and maintained. Search cheap laye
 
 ## Stuck mode (same symptom failed twice)
 
-Fires after 2 failed attempts (a change for the same feature or symptom whose check still fails) or on "batendo cabeça" / "travou nisso". Once per symptom. It runs before the global "three failed attempts: stop and tell the user" rule and never replaces it: a failure after stuck mode is attempt 3, so stop and tell the user.
+Fires after 2 failed attempts (a change for the same feature or symptom whose check still fails) or when the user says "batendo cabeça", "não consegue implementar", "travou nisso" or "pesquisa como os outros fizeram" (counts as attempt 2). Once per symptom. It runs before the global "three failed attempts: stop and tell the user" rule and never replaces it: a failure after stuck mode is attempt 3, so stop and tell the user.
 
 - First write the symptom and the 2 failed approaches (2 lines). Time-box about 15 minutes. Do not stop at the first good fit: compare 2-3 options.
 - Where to look, pick by need, checklists: [stuck-sources.md](stuck-sources.md). Search wide (GitHub code and issues, demos, component libraries, galleries, forums), not only official docs or the top package. Search in zh, ja, ko, ru too. Look across stacks (vanilla JS, other frameworks, Swift, Flutter) and port the logic. Non-UI feature: repos, issues, forums, papers; skip the galleries.

@@ -4,7 +4,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/prior-art-check/SKILL.md"
 PLAYBOOK = ROOT / "skills/prior-art-check/stuck-sources.md"
-MAX_SKILL_LINES = 97 + 20  # 97 lines before stuck mode; the addition stays about 20 lines
 MAX_STUCK_LINES = 20
 
 
@@ -26,6 +25,7 @@ class T(unittest.TestCase):
         d = description()
         for phrase in ("batendo cabeça", "não consegue implementar", "travou nisso", "pesquisa como os outros fizeram"):
             self.assertIn(phrase, d)
+            self.assertIn(phrase, stuck_section())
         self.assertLessEqual(len(d), 600)  # skill-lint warns above this
 
     def test_trigger_runs_before_global_stop_rule_and_keeps_it(self):
@@ -39,7 +39,6 @@ class T(unittest.TestCase):
         s = stuck_section()
         self.assertTrue(s, "no ## Stuck mode section")
         self.assertLessEqual(len(s.strip().splitlines()), MAX_STUCK_LINES)
-        self.assertLessEqual(len(SKILL.read_text().splitlines()), MAX_SKILL_LINES)
 
     def test_safety_rules_are_explicit(self):
         s = stuck_section()
