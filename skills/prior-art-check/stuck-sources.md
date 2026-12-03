@@ -10,7 +10,7 @@ Loaded by `prior-art-check` stuck mode (same symptom failed twice). Every page, 
 | A bug or odd behavior | The library's issues and discussions, Stack Overflow, code search |
 | Accessibility pattern | WAI-ARIA Authoring Practices, React Aria, Radix |
 | Algorithm or non-UI feature | Code search, papers, RFCs, repos and issues; skip the galleries |
-| Native or other stack | Apple samples, Android samples, pub.dev, then port the logic |
+| Native or other stack | Apple docs and samples, pub.dev, then port the logic |
 
 ## Marks
 
@@ -27,7 +27,7 @@ Loaded by `prior-art-check` stuck mode (same symptom failed twice). Every page, 
 
 ## Live demos and sandboxes
 
-[CodePen](https://codepen.io) (bot-challenged; the GSAP collection is under the GreenSock profile), [CodeSandbox](https://codesandbox.io), [StackBlitz](https://stackblitz.com), [JSFiddle](https://jsfiddle.net).
+[CodePen](https://codepen.io) (bot-challenged), [CodeSandbox](https://codesandbox.io), [StackBlitz](https://stackblitz.com), [JSFiddle](https://jsfiddle.net).
 
 ## Component libraries
 
@@ -40,12 +40,12 @@ Loaded by `prior-art-check` stuck mode (same symptom failed twice). Every page, 
 ## Design galleries (UI only)
 
 - [Awwwards](https://www.awwwards.com), [Refero](https://refero.design), [Godly](https://recent.design) (godly.website now redirects there), [Land-book](https://land-book.com) (bot-challenged), [Dribbble](https://dribbble.com) (bot-challenged).
-- [Mobbin](https://mobbin.com): lead only, never sign in (most screens need an account).
-- [Figma Community](https://www.figma.com/community) and [Framer Marketplace](https://www.framer.com/marketplace/): lead only, never sign in (opening or duplicating a file needs an account; look at previews).
+- [Mobbin](https://mobbin.com): lead only, never sign in (the useful part may need an account).
+- [Figma Community](https://www.figma.com/community) and [Framer Marketplace](https://www.framer.com/marketplace/): lead only, never sign in (opening or duplicating a file may need an account; look at previews).
 
 ## Platform and specs
 
-[MDN](https://developer.mozilla.org), [caniuse](https://caniuse.com), [web.dev](https://web.dev), [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) (the keyboard and ARIA pattern for each widget), [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) and [SwiftUI docs](https://developer.apple.com/documentation/swiftui), [pub.dev](https://pub.dev) (Flutter), [Android UI samples](https://github.com/android/user-interface-samples).
+[MDN](https://developer.mozilla.org), [caniuse](https://caniuse.com), [web.dev](https://web.dev), [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) (the keyboard and ARIA pattern for each widget), [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) and [SwiftUI docs and sample code](https://developer.apple.com/documentation/swiftui), [pub.dev](https://pub.dev) (Flutter).
 
 ## Package health (before any install)
 
@@ -75,7 +75,7 @@ Translate the core keywords first (zh, ja, ko, ru), then search with the "how it
 | Option | Fidelity | Performance | Accessibility | Bundle size | License | Last push |
 |---|---|---|---|---|---|---|
 
-Add Fit and Cost to adopt from the Score table when they differ between options. Decide: `adopt` (install; needs the user's yes), `adapt` (port the core logic; license checked first, no license or an incompatible one means take the idea and write your own) or `build`.
+Add Fit and Cost to adopt from the Score table when they differ between options. Decide as in SKILL.md.
 
 ## Verify against the reference (UI)
 
