@@ -51,7 +51,7 @@ class TextLint(unittest.TestCase):
         self.assertEqual(checks({"docs/a.md": "hooks migrate legacy `.cursor/state` once\n"}), [])
         self.assertEqual(checks({"docs/a.md": "write `.cursor/state/x.json` (legacy installs too)\n"}), ["stale-path"])
         self.assertEqual(checks({"docs/a.md": "`~/.cursor/hooks.json` and `hooks/cursor-hooks.json`\n"}), [])
-        self.assertEqual(checks({"DECISIONS.md": "| 8 | `.cursor/state/checkpoint.json` |\n"}), [])
+        self.assertEqual(checks({"docs/DECISIONS.md": "| 8 | `.cursor/state/checkpoint.json` |\n"}), [])
 
     def test_slash_ref_blocks_unknown_commands(self):
         self.assertEqual(checks({"docs/a.md": "run `/dev-workflow`\n"}), ["slash-ref"])

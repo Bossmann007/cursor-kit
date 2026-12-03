@@ -11,7 +11,7 @@ Depth 2 deve oferecer quality gates (JS/TS) e apontar o [playbook](../02-playboo
 
 ## Hooks
 
-Fonte. `cursor-kit/hooks/*.py` + `hooks.json.template` → `sync-hooks.sh` / `sync-hooks.ps1` → `~/.cursor/hooks/` e `~/.cursor/hooks.json`.
+Fonte. `cursor-kit/hooks/*.py` + `templates/hooks.json.template` → `scripts/sync-hooks.sh` / `scripts/sync-hooks.ps1` → `~/.cursor/hooks/` e `~/.cursor/hooks.json`.
 
 Plugin path. `hooks/cursor-hooks.json` usa `${CURSOR_PLUGIN_ROOT}` quando o cursor-kit está ligado como plugin local.
 
@@ -19,9 +19,9 @@ Eventos. sessionStart, postToolUseFailure, afterFileEdit, stop (checkpoint).
 
 ## Rules
 
-Fonte. `cursor-kit/rules/*.mdc` (plugin) e opcionalmente `sync-rules.sh` → `~/.cursor/rules/`. Inclui ponytail, caveman, cbm-first, session-continuity, memory-security. pstack: seed em `templates/pstack/` + `/setup-pstack`.
+Fonte. `cursor-kit/rules/*.mdc` via `scripts/sync-rules.sh` (o plugin Cursor foi removido em 2026-12-03) → `~/.cursor/rules/`. Inclui ponytail, caveman, cbm-first, session-continuity, memory-security. pstack: seed em `templates/pstack/` + `/setup-pstack`.
 
-`sync-hooks.sh` / `.ps1` é **merge-safe**: atualiza só hooks do kit; preserva companions (ai-memory, rtk). Ver [10 ai-memory](10-ai-memory.md).
+`scripts/sync-hooks.sh` / `.ps1` é **merge-safe**: atualiza só hooks do kit; preserva companions (ai-memory, rtk). Ver [10 ai-memory](10-ai-memory.md).
 
 ## Limite
 

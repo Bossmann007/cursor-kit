@@ -17,7 +17,7 @@ import cursor_state  # noqa: E402
 
 class ClaudeSettingsTests(unittest.TestCase):
     def test_template_hooks_have_timeouts_and_deny_rules(self) -> None:
-        t = json.loads((ROOT / "claude-hooks.json.template").read_text())
+        t = json.loads((ROOT / "templates" / "claude-hooks.json.template").read_text())
         for groups in t["hooks"].values():
             for g in groups:
                 for h in g["hooks"]:
@@ -37,7 +37,7 @@ class ClaudeSettingsTests(unittest.TestCase):
             ex, out = Path(d) / "s.json", Path(d) / "o.json"
             ex.write_text(json.dumps(existing))
             subprocess.run([sys.executable, str(ROOT / "scripts/merge-claude-settings.py"),
-                            "--kit", str(ROOT / "claude-hooks.json.template"), "--existing", str(ex), "--out", str(out)], check=True)
+                            "--kit", str(ROOT / "templates" / "claude-hooks.json.template"), "--existing", str(ex), "--out", str(out)], check=True)
             m = json.loads(out.read_text())
         other_stop = m["hooks"]["Stop"][0]
         self.assertNotIn("matcher", other_stop)
@@ -67,7 +67,7 @@ class ClaudeSettingsTests(unittest.TestCase):
         legacy = ("token-engine-session.py", "te-filter-output.py", "compress-tool-output.py")
         with tempfile.TemporaryDirectory() as d:
             kit, cur = Path(d) / "kit.json", Path(d) / "s.json"
-            kit.write_text((ROOT / "claude-hooks.json.template").read_text().replace("__CLAUDE_HOOKS_DIR__", h))
+            kit.write_text((ROOT / "templates" / "claude-hooks.json.template").read_text().replace("__CLAUDE_HOOKS_DIR__", h))
             cur.write_text(json.dumps(old))
             outs = []
             for _ in range(2):  # the second merge must change nothing

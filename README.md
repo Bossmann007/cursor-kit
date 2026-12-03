@@ -11,7 +11,7 @@
 
 **Repo:** [Bossmann007/estack](https://github.com/Bossmann007/estack) · companion opcional [ai-memory](https://github.com/akitaonrails/ai-memory)
 
-Stack para desenvolvimento com agentes. **Claude Code é o agente principal**; Cursor, Codex e Gemini são suportados via `./sync-all.sh`. Templates, hooks, memória e o orquestrador `/setup-project`. Memória de longo prazo (wiki/handoff) é companion via `/setup-ai-memory`.
+Stack para desenvolvimento com agentes. **Claude Code é o agente principal**; Cursor, Codex e Gemini são suportados via `./scripts/sync-all.sh`. Templates, hooks, memória e o orquestrador `/setup-project`. Memória de longo prazo (wiki/handoff) é companion via `/setup-ai-memory`.
 
 ## Comece aqui
 
@@ -30,7 +30,7 @@ Não inclui Obsidian, Graphify visual, agent-browser nem proxy CLI tipo RTK. Lim
 ## Instalação rápida (Claude Code, Cursor, Codex)
 
 ```bash
-cd ~/Projects/estack && ./sync-all.sh   # TOOLS="claude cursor codex gemini" para escolher
+cd ~/Projects/estack && ./scripts/sync-all.sh   # TOOLS="claude cursor codex gemini" para escolher
 ```
 
 ## Atalhos depois do onboarding
@@ -57,17 +57,19 @@ cd ~/Projects/estack && ./sync-all.sh   # TOOLS="claude cursor codex gemini" par
 | Card de ferramenta | [docs/tools/](docs/tools/) |
 | Referência profunda | [ARCHITECTURE](docs/ARCHITECTURE.md), [MEMORY](docs/MEMORY.md), [WORKFLOWS](docs/WORKFLOWS.md), [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) |
 
-Nenhuma skill do kit fica em `off` (`claude/skill-overrides.json`, só skills do kit e de usuário; a lista `on` apaga overrides antigos; skills de plugin se gerenciam pelo `/plugin`). `sync-claude.sh` pula `code-review`, `simplify` e `setup-matt-pocock-skills` porque as built-ins de mesmo nome as sombreiam.
+Nenhuma skill do kit fica em `off` (`claude/skill-overrides.json`, só skills do kit e de usuário; a lista `on` apaga overrides antigos; skills de plugin se gerenciam pelo `/plugin`). `scripts/sync-claude.sh` pula `code-review`, `simplify` e `setup-matt-pocock-skills` porque as built-ins de mesmo nome as sombreiam.
 
 ## Plugin local
+
+> O manifest do plugin Cursor (`.cursor-plugin/`) foi removido em 2026-12-03: o rsync abaixo não carrega mais skills, rules nem hooks no Cursor. Use `scripts/sync-hooks.sh` e `scripts/sync-rules.sh` (obrigatório, não mais opcional).
 
 Cursor rejeita symlink cujo target fica fora de `~/.cursor/plugins/local/`. Sync ou clone in-place (detalhes em [docs/01-installation.md](docs/01-installation.md)):
 
 ```bash
 rsync -a --delete --exclude '.git/' --exclude '__pycache__/' \
   ~/Projects/estack/ ~/.cursor/plugins/local/cursor-kit/
-~/Projects/estack/sync-hooks.sh
-~/Projects/estack/sync-rules.sh   # opcional se o plugin já carrega rules/
+~/Projects/estack/scripts/sync-hooks.sh
+~/Projects/estack/scripts/sync-rules.sh   # necessário: o manifest do plugin Cursor foi removido
 # depois: Developer → Reload Window
 ```
 
@@ -85,7 +87,7 @@ MIT. Ver [LICENSE](LICENSE).
 
 ## Claude Code plugins
 
-`scripts/install-claude-plugins.sh` (run by `sync-all.sh`) installs pstack, plus superpowers from the Cursor plugin cache into a local marketplace (`~/.claude/local-marketplace`) only with `WITH_SUPERPOWERS=1`, plus frontend-design. pstack subagents (`poteto-agent`, `Comment Sicko`) are pinned to Sonnet to cut usage; use `/model opus` for hard tasks. Re-run after updating pstack in Cursor.
+`scripts/install-claude-plugins.sh` (run by `scripts/sync-all.sh`) installs pstack, plus superpowers from the Cursor plugin cache into a local marketplace (`~/.claude/local-marketplace`) only with `WITH_SUPERPOWERS=1`, plus frontend-design. pstack subagents (`poteto-agent`, `Comment Sicko`) are pinned to Sonnet to cut usage; use `/model opus` for hard tasks. Re-run after updating pstack in Cursor.
 
 <!-- ENZO-PORTFOLIO-BRAND-FOOTER -->
 <p align="center">

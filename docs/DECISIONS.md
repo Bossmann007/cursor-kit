@@ -44,14 +44,14 @@ User approved Phase 7 build. Reference for future sessions.
 ## Built on branch `enzo` (2026-09-12)
 
 - Plugin ships `rules/` + `hooks/cursor-hooks.json` (usable without machine-only copies; not `hooks/hooks.json`, which Claude Code auto-loads in Claude format)
-- `hooks.json.template` + sync-hooks writes `~/.cursor/hooks.json`
-- `sync-rules.sh` / `.ps1` mirrors rules + seeds pstack `inherit-parent` example
+- `templates/hooks.json.template` + sync-hooks writes `~/.cursor/hooks.json`
+- `scripts/sync-rules.sh` / `.ps1` mirrors rules + seeds pstack `inherit-parent` example
 - Kit `PROJECT.md` documents Enzo working configuration
 
 ## Update 2026-10 (Claude Code primary)
 
 - Agent state dir is `.claude/state` (hooks migrate legacy `.cursor/state` once).
-- Install everything with `./sync-all.sh`; skills shadowed by built-ins/superpowers are not linked (see `sync-claude.sh`).
+- Install everything with `./scripts/sync-all.sh`; skills shadowed by built-ins/superpowers are not linked (see `scripts/sync-claude.sh`).
 - Notion dropped; TiDB is per project (never global); ai-memory is the long-term memory layer.
 - Notion/superpowers/OMH rows above are historical (Phase 7, 2026-08).
 

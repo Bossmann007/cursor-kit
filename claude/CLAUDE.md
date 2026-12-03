@@ -1,6 +1,6 @@
 # Global Claude instructions (Enzo Bossmann)
 
-Source: `~/Projects/estack/claude/CLAUDE.md`, installed by `sync-claude.sh`.
+Source: `~/Projects/estack/claude/CLAUDE.md`, installed by `scripts/sync-claude.sh`.
 
 @~/AGENTS.md
 

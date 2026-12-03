@@ -13,16 +13,16 @@ O repo vive direto em `~/Projects` (sem symlink). Não commite paths da sua máq
 
 ## 2. MCP
 
-Copie o padrão de [`mcp.json.template`](../mcp.json.template) para `~/.cursor/mcp.json` (ou mescle). Em Cursor. Settings → MCP → enable `codebase-memory` / `context7` se usar. Reload da janela.
+Copie o padrão de [`templates/mcp.json.template`](../templates/mcp.json.template) para `~/.cursor/mcp.json` (ou mescle). Em Cursor. Settings → MCP → enable `codebase-memory` / `context7` se usar. Reload da janela.
 
 ## 3. Hooks do kit → `~/.cursor`
 
 ```bash
-~/Projects/estack/sync-hooks.sh
-# Windows: ~\Projects\estack\sync-hooks.ps1
+~/Projects/estack/scripts/sync-hooks.sh
+# Windows: ~\Projects\estack\scripts\sync-hooks.ps1
 ```
 
-Isto copia `hooks/*.py` para `~/.cursor/hooks/` **e** gera `~/.cursor/hooks.json` a partir de `hooks.json.template` (paths resolvidos na máquina). Confirme sessionStart / afterFileEdit / stop. Detalhes em [ARCHITECTURE](ARCHITECTURE.md).
+Isto copia `hooks/*.py` para `~/.cursor/hooks/` **e** gera `~/.cursor/hooks.json` a partir de `templates/hooks.json.template` (paths resolvidos na máquina). Confirme sessionStart / afterFileEdit / stop. Detalhes em [ARCHITECTURE](ARCHITECTURE.md).
 
 ## 4. Plugin cursor-kit + rules + skills
 
@@ -44,13 +44,13 @@ Opção B — desenvolver o plugin in-place (target dentro de `plugins/local`):
 #   ~/.cursor/plugins/local/cursor-kit
 ```
 
-O plugin declara `skills/`, `rules/` e `hooks/cursor-hooks.json`. Rules do kit (ponytail, caveman, cbm-first, session-continuity, memory-security) aplicam com o plugin ligado. Depois: **Developer: Reload Window**.
+O manifest do plugin Cursor (`.cursor-plugin/`) foi removido em 2026-12-03: o plugin local não carrega mais `skills/`, `rules/` nem `hooks/cursor-hooks.json`. Rules (ponytail, caveman, cbm-first, session-continuity, memory-security) e hooks vêm só de `scripts/sync-rules.sh` e `scripts/sync-hooks.sh`. Depois: **Developer: Reload Window**.
 
 Opcional (espelho global, se preferir rules fora do plugin):
 
 ```bash
-~/Projects/estack/sync-rules.sh
-# Windows: ~\Projects\estack\sync-rules.ps1
+~/Projects/estack/scripts/sync-rules.sh
+# Windows: ~\Projects\estack\scripts\sync-rules.ps1
 ```
 
 `sync-rules` também semeia `pstack-models.mdc` com `inherit-parent` se ainda não existir. Depois rode `/setup-pstack` para pin de modelos reais.
@@ -69,10 +69,10 @@ Se ainda não tiver `~/.cursor/skills/setup-matt-pocock-skills`:
 
 ```powershell
 # Windows (script do kit)
-~\Projects\estack\install-skills.ps1
+~\Projects\estack\scripts\install-skills.ps1
 ```
 
-No macOS, clone/copie as skills Matt para `~/.cursor/skills/` conforme [SKILLS-CURATED](../SKILLS-CURATED.md), ou rode o fluxo que você já usa. `/setup-project` **delega** ao `setup-matt-pocock-skills`; não o reimplementa.
+No macOS, clone/copie as skills Matt para `~/.cursor/skills/` conforme [SKILLS-CURATED](SKILLS-CURATED.md), ou rode o fluxo que você já usa. `/setup-project` **delega** ao `setup-matt-pocock-skills`; não o reimplementa.
 
 ## 6. Scaffold manual de um repo (fallback)
 
@@ -81,14 +81,14 @@ Preferível. `/setup-project` no chat do Cursor.
 Fallback:
 
 ```bash
-~/Projects/estack/install.sh /ABS/PATH/TO/your-repo
+~/Projects/estack/scripts/install.sh /ABS/PATH/TO/your-repo
 ```
 
 ## 7. Aba Projects (Cloud)
 
 Skills do laptop **não** entram sozinhas. Opção C deste kit:
 
-- Repo `cursor-kit`: já tem `.cursor/environment.json` → Build instala `skills/` na VM.
+- Repo `cursor-kit`: não tem mais `.cursor/environment.json` (removido 2026-12-03); copie o template para um Project que precise.
 - Outro repo: copia `templates/cloud/environment.json` → `.cursor/environment.json`, commit, Build novo.
 
 Detalhes: [tools/09-cloud-projects.md](tools/09-cloud-projects.md).
@@ -98,7 +98,7 @@ Detalhes: [tools/09-cloud-projects.md](tools/09-cloud-projects.md).
 1. MCPs `codebase-memory` / `context7` aparecem enabled.
 2. `sync-hooks` rodou sem erro e `~/.cursor/hooks.json` existe.
 3. Skill `/setup-project` aparece (plugin ou `~/.cursor/skills/setup-project`).
-4. Rules do kit visíveis (plugin local ou `~/.cursor/rules/*.mdc` após `sync-rules`).
+4. Rules do kit visíveis em `~/.cursor/rules/*.mdc` após `scripts/sync-rules.sh`.
 5. Plugins continual-learning / pstack / team-kit instalados na UI (ou ação explícita pendente).
 
 Problemas. [TROUBLESHOOTING](TROUBLESHOOTING.md).

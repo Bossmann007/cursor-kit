@@ -32,7 +32,7 @@ class T(unittest.TestCase):
         self.assertNotRegex(line, r"(?i)\b(always|default step)\b")
 
     def test_source_recorded(self):
-        t = (ROOT / "SKILLS-CURATED.md").read_text()
+        t = (ROOT / "docs" / "SKILLS-CURATED.md").read_text()
         self.assertIn("DannyMac180/skills @ab09f6a (MIT)", t)
         self.assertIn("vendored and adapted as skills/be-delusional", t)
 

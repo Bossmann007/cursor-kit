@@ -11,14 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PackagingTests(unittest.TestCase):
     def test_plugin_json_declares_existing_components(self) -> None:
-        plugin = json.loads((ROOT / ".cursor-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(plugin["name"], "cursor-kit")
         skills = ROOT / plugin["skills"].lstrip("./")
-        rules = ROOT / plugin["rules"].lstrip("./")
-        hooks = ROOT / plugin["hooks"].lstrip("./")
         self.assertTrue(skills.is_dir(), skills)
-        self.assertTrue(rules.is_dir(), rules)
-        self.assertTrue(hooks.is_file(), hooks)
 
     def test_plugin_hooks_json_shape(self) -> None:
         data = json.loads((ROOT / "hooks" / "cursor-hooks.json").read_text(encoding="utf-8"))
@@ -38,7 +34,7 @@ class PackagingTests(unittest.TestCase):
         self.assertFalse((ROOT / "hooks" / "hooks.json").exists())
 
     def test_hooks_template_placeholder(self) -> None:
-        text = (ROOT / "hooks.json.template").read_text(encoding="utf-8")
+        text = (ROOT / "templates" / "hooks.json.template").read_text(encoding="utf-8")
         self.assertIn("__CURSOR_HOOKS_DIR__", text)
         data = json.loads(text.replace("__CURSOR_HOOKS_DIR__", "/tmp/hooks"))
         self.assertIn("sessionStart", data["hooks"])

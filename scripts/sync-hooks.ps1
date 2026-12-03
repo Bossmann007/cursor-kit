@@ -1,13 +1,13 @@
 # Sync global hooks from cursor-kit source (run after editing hooks here)
 # MERGE-SAFE: preserves non-kit companion commands (ai-memory, rtk, …).
 
-$root = $PSScriptRoot
+$root = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $root "hooks"
 $dst = Join-Path $env:USERPROFILE ".cursor\hooks"
 New-Item -ItemType Directory -Force $dst | Out-Null
 Copy-Item (Join-Path $src "*.py") $dst -Force
 
-$template = Join-Path $root "hooks.json.template"
+$template = Join-Path $root "templates\hooks.json.template"
 $hooksJson = Join-Path $env:USERPROFILE ".cursor\hooks.json"
 $mergePy = Join-Path $root "scripts\merge-hooks-json.py"
 if (Test-Path $template) {

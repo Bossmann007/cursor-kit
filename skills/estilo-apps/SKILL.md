@@ -203,7 +203,7 @@ How to choose:
 
 ## How to apply
 
-`S` is this skill's folder: `S=~/.claude/skills/estilo-apps` after `sync-claude.sh`, or `skills/estilo-apps` in the kit checkout.
+`S` is this skill's folder: `S=~/.claude/skills/estilo-apps` after `scripts/sync-claude.sh`, or `skills/estilo-apps` in the kit checkout.
 
 1. Copy the tokens and fonts into the app: `cp -R "$S/tokens.css" "$S/OFL.txt" "$S/fonts" <app>/public/` and keep the
    relative `fonts/` path. Check: `grep -rn "fonts.googleapis\|fonts.gstatic" <app>` prints nothing, and the browser's

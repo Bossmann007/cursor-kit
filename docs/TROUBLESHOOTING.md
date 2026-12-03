@@ -3,7 +3,7 @@
 ## Hooks not firing
 
 - Check Cursor Settings → Hooks tab
-- Prefer global hooks from this kit (`sync-hooks.sh` / `sync-hooks.ps1`)
+- Prefer global hooks from this kit (`scripts/sync-hooks.sh` / `scripts/sync-hooks.ps1`)
 - On Windows, paths in `~/.cursor/hooks.json` may need to be absolute
 - Restart Cursor after editing hooks.json
 
@@ -42,6 +42,6 @@
 
 - Server down: `curl http://127.0.0.1:49374/mcp` should return `405`. If connection refused, check LaunchAgent / run `~/Applications/ai-memory/ai-memory serve`
 - MCP missing: `ai-memory install-mcp --client cursor --apply` then Reload MCP
-- Hooks wiped after `sync-hooks`: kit sync is merge-safe on current tree — upgrade kit and re-run `./sync-hooks.sh`; if still missing, `ai-memory install-hooks --agent cursor --apply` via the **real** binary path (not a stale symlink)
+- Hooks wiped after `sync-hooks`: kit sync is merge-safe on current tree — upgrade kit and re-run `./scripts/sync-hooks.sh`; if still missing, `ai-memory install-hooks --agent cursor --apply` via the **real** binary path (not a stale symlink)
 - Docs: [tools/10-ai-memory.md](tools/10-ai-memory.md) · skill `/setup-ai-memory`
 

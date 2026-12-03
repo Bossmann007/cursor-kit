@@ -103,7 +103,7 @@ class T(unittest.TestCase):
         self.assertNotRegex((ROOT / "skills/grilling/SKILL.md").read_text(), r"\b4d\b|4D")
 
     def test_listed_in_readme_and_curated(self):
-        for doc in ("README.md", "SKILLS-CURATED.md"):
+        for doc in ("README.md", "docs/SKILLS-CURATED.md"):
             self.assertRegex((ROOT / doc).read_text(), r"`/?4d`", doc)
 
     def test_no_personal_data(self):

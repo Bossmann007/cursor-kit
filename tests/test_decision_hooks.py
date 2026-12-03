@@ -220,7 +220,7 @@ class Backup(unittest.TestCase):
 class Merge(unittest.TestCase):
     def test_every_template_hook_is_kit_owned_and_merge_is_idempotent(self):
         import re, subprocess
-        tpl = (ROOT / "claude-hooks.json.template").read_text()
+        tpl = (ROOT / "templates" / "claude-hooks.json.template").read_text()
         kit_src = (ROOT / "scripts" / "merge-claude-settings.py").read_text()
         for name in set(re.findall(r"([\w-]+\.py)", tpl)):
             self.assertIn(f'"{name}"', kit_src, f"{name} missing from KIT in merge-claude-settings.py")

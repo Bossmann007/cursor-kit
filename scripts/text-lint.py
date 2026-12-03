@@ -23,7 +23,7 @@ EXTERNAL = {
     "triage": "mattpocock/skills, not shipped", "improve-codebase-architecture": "mattpocock/skills, not shipped",
 }
 # Append-only decision logs keep old names on purpose.
-HISTORY = {"DECISIONS.md"}
+HISTORY = {"docs/DECISIONS.md"}
 HOME_PATH = re.compile(r"(?<![\w/:.-])(?:/Users/[A-Za-z]|/home/[a-z])|C:\\+Users\\+[A-Za-z]")
 SLASH_REF = re.compile(r"`/([a-z][a-z0-9-]*)`")
 INDEXES = ("docs/prompts", "docs/tools")
