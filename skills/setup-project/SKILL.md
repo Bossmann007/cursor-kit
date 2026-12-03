@@ -14,7 +14,7 @@ disable-model-invocation: false
 
 # Setup project
 
-Orchestrate one coherent per-repo setup on top of the global Cursor environment.
+Orchestrate one coherent per-repo setup on top of the global agent environment (Claude Code, Cursor).
 Compose existing skills and templates — do not rewrite them inline.
 
 Canonical kit root: `~/Projects/estack` (the git checkout itself, no symlink).
@@ -101,7 +101,7 @@ Run the **same process** as `/setup-matt-pocock-skills` (explore → section que
 - `docs/agents/triage-labels.md` only if `triage` skill is installed
 - `## Agent skills` block in existing `AGENTS.md` or `CLAUDE.md` (never create the other when one exists; if neither exists, `AGENTS.md` is the kit default — create it in phase 2 first)
 
-Reuse the user's installed `setup-matt-pocock-skills` templates when present under `~/.cursor/skills/setup-matt-pocock-skills/`.
+Reuse the kit's `setup-matt-pocock-skills` templates.
 
 ### 5. Continual-learning ready
 
@@ -206,7 +206,7 @@ Check: each line comes from a step result, none guessed.
 
 - Composition over duplication: delegate to `setup-pstack`, `setup-matt-pocock-skills`, `/setup-ai-memory`; fill `PROJECT.md` from manifests inline (no separate `project-brain` skill)
 - No competing **episodic** state — AGENTS.md + PROJECT.md + `.claude/state` stay authoritative; ai-memory wiki is an optional long-horizon companion (not a second checkpoint)
-- No Hermes / Claude Code / OMH runtime assumptions
+- No Hermes / OMH runtime assumptions
 - Windows users may still use `scripts/install.ps1`; on macOS/Linux prefer `scripts/install.sh`
 - Global hooks: merge, do not clobber companions (`./scripts/sync-hooks.sh` is merge-safe)
 - If `move_agent_to_root` fails after creating a new repo, stop and ask the user to open that folder before writing further project files

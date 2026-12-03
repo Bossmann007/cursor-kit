@@ -36,5 +36,3 @@ Use **codebase-memory** MCP for structure. Do not Read entire source files to ex
 | Exact source | `get_code_snippet` |
 | Literal grep | `search_code` (if graph miss) |
 | Full file | `Read` (last resort) |
-
-The MCP normally lives in `~/.cursor/mcp.json` (see kit `templates/mcp.json.template`): **codebase-memory**.

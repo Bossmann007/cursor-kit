@@ -80,5 +80,5 @@ Teach workspace paths (if any): `MISSION.md`, `learning-records/`, `lessons/`, `
 
 ## Current work
 
-Optional: `.cursor/state/checkpoint.json` if this folder is also a full agent repo (`/setup-project`).
+Optional: `.claude/state/checkpoint.json` if this folder is also a full agent repo (`/setup-project`).
 Otherwise track in NOTES.md / learning-records / chat.

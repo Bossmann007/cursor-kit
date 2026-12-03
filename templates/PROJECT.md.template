@@ -36,4 +36,4 @@ Project brain — semi-static. Update when stack or architecture changes.
 
 ## Current work
 
-See `.cursor/state/checkpoint.json` for live task state.
+See `.claude/state/checkpoint.json` for live task state.

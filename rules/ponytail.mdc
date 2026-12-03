@@ -48,8 +48,3 @@ Understanding (read fully first), validation at trust boundaries, error handling
 - **ultra** — YAGNI extremist, challenge requirement
 
 Off: "stop ponytail" / "normal mode". Pair with **caveman** rule for terse prose.
-
-## Token efficiency (Cursor)
-
-- Re-read same file? Use diff/pointer, not full file again
-- Prefer `find_symbol` / targeted reads over whole-file reads when possible

@@ -1,32 +1,26 @@
 # AGENTS.md — cursor-kit
 
+What neither checks nor the repo files already say; paths, links, stale names and text budgets fail `scripts/verify` instead.
+
 ## Learned User Preferences
 
-- Cursor-only dev environment (macOS primary; Windows scripts still shipped)
 - Prefer `/setup-project` for new or existing repos on this stack
 - `/setup-project` locked decisions: A2 (per-repo + global repair if broken), B3 (existing or new — ask), interview depth 1 minimal vs 2 completo — ask; ship as plugin inside cursor-kit
 - Prefer `/poteto-mode` for non-trivial kit packaging/architecture work
-- Human-facing kit docs may be PT; pasteable prompts stay English; avoid absolute machine-specific paths in shared docs
+- Human-facing kit docs may be PT; pasteable prompts stay English
 - New kit skills should be prompt-driven orchestrators (compose existing skills/templates), not monoliths; draft SKILL.md for approval before running setup against real repos
-- Steal onboarding/playbook/quality-gates/skill *form* from peer toolkits when useful; create native skills (do not vendor third-party SKILL.md verbatim); wire into `setup-project` / `setup-pucpr`; keep stack advantages (hooks + `.cursor/state`, `/setup-project`, ponytail/caveman/cbm, continual-learning, pstack/team-kit)
+- Steal onboarding/playbook/quality-gates/skill *form* from peer toolkits when useful; create native skills (do not vendor third-party SKILL.md verbatim); wire into `setup-project` / `setup-pucpr`; keep stack advantages (hooks + `.claude/state`, `/setup-project`, ponytail/caveman/cbm, continual-learning, pstack/team-kit)
 - Quality gates are first-class: measure-only vs autofix stay separate; `/setup-project` depth 2 may offer measure-only gates and optional ai-memory companion
-- Cursor-primary workflow: cursor-kit plugin is the sole skill SoT on desktop (`~/.cursor/plugins/local/cursor-kit/skills/`). Keep `~/.cursor/skills` empty. Do not keep kit or promoted skill copies under `~/.cursor/skills`, `~/.agents/skills`, or Agent Store. Codex is occasional only; if used, prefer the plugin path over local skill trees
 - Long-horizon memory: optional **ai-memory** companion (`/setup-ai-memory`); kit AGENTS/PROJECT/checkpoint stay authoritative for prefs/decisions/live task
 - Prefer impartial 0–100 rankings when comparing this stack to peer toolkits; do not self-favor
 
 ## Learned Workspace Facts
 
-- Kit lives at `~/Projects/estack` (git checkout, no symlink; GitHub `Bossmann007/estack`)
-- Working branch for Enzo's personal kit config: `enzo` (default shipping branch remains `master` until merged)
-- Hooks + rules source of truth: `cursor-kit/hooks/` + `templates/hooks.json.template` → `scripts/sync-hooks.sh` / `.ps1` (merge-safe; preserves companion hooks); `cursor-kit/rules/` (+ optional `scripts/sync-rules.sh`); pstack seed at `templates/pstack/pstack-models.mdc.example`
-- Plugin entry: `.claude-plugin/plugin.json` (`skills`) and `.claude-plugin/marketplace.json`. The Cursor and Codex plugin manifests (`.cursor-plugin/`, `.agents/`, `.cursor/environment.json`) were removed 2026-12-03: Enzo no longer uses the kit in Cursor or Codex
-- Companion plugins (UI install): continual-learning, cursor-team-kit, **pstack** as usage companion (skills stay in pstack plugin — not vendored into cursor-kit; then `/setup-pstack`); inventory in `docs/EXTERNAL-COMPONENTS.md`
-- Optional long-horizon companion: [ai-memory](https://github.com/akitaonrails/ai-memory) via `scripts/install-ai-memory.sh` / `/setup-ai-memory` (native macOS + LaunchAgent); `sync-hooks` merge-safe so companion hooks survive kit sync
-- Stranger onboarding docs: `docs/00-overview.md`, `docs/02-playbook-onboarding.md`, `docs/prompts/`, `templates/quality-gates/`
-- Cursor Projects (Cloud) VMs should use the plugin or `scripts/install-cloud-skills.sh` / `templates/cloud/environment.json` only when the plugin is absent (script skips user-skills copy when local plugin is already present)
+- pstack is a usage companion: its skills stay in the pstack plugin, never vendored into the kit (then `/setup-pstack`)
+- The kit ships only the Claude Code plugin (`.claude-plugin/`); the Cursor and Codex manifests were dropped 2026-12-03 because Enzo no longer uses the kit there
+- Cursor Projects (Cloud) VMs: `scripts/install-cloud-skills.sh` only when the plugin is absent
 - Course folders default under `~/PUCPR`; academic setup is composed via `setup-pucpr` (does not replace `/setup-project`)
 - Matt `/teach` (mission/lessons workspace) and pstack `/teach` (code explain via how/why) are different skills — do not conflate in wiring
-- Removed unused kit env skills (`context-engine`, `dev-workflow`, `project-brain`, `update-checkpoint`); their intent lives in rules/hooks/`/setup-project` instead
 
 <!-- ai-memory:profile:start -->
 ## Usual choices (ai-memory profile)

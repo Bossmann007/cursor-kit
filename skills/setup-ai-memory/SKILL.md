@@ -61,12 +61,8 @@ Prefer kit script (idempotent):
 ./scripts/install-ai-memory.sh
 ```
 
-Defaults: native release tarball → `~/Applications/ai-memory`, LaunchAgent,
-loopback bind, zero-LLM OK, then upstream `install-mcp` / `install-hooks` for
-**cursor**.
-
-Overrides: `AI_MEMORY_HOME`, `AI_MEMORY_SKIP_LAUNCHD=1`, `AI_MEMORY_SKIP_WIRE=1`,
-`AI_MEMORY_FORCE_DOWNLOAD=1`.
+Defaults and overrides (install dir, LaunchAgent, which agents get wired): the header of
+`scripts/install-ai-memory.sh`.
 
 Do **not** download without user consent if they only asked for docs.
 

@@ -99,7 +99,7 @@ Check, summarize in one short block, then continue:
 
 | Check | Healthy signal | Action |
 |-------|----------------|--------|
-| Matt `/teach` | `~/.cursor/skills/teach` (MISSION / lessons workspace skill) | Primary study skill — required for full teach wiring; if missing, say so |
+| Matt `/teach` | kit skill `teach` (MISSION / lessons workspace skill) | Primary study skill — required for full teach wiring; if missing, say so |
 | pstack explain trio | plugin skills `how`, `why`, `teach` | Optional code-explain path; distinct from Matt teach |
 | Other study skills | `grilling`/`grill-me`, `research`, `diagnosing-bugs`, `wait-what`, `domain-modeling`, `handoff`; plugin `create-learning-path`; optional `pucpr-canvas` | List present vs missing per `references/skills-wiring.md`; **do not invent** |
 | `/setup-project` already applied | `AGENTS.md` continual-learning sections + `.claude/state/` present | If absent: **offer** run `/setup-project` first (full Cursor stack) **or** continue with **academic-only** scaffold |
@@ -134,7 +134,7 @@ Do **not** copy global `~/.cursor/rules` into the course folder by default.
 
 ### 3. Course brain (`COURSE.md`)
 
-Analogous to `project-brain`, but academic:
+Like `PROJECT.md`, but academic:
 
 - Detect stack from existing files (`*.c` → C + `gcc`; SQL/slides BD → modeling;
   web → HTML/CSS/JS or whatever manifests show)
@@ -269,7 +269,7 @@ Check: each line comes from a step result, none guessed.
 
 - Composition over duplication: delegate to `setup-project`, `/setup-ai-memory`, Matt `teach`,
   `grilling`, `create-learning-path`, pstack `how`/`why`/`teach`,
-  `project-brain` patterns, `pucpr-*` when installed — see
+  `pucpr-*` when installed — see
   `references/skills-wiring.md`
 - No competing **episodic** state — prefer `AGENTS.md` + `COURSE.md` (+ `.claude/state`
   only when acting as full agent repo); ai-memory wiki is optional companion when full stack is on
