@@ -11,7 +11,7 @@
 # Idempotent. Safe to re-run on every Cloud Build.
 set -euo pipefail
 
-KIT_REPO="${CURSOR_KIT_REPO:-https://github.com/Bossmann007/cursor-kit.git}"
+KIT_REPO="${CURSOR_KIT_REPO:-https://github.com/Bossmann007/estack.git}"
 KIT_REF="${CURSOR_KIT_REF:-master}"
 KIT_DIR="${CURSOR_KIT_DIR:-${HOME}/.cursor-kit-src}"
 SKILLS_DST="${HOME}/.cursor/skills"

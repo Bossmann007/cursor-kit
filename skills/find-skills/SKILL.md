@@ -32,7 +32,7 @@ The Skills CLI (`npx skills`) is the package manager for the open agent skills e
 
 ## Step 0: Check what is already installed (cheap)
 
-Read `~/.claude/skill-index.md` (one compact file, ~1k tokens: every enabled skill, one line each). Do NOT open individual SKILL.md files or list plugin directories to browse. If the file is missing or older than 7 days, run `python3 ~/Projects/cursor-kit/scripts/build-skill-index.py` first. If an installed skill fits, name it and stop; only continue to the public search below when nothing installed matches.
+Read `~/.claude/skill-index.md` (one compact file, ~1k tokens: every enabled skill, one line each). Do NOT open individual SKILL.md files or list plugin directories to browse. If the file is missing or older than 7 days, run `python3 ~/Projects/estack/scripts/build-skill-index.py` first. If an installed skill fits, name it and stop; only continue to the public search below when nothing installed matches.
 
 ## How to Help Users Find Skills
 
@@ -40,9 +40,9 @@ Read `~/.claude/skill-index.md` (one compact file, ~1k tokens: every enabled ski
 
 When a user asks for help with something, identify:
 
-1. The domain (e.g., React, testing, design, deployment)
-2. The specific task (e.g., writing tests, creating animations, reviewing PRs)
-3. Whether this is a common enough task that a skill likely exists
+1. The domain (e.g., React, testing, design, deployment) Check: the domain is named in one word or phrase, e.g. `react testing`.
+2. The specific task (e.g., writing tests, creating animations, reviewing PRs) Check: the task is one concrete action, e.g. `writing tests`.
+3. Whether this is a common enough task that a skill likely exists Check: the answer is yes or no, with the reason in one line, e.g. `common task`.
 
 ### Step 2: Check the Leaderboard First
 
@@ -70,18 +70,18 @@ For example:
 
 **Do not recommend a skill based solely on search results.** Always verify:
 
-1. **Install count** — Prefer skills with 1K+ installs. Be cautious with anything under 100.
-2. **Source reputation** — Official sources (`vercel-labs`, `anthropics`, `microsoft`) are more trustworthy than unknown authors.
-3. **GitHub stars** — Check the source repository. A skill from a repo with <100 stars should be treated with skepticism.
+1. **Install count** — Prefer skills with 1K+ installs. Be cautious with anything under 100. Check: the count is shown in `npx skills find <query>` output or on skills.sh.
+2. **Source reputation** — Official sources (`vercel-labs`, `anthropics`, `microsoft`) are more trustworthy than unknown authors. Check: the owner in the `npx skills find` output matches the source you name.
+3. **GitHub stars** — Check the source repository. A skill from a repo with <100 stars should be treated with skepticism. Check: `gh repo view <owner/repo> --json stargazerCount -q .stargazerCount` prints the stars before you recommend it.
 
 ### Step 5: Present Options to the User
 
 When you find relevant skills, present them to the user with:
 
-1. The skill name and what it does
-2. The install count and source
-3. The install command they can run
-4. A link to learn more at skills.sh
+1. The skill name and what it does Check: the name matches the `npx skills find <query>` output.
+2. The install count and source Check: the count is the one `npx skills find` shows on skills.sh, not a guess.
+3. The install command they can run Check: the command is `npx skills add <owner/repo@skill>` exactly as printed.
+4. A link to learn more at skills.sh Check: the link opens at `https://skills.sh/`.
 
 Example response:
 
@@ -122,17 +122,17 @@ When searching, consider these common categories:
 
 ## Tips for Effective Searches
 
-1. **Use specific keywords**: "react testing" is better than just "testing"
-2. **Try alternative terms**: If "deploy" doesn't work, try "deployment" or "ci-cd"
-3. **Check popular sources**: Many skills come from `vercel-labs/agent-skills` or `ComposioHQ/awesome-claude-skills`
+1. **Use specific keywords**: "react testing" is better than just "testing" Check: `npx skills find <keywords>` returns hits with those words.
+2. **Try alternative terms**: If "deploy" doesn't work, try "deployment" or "ci-cd" Check: `npx skills find <alternative>` returns hits when the first query does not.
+3. **Check popular sources**: Many skills come from `vercel-labs/agent-skills` or `ComposioHQ/awesome-claude-skills` Check: `npx skills find <keywords> --owner <owner>` confirms the owner ships the skill.
 
 ## When No Skills Are Found
 
 If no relevant skills exist:
 
-1. Acknowledge that no existing skill was found
-2. Offer to help with the task directly using your general capabilities
-3. Suggest the user could create their own skill with `npx skills init`
+1. Acknowledge that no existing skill was found Check: `npx skills find <query>` was run and returned no match before you say so.
+2. Offer to help with the task directly using your general capabilities Check: the offer names the task you can do directly, after `npx skills find <query>` found nothing.
+3. Suggest the user could create their own skill with `npx skills init` Check: `npx skills init <name>` is offered only, not run unasked.
 
 Example:
 
@@ -143,3 +143,9 @@ I can still help you with this task directly! Would you like me to proceed?
 If this is something you do often, you could create your own skill:
 npx skills init my-xyz-skill
 ```
+
+## Failures
+
+- `npx skills find` prints nothing → run one broader keyword (`npx skills find <one word>`), then follow When No Skills Are Found.
+- Skill index missing or older than 7 days → run `python3 ~/Projects/estack/scripts/build-skill-index.py` (Step 0), then search again.
+- `npx skills` not found → say so and name the command you could not run; do not claim a skill was found.
