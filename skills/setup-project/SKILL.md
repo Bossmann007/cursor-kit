@@ -77,7 +77,7 @@ Prefer the kit's `install.sh` when the machine has `~/Projects/cursor-kit` linke
 
 Do **not** copy global `~/.cursor/rules` into the project.
 
-Check: `git status --short` lists only the files above.
+Check: `git status --short` shows no file beyond the ones above.
 
 ### 3. Project brain
 
@@ -146,7 +146,7 @@ report only.
 
 If interview depth is **2** and the repo looks JS/TS (`package.json` with js/ts tooling, or `*.ts`/`*.tsx` dominant):
 
-1. Ask whether to install **measure-only** quality gates from `templates/quality-gates/` (recommended default when no ESLint max-lines rule exists); check first with `ls .eslintrc*`.
+1. Ask whether to install **measure-only** quality gates from `templates/quality-gates/` (recommended default when no ESLint max-lines rule exists); check first with `ls .eslintrc* eslint.config.*`.
 2. If yes, follow kit `docs/prompts/05-quality-gates-install.md` (copy templates, adapt paths, run measure, **do not autofix**); confirm the measure command runs and exits.
 3. Always point to kit `docs/02-playbook-onboarding.md` and `docs/tools/05-quality-gates.md`; verify both paths exist.
 4. If not JS/TS, one line: quality-gates templates are N/A; document whatever gate the stack uses in `PROJECT.md` and check the line landed with `grep`.
@@ -158,7 +158,7 @@ Part of stack setup. Delegate to `/setup-ai-memory` — do not reimplement upstr
 
 1. **Always (depth 1 + 2):** if companion is installed but broken (no binary, server down, MCP missing, or hooks wiped), **repair** via `/setup-ai-memory` / `scripts/install-ai-memory.sh`. After repair, confirm kit hooks still present (`./sync-hooks.sh` is merge-safe; check `grep -c ai-memory ~/.cursor/hooks.json`).
 2. **Depth 2 only:** if companion was never installed, **install** it (recommended default on this stack; user may decline once). Point at `docs/prompts/07-ai-memory-wire.md` + `docs/tools/10-ai-memory.md`; verify with the step 4 checks of `/setup-ai-memory`.
-3. **Depth 1:** if never installed, one line: long-horizon wiki skipped; use depth 2 or `/setup-ai-memory` later (check: `command -v ai-memory`).
+3. **Depth 1:** if never installed, one line: long-horizon wiki skipped; use depth 2 or `/setup-ai-memory` later (check: `test -x ~/Applications/ai-memory/ai-memory || command -v ai-memory`).
 4. Reminder: new Cursor repos auto-capture once companion is healthy — no per-repo reinstall. Optional `.ai-memory.toml` only if the user wants custom workspace/project naming; check it with `cat`.
 5. **Seed the new project (all depths, when ai-memory is healthy):** run `~/Projects/cursor-kit/scripts/seed-project.sh <repo>`. It installs the ai-memory routing snippet + managed skills into the repo (`install-instructions --compact`), applies the cross-project **profile** as a managed block via `ai-memory profile apply` (no-op until >=2 projects share a habit), and, only with `AI_MEMORY_BOOTSTRAP=1` on an existing git repo and user consent (sends repo text to the configured LLM), runs `ai-memory bootstrap`. Handoff/brief delivery at SessionStart needs no repo step.
 6. Keep AGENTS / PROJECT / checkpoint authoritative; verify with `git diff --stat` that nothing else changed. Report: OK | repaired | installed | declined | N/A (non-macOS / blocked).
@@ -199,7 +199,7 @@ Check: each line comes from a step result, none guessed.
 ## Failures
 
 - `~/.cursor/hooks.json` has no kit hooks → run `./sync-hooks.sh` (merge-safe) and recheck step 1.
-- `curl` to `/mcp` does not return 405 → repair through `/setup-ai-memory`, then rerun the check.
+- `curl` to `/mcp` does not return 405 (or 401 with auth) → repair through `/setup-ai-memory`, then rerun the check.
 - `move_agent_to_root` fails after `git init` → stop and ask the user to open the new folder.
 
 ## Guardrails
