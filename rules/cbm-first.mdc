@@ -25,7 +25,6 @@ Use **codebase-memory** MCP for structure. Do not Read entire source files to ex
 
 - "How does X work?" → `search_graph` + `trace_path`
 - Re-read same path → snippet or prior turn pointer
-- Large exploratory read → token-engine may emit `[CBM: path — use search_graph]`
 
 ## Tool priority
 
@@ -38,4 +37,4 @@ Use **codebase-memory** MCP for structure. Do not Read entire source files to ex
 | Literal grep | `search_code` (if graph miss) |
 | Full file | `Read` (last resort) |
 
-Both MCPs normally live in `~/.cursor/mcp.json` (see kit `mcp.json.template`): **codebase-memory** + **token-engine**.
+The MCP normally lives in `~/.cursor/mcp.json` (see kit `mcp.json.template`): **codebase-memory**.

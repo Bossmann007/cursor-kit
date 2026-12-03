@@ -9,6 +9,8 @@ if (-not (Test-Path $src)) {
   exit 1
 }
 Copy-Item (Join-Path $src "*.mdc") $dst -Force
+# A rule earlier kit versions installed and this one dropped (exact name only).
+Remove-Item -Force (Join-Path $dst "token-engine.mdc") -ErrorAction SilentlyContinue
 Write-Host "Synced rules to $dst"
 
 $pstackExample = Join-Path $root "templates\pstack\pstack-models.mdc.example"

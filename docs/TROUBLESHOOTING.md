@@ -1,14 +1,5 @@
 # Troubleshooting
 
-## MCP token-engine not loading
-
-- Clone/install [token-engine](https://github.com/Bossmann007/token-engine) and create a venv:
-  - macOS/Linux: `~/Projects/token-engine/.venv/bin/python`
-  - Windows: `~\token-engine\.venv\Scripts\python.exe`
-- Run: `pip install -e "~/Projects/token-engine[cursor,dev]"` (adjust path)
-- Point `~/.cursor/mcp.json` `token-engine.command` at that Python; set `PYTHONPATH` to `…/token-engine/src`
-- Reload Cursor window
-
 ## Hooks not firing
 
 - Check Cursor Settings → Hooks tab
@@ -40,11 +31,6 @@
 - Fix: real directory under `~/.cursor/plugins/local/cursor-kit` (rsync or clone in-place). See [01-installation](01-installation.md) §4.
 - Fallback (desktop only): `~/.cursor/skills/setup-project` + `setup-pucpr` symlinks still work without the plugin.
 - Reload Window after fixing. Projects/Cloud: laptop skills do not appear unless environment install copies them.
-
-## Compression not helping
-
-- Run `caveman_stats` MCP
-- Benchmark: `token-engine benchmark --check-baseline`
 
 ## Secrets in memory
 

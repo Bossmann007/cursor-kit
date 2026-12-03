@@ -17,7 +17,7 @@ import urllib.request
 from pathlib import Path
 
 HOME = Path.home()
-MCP = ("token-engine", "codebase-memory", "context7", "ai-memory")
+MCP = ("codebase-memory", "context7", "ai-memory")
 results: list[tuple[str, str, str]] = []
 
 
@@ -70,7 +70,7 @@ def check_hooks(settings_path: Path) -> None:
     missing = [p for p in files if not Path(p).exists()]
     report("FAIL" if missing else "PASS", "hook files", ", ".join(missing) or f"{len(files)} found")
     names = {Path(p).name for p in files}
-    for need in ("backup-before-edit.py", "recommend-needs-source.py", "te-filter-output.py"):
+    for need in ("backup-before-edit.py", "recommend-needs-source.py"):
         report("PASS" if need in names else "FAIL", f"hook {need}", "" if need in names else "not registered")
 
 

@@ -31,7 +31,6 @@
 3. checkpoint.json
 4. failures.jsonl (last 5)
 5. If ai-memory MCP is up: pending handoff / brief (wiki is not a second checkpoint)
-6. Token-engine compress if bloated
 
 ## Continual Learning
 

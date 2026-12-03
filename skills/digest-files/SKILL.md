@@ -20,23 +20,22 @@ Portuguese OK in chat. Paths, commands, and output filenames stay in English unl
 
 ### 0. Confirm inputs
 
-1. Collect source path(s) or URL(s). Refuse untrusted remote URLs without user OK (MarkItDown can fetch network resources).
-2. Ask output location if unclear. Defaults:
+1. Collect source path(s) or URL(s). Refuse untrusted remote URLs without user OK (MarkItDown can fetch network resources); check each local path with `test -f`.
+2. Ask output location if unclear; confirm the folder exists or can be created. Defaults:
    - Single file: same dir as source, name `basename.md` (e.g. `aula01.pdf` → `aula01.md`)
    - Batch / folder: `./digest/` next to the sources (create if missing)
-3. If the target `.md` already exists and is non-empty, ask before overwrite (idempotent: skip if content identical).
+3. If the target `.md` already exists and is non-empty, ask before overwrite (idempotent: skip if content identical; check with `cmp`).
 
 ### 1. Ensure MarkItDown is available
 
-Resolve the CLI in this order (do not use the ancient system `python3` on macOS CLT — it may pull a broken `0.0.1a1`):
+Resolve the CLI in this order (do not use the ancient system `python3` on macOS CLT — it may pull a broken `0.0.1a1`); verify the result with `markitdown --version`:
 
-1. `$MARKITDOWN` if set
-2. `command -v markitdown`
-3. `~/Projects/token-engine/.venv/bin/markitdown` (common on this stack)
-4. Else install into a real 3.10+ venv:
+1. `$MARKITDOWN` if set; confirm with `test -x "$MARKITDOWN"`
+2. `command -v markitdown`; expect a path
+3. Else install into a real 3.10+ venv and verify:
 
 ```bash
-# Prefer Homebrew or an existing project/token-engine venv
+# Prefer Homebrew or an existing project venv
 python3.12 -m pip install -U 'markitdown[all]'   # or: uv pip install ...
 # Verify:
 markitdown --version   # expect 0.1.x+, not 0.0.1a1
@@ -79,12 +78,14 @@ Path("report.md").write_text(result.markdown, encoding="utf-8")
 
 Prefer `convert_local()` for local-only paths when using the API in untrusted contexts.
 
+Check: the output `.md` exists (`test -s`).
+
 ### 3. After convert
 
 1. Confirm the `.md` exists and size > 0.
-2. Do **not** dump huge Markdown into the chat. Summarize: path, bytes/lines, first heading if any.
-3. If the agent must reason over the content and the file is large, use token-engine `caveman_compress` on excerpts, or read only the sections needed (CBM / targeted Read).
-4. Optional: add a one-line note in `PROJECT.md` or course notes only if the user asked to record digests.
+2. Do **not** dump huge Markdown into the chat. Summarize: path, bytes/lines (check with `wc -lc`), first heading if any.
+3. If the agent must reason over the content and the file is large, read only the sections needed (CBM / targeted Read); confirm the section with `grep -n`.
+4. Optional: add a one-line note in `PROJECT.md` or course notes only if the user asked to record digests; check the note landed with `git diff`.
 
 ### 4. Report
 
@@ -95,6 +96,13 @@ Prefer `convert_local()` for local-only paths when using the API in untrusted co
 - Tool: markitdown …
 - Notes: (OCR skipped / empty extract / overwrite skipped / …)
 ```
+
+Check: every line above is filled in from the run, none guessed.
+
+## Failures
+
+- `markitdown: command not found` → install it (step 1) and rerun `markitdown --version`.
+- The output `.md` is empty → report the error, install the right extra (`[pdf]`, etc.), rerun the convert.
 
 ## Formats (built-in)
 

@@ -19,23 +19,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 __CLAUDE_HOOKS_DIR__/token-engine-session.py",
+            "command": "python3 __CLAUDE_HOOKS_DIR__/checkpoint-session.py",
             "timeout": 5
           }
         ]
       }
     ],
     "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "__TE_PY__ __CLAUDE_HOOKS_DIR__/te-filter-output.py",
-            "timeout": 15
-          }
-        ]
-      },
       {
         "matcher": "Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [

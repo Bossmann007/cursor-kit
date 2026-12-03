@@ -26,12 +26,6 @@ and `/blindspot-pass` after behavior is proven.
 
 Skip OMH/Hermes pipeline.
 
-## Compression workflow
-
-1. Agent runs tool
-2. If output large → caveman_compress MCP
-3. postToolUse hook adds ratio notice
-
 ## Memory workflow
 
 1. Continual Learning updates AGENTS.md (background)

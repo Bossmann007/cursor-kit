@@ -20,4 +20,4 @@ v1 não empacota Biome nem Ruff. Monorepos exigem adaptação manual no prompt 0
 
 ## Ver também
 
-- [Overview §5](../00-overview.md)
+- [Overview §4](../00-overview.md)

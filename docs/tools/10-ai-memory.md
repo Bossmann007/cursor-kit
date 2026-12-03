@@ -14,7 +14,7 @@ Camadas. [07 memory-layers](07-memory-layers.md) · [MEMORY](../MEMORY.md)
 | `PROJECT.md` Decisions | Search FTS / entities |
 | `.claude/state/checkpoint.json` | Handoff cross-agent / cross-machine |
 | `failures.jsonl` | Capture via hooks → consolidate |
-| token-engine + CBM | MCP `ai-memory` (recall / status) |
+| CBM | MCP `ai-memory` (recall / status) |
 
 ## Default macOS (kit)
 

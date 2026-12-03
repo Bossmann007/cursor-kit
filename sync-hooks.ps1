@@ -19,6 +19,7 @@ if (Test-Path $template) {
     $existingArg = @()
     if (Test-Path $hooksJson) { $existingArg = @('--existing', $hooksJson) }
     & python3 $mergePy --kit $kitResolved @existingArg --out $merged
+    if ($LASTEXITCODE -ne 0) { Write-Error "merge failed; $hooksJson and the installed hooks are unchanged"; exit 1 }
     Move-Item -Force $merged $hooksJson
     Remove-Item -Force $kitResolved -ErrorAction SilentlyContinue
     Write-Host "Merged kit hooks into $hooksJson (companions preserved)"
@@ -26,6 +27,11 @@ if (Test-Path $template) {
     Move-Item -Force $kitResolved $hooksJson
     Write-Host "Wrote $hooksJson (merge helper missing — full replace)"
   }
+}
+
+# Only now that no entry points at them: drop hook scripts earlier kit versions installed (exact names only).
+foreach ($old in "token-engine-session.py", "te-filter-output.py", "compress-tool-output.py") {
+  Remove-Item -Force (Join-Path $dst $old) -ErrorAction SilentlyContinue
 }
 
 Write-Host "Synced hooks to $dst"

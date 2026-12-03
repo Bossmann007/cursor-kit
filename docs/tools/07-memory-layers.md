@@ -28,4 +28,4 @@ Sem Obsidian default. ai-memory é **companion**, não segundo checkpoint. Índi
 
 - [MEMORY](../MEMORY.md)
 - [10 ai-memory](10-ai-memory.md)
-- [Overview §7](../00-overview.md)
+- [Overview §6](../00-overview.md)

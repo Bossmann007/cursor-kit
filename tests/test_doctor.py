@@ -54,12 +54,12 @@ class Doctor(unittest.TestCase):
 
     def test_mcp_status_parsing(self):
         from unittest import mock
-        out = ("token-engine: python -m x - ✔ Connected\ncodebase-memory: y - ✘ Failed to connect\n"
+        out = ("codebase-memory: y - ✘ Failed to connect\n"
                "context7: https://z - ✔ Connected\n")
         with mock.patch.object(doctor.subprocess, "run", return_value=mock.Mock(stdout=out)):
             doctor.check_mcp()
         by = {n: s for s, n, _ in doctor.results}
-        self.assertEqual(by["mcp token-engine"], "PASS")
+        self.assertEqual(by["mcp context7"], "PASS")
         self.assertEqual(by["mcp codebase-memory"], "FAIL")
         self.assertEqual(by["mcp ai-memory"], "FAIL")  # missing from the list
 

@@ -28,4 +28,7 @@ if [[ -f "$TEMPLATE" ]]; then
   fi
 fi
 
+# Only now that no entry points at them: drop hook scripts earlier kit versions installed (exact names only).
+rm -f "$DST/token-engine-session.py" "$DST/te-filter-output.py" "$DST/compress-tool-output.py"
+
 echo "Synced hooks to $DST"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sessionStart: inject checkpoint summary + compression hint."""
+"""sessionStart: inject checkpoint summary."""
 from __future__ import annotations
 
 import json
@@ -26,7 +26,7 @@ def main() -> None:
         payload = {}
 
     root = workspace_root(payload if isinstance(payload, dict) else None)
-    if not should_run("token-engine-session", root):
+    if not should_run("checkpoint-session", root):
         print("{}")
         return
     ensure_checkpoint_exists(root)

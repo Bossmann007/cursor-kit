@@ -28,7 +28,7 @@ Add companion (opt-in long-horizon wiki):
 
 Verify:
 1. curl loopback /mcp returns 405 (server up)
-2. ~/.cursor/mcp.json lists ai-memory beside token-engine / codebase-memory
+2. ~/.cursor/mcp.json lists ai-memory beside codebase-memory
 3. hooks.json still has kit python hooks AND ai-memory hook commands
 4. Report: installed | repaired | declined | blocked (with reason)
 

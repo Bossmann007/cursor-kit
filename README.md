@@ -9,23 +9,23 @@
 
 # Cursor Kit
 
-**Repo:** [Bossmann007/cursor-kit](https://github.com/Bossmann007/cursor-kit) · pares com [token-engine](https://github.com/Bossmann007/token-engine) · companion opcional [ai-memory](https://github.com/akitaonrails/ai-memory)
+**Repo:** [Bossmann007/cursor-kit](https://github.com/Bossmann007/cursor-kit) · companion opcional [ai-memory](https://github.com/akitaonrails/ai-memory)
 
-Stack para desenvolvimento com agentes. **Claude Code é o agente principal**; Cursor, Codex e Gemini são suportados via `./sync-all.sh`. Templates, hooks, memória e o orquestrador `/setup-project`. A compressão fail-closed vive no token-engine (MCP), não neste repo. Memória de longo prazo (wiki/handoff) é companion via `/setup-ai-memory`.
+Stack para desenvolvimento com agentes. **Claude Code é o agente principal**; Cursor, Codex e Gemini são suportados via `./sync-all.sh`. Templates, hooks, memória e o orquestrador `/setup-project`. Memória de longo prazo (wiki/handoff) é companion via `/setup-ai-memory`.
 
 ## Comece aqui
 
 1. Leia a [visão geral (pilares)](docs/00-overview.md).
-2. Siga a [instalação](docs/01-installation.md) (kit + token-engine + MCP + hooks).
+2. Siga a [instalação](docs/01-installation.md) (kit + MCP + hooks).
 3. Faça o [playbook de onboarding](docs/02-playbook-onboarding.md) até o smoke A/B/C.
 
-Critério de sucesso. Um estranho clona os dois repos e, em cerca de 1–2h, tem fluxo disciplinado no Cursor.
+Critério de sucesso. Um estranho clona o repo e, em cerca de 1–2h, tem fluxo disciplinado no Cursor.
 
 ## O que este kit é (e não é)
 
 É runtime e embalagem para agentes (Claude Code primário). Hooks globais, `.claude/state`, `AGENTS.md` / `PROJECT.md`, skills `/emode` e `/setup-project`.
 
-Não inclui Obsidian, Graphify visual, agent-browser nem proxy CLI tipo RTK. Para tokens use [token-engine](https://github.com/Bossmann007/token-engine). Limitações honestas estão no [overview](docs/00-overview.md#limites).
+Não inclui Obsidian, Graphify visual, agent-browser nem proxy CLI tipo RTK. Limitações honestas estão no [overview](docs/00-overview.md#limites).
 
 ## Instalação rápida (Claude Code, Cursor, Codex)
 

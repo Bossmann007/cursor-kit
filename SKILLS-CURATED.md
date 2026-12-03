@@ -15,7 +15,7 @@
 
 | Projeto | Skills |
 |---------|--------|
-| token-engine / Python | `tdd`, `implement`, `code-review`, `to-spec`, `domain-modeling` |
+| Python | `tdd`, `implement`, `code-review`, `to-spec`, `domain-modeling` |
 | Flutter / Unity | `prototype`, `implement`, `tdd` |
 | GitHub solo | `resolving-merge-conflicts`, `to-spec` |
 

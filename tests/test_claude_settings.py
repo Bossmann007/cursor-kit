@@ -48,6 +48,47 @@ class ClaudeSettingsTests(unittest.TestCase):
         self.assertEqual(deny.count("Read(~/.ssh/**)"), 1)
         self.assertIn("Read(**/.env)", deny)
 
+    def test_merge_cleans_legacy_hooks_of_an_old_install(self) -> None:
+        # What an earlier kit wrote into settings.json (hooks dir and venv python resolved), plus other owners' hooks.
+        h, te = "/home/u/.claude/hooks", "/home/u/Projects/token-engine/.venv/bin/python"
+        cmd = lambda c, **k: {"type": "command", "command": c, "timeout": 5, **k}
+        old = {"hooks": {
+            "SessionStart": [{"hooks": [cmd(f"python3 {h}/token-engine-session.py")]},
+                             {"hooks": [cmd("/Applications/ai-memory/ai-memory hook --event SessionStart")]}],
+            "PostToolUse": [{"matcher": "Bash", "hooks": [cmd(f"{te} {h}/te-filter-output.py")]},
+                            {"matcher": "Bash", "hooks": [cmd("rtk hook claude")]},
+                            {"matcher": "Bash", "hooks": [cmd(f"{te} {h}/te-filter-output.py"), cmd("my-linter --post")]},
+                            {"hooks": [cmd(r"python3 C:\Users\u\.claude\hooks\te-filter-output.py")]},  # Windows paths
+                            {"hooks": [cmd("my-lint --skip te-filter-output.py")]},  # a mention is not the script
+                            {"matcher": "Edit|Write|MultiEdit|NotebookEdit", "hooks": [cmd(f"python3 {h}/track-edits.py")]}],
+            "Stop": [{"hooks": [cmd(f"python3 {h}/checkpoint-stop.py")]}, {"hooks": [cmd("my-stop")]}],
+            "Legacy": [{"hooks": [cmd(f"python3 {h}/compress-tool-output.py")]}],
+        }}
+        legacy = ("token-engine-session.py", "te-filter-output.py", "compress-tool-output.py")
+        with tempfile.TemporaryDirectory() as d:
+            kit, cur = Path(d) / "kit.json", Path(d) / "s.json"
+            kit.write_text((ROOT / "claude-hooks.json.template").read_text().replace("__CLAUDE_HOOKS_DIR__", h))
+            cur.write_text(json.dumps(old))
+            outs = []
+            for _ in range(2):  # the second merge must change nothing
+                subprocess.run([sys.executable, str(ROOT / "scripts/merge-claude-settings.py"), "--kit", str(kit),
+                                "--existing", str(cur), "--out", str(cur)], check=True)
+                outs.append(cur.read_text())
+        m = json.loads(outs[0])
+        cmds = {ev: [x["command"] for g in gs for x in g["hooks"]] for ev, gs in m["hooks"].items()}
+        every = [c for cs in cmds.values() for c in cs]
+        for name in legacy:
+            self.assertFalse([c for c in every if name in c and not c.startswith("my-lint")], name)
+        self.assertIn("my-lint --skip te-filter-output.py", cmds["PostToolUse"])
+        self.assertEqual(sum("checkpoint-session.py" in c for c in cmds["SessionStart"]), 1)
+        self.assertEqual(sum("checkpoint-stop.py" in c for c in cmds["Stop"]), 1)
+        self.assertIn("/Applications/ai-memory/ai-memory hook --event SessionStart", cmds["SessionStart"])
+        self.assertIn("rtk hook claude", cmds["PostToolUse"])
+        self.assertIn("my-linter --post", cmds["PostToolUse"])  # a user hook sharing a group with a legacy one stays
+        self.assertIn("my-stop", cmds["Stop"])
+        self.assertNotIn("Legacy", m["hooks"])  # an event left empty is dropped
+        self.assertEqual(outs[0], outs[1])
+
     def test_should_run_needs_project_and_respects_switches(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

@@ -3,18 +3,18 @@
 ```text
                          CURSOR (IDE + Agent)
                               │
-           ┌──────────────────┼──────────────────┐
-           │                  │                  │
-      CURSOR NATIVE      PERSONAL LAYER      TOKEN ENGINE
-      rules/skills       AGENTS.md              MCP + API
-      hooks/MCP          PROJECT.md             compress only
-      subagents          checkpoint.json
-      indexing           failures.jsonl
-           │                  │                  │
-           └──────────────────┼──────────────────┘
+                  ┌───────────┴───────────┐
+                  │                       │
+             CURSOR NATIVE           PERSONAL LAYER
+             rules/skills            AGENTS.md
+             hooks/MCP               PROJECT.md
+             subagents               checkpoint.json
+             indexing                failures.jsonl
+                  │                       │
+                  └───────────┬───────────┘
                               ▼
                     CONTEXT PIPELINE (skill)
-              task → brain → memory → CBM → compress → agent
+                  task → brain → memory → CBM → agent
 ```
 
 ## Layers
@@ -24,14 +24,12 @@
 | Global config | `~/.cursor/` | rules, hooks, MCP, skills |
 | Per-project | repo root | AGENTS.md, PROJECT.md |
 | Ephemeral | `.claude/state/` | checkpoint, session, failures, obs |
-| Compression | token-engine | external infra, not duplicated |
 
 ## Hooks (global)
 
 | Event | Script | Effect |
 |-------|--------|--------|
-| sessionStart | token-engine-session.py | inject checkpoint + compression hint |
-| postToolUse | compress-tool-output.py | note large compressions |
+| sessionStart | checkpoint-session.py | inject checkpoint summary |
 | postToolUseFailure | tool-failure.py | failures.jsonl |
 | afterFileEdit | hook.py + track-edits.py | format + track files |
 | stop | checkpoint-stop.py | merge session → checkpoint |

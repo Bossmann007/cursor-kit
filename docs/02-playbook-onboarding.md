@@ -2,7 +2,7 @@
 
 Do zero até um repo real com o stack Cursor rodando. Tempo alvo. cerca de 1–2 horas na primeira vez.
 
-Pré-requisito. [Instalação](01-installation.md) (clones, venv, MCP, hooks, plugin).
+Pré-requisito. [Instalação](01-installation.md) (clone, MCP, hooks, plugin).
 
 ## Passo 1. Abrir o Cursor no lugar certo
 
@@ -32,15 +32,11 @@ O que deve existir depois (idempotente se já existir conteúdo).
 - ignore de state no `.gitignore`
 - `docs/agents/*` se a fase Matt rodou
 
-## Passo 3. Conferir MCP e compressão
+## Passo 3. Conferir MCP
 
-No chat:
+No chat, peça uma busca simples com o MCP `codebase-memory` (por exemplo `list_projects`).
 
-```text
-Use caveman_stats or compress a short sample with the token-engine MCP.
-```
-
-Se falhar. volte à [instalação §2](01-installation.md) e [TROUBLESHOOTING](TROUBLESHOOTING.md). Sem MCP saudável o pilar de tokens não existe.
+Se falhar. volte à [instalação §2](01-installation.md) e [TROUBLESHOOTING](TROUBLESHOOTING.md).
 
 ## Passo 4. Memória viva
 
@@ -74,17 +70,16 @@ Pedido não trivial.
 /poteto-mode
 ```
 
-(ou superpowers se for o default da casa). Plano antes de código. Compressão em outputs grandes. CBM antes de varrer a árvore inteira.
+(ou superpowers se for o default da casa). Plano antes de código. CBM antes de varrer a árvore inteira.
 
 ## Checklist “estranho em 2h”
 
-- [ ] MCP token-engine enabled
+- [ ] MCP codebase-memory enabled
 - [ ] Hooks sincronizados
 - [ ] `/setup-project` rodou sem clobber de AGENTS/PROJECT preenchidos
 - [ ] Sabe achar [overview](00-overview.md) e um [prompt](prompts/)
 - [ ] JS/TS. quality gates medidos (ou N/A documentado)
 - [ ] Smoke A ou B ok
-- [ ] Entende. tokens = token-engine, não “fale curto”
 
 ## Depois
 

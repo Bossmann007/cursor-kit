@@ -48,11 +48,3 @@ Resume after clear part done.
 Code, comments, commits, docs, PR text: **normal prose** (not caveman).
 
 Pair with **ponytail** rule: ponytail = what you build, caveman = how you talk.
-
-## Compression tools (MCP)
-
-Large tool output (logs, pytest, git, JSON arrays): call `caveman_compress` before keeping in context.
-
-Need exact dropped bytes? `caveman_retrieve` with `recovery_handle` — last resort, one call per handle.
-
-Check savings: `caveman_stats`.

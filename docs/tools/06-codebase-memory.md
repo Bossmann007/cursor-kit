@@ -12,5 +12,5 @@ Não gera HTML visual de comunidades (diferente de Graphify). Cobertura é best-
 
 ## Ver também
 
-- [Overview §6](../00-overview.md)
+- [Overview §5](../00-overview.md)
 - [CONTEXT](../CONTEXT.md)

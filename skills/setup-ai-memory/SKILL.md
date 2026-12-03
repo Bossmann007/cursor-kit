@@ -40,7 +40,7 @@ Retrieval still starts with kit layers; only then ask ai-memory MCP for handoff/
 
 Confirm once: install/repair companion on this machine? (recommended for solo
 macOS Cursor + optional Claude/Codex later). If declined, stop and point at the
-PT doc.
+PT doc (`docs/tools/10-ai-memory.md`).
 
 ### 1. Pré-check
 
@@ -70,21 +70,24 @@ Overrides: `AI_MEMORY_HOME`, `AI_MEMORY_SKIP_LAUNCHD=1`, `AI_MEMORY_SKIP_WIRE=1`
 
 Do **not** download without user consent if they only asked for docs.
 
+Check: `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:49374/mcp` prints 405 (the healthy code in the step 1 table).
+
 ### 3. Preserve kit hooks
 
 After wiring, if the user runs `./sync-hooks.sh`, it must be **merge-safe**
 (kit scripts only; companions preserved). If an old overwrite wiped ai-memory
 entries, re-run `ai-memory install-hooks --agent cursor --apply` via the real
 binary path under `~/Applications/ai-memory/ai-memory` (not a broken symlink).
+Check: `grep -c ai-memory ~/.cursor/hooks.json` is above 0 and the kit `*.py` hooks are still listed.
 
 ### 4. Verify
 
-1. LaunchAgent running (or foreground `serve`)
-2. Loopback `/mcp` returns 405
-3. MCP lists ai-memory beside token-engine / codebase-memory
-4. `hooks.json` still includes kit `*.py` hooks **and** ai-memory hook commands
-5. Remind: Reload Cursor MCP / window
-6. Optional: `memory_status` via MCP; do not dump secrets
+1. LaunchAgent running (or foreground `serve`); confirm with `launchctl list | grep -i ai-memory`
+2. Loopback `/mcp` returns 405 (the healthy code in the step 1 table); check with `curl`
+3. MCP lists ai-memory beside codebase-memory; verify in `~/.cursor/mcp.json`
+4. `hooks.json` still includes kit `*.py` hooks **and** ai-memory hook commands; verify with `grep`
+5. Remind: Reload Cursor MCP / window, then confirm `ai-memory` shows as enabled
+6. Optional: `memory_status` via MCP; do not dump secrets; check it answers
 
 ### 5. Done report
 
@@ -98,6 +101,13 @@ binary path under `~/Applications/ai-memory/ai-memory` (not a broken symlink).
 - Hooks: kit+companion | kit-only | needs re-wire
 - Next: reload MCP; use checkpoint for continue; wiki for long-horizon recall
 ```
+
+Check: each line comes from the step 4 results, none guessed.
+
+## Failures
+
+- `curl` does not print 405 → start the LaunchAgent (or `ai-memory serve`) and rerun the check.
+- `hooks.json` lost the ai-memory entries → rerun `ai-memory install-hooks --agent cursor --apply` (step 3).
 
 ## Guardrails
 
