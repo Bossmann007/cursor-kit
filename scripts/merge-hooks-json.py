@@ -3,7 +3,7 @@
 
 Kit-owned entries are identified by known script basenames (checkpoint, track-edits, …).
 Non-kit commands (ai-memory, rtk, user hooks) are preserved per event.
-Events that exist only in the existing file are kept intact.
+Events that exist only in the existing file are kept, minus legacy entries (LEGACY).
 """
 from __future__ import annotations
 

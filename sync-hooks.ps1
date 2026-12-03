@@ -19,6 +19,7 @@ if (Test-Path $template) {
     $existingArg = @()
     if (Test-Path $hooksJson) { $existingArg = @('--existing', $hooksJson) }
     & python3 $mergePy --kit $kitResolved @existingArg --out $merged
+    if ($LASTEXITCODE -ne 0) { Write-Error "merge failed; $hooksJson and the installed hooks are unchanged"; exit 1 }
     Move-Item -Force $merged $hooksJson
     Remove-Item -Force $kitResolved -ErrorAction SilentlyContinue
     Write-Host "Merged kit hooks into $hooksJson (companions preserved)"
