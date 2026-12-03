@@ -2,8 +2,8 @@
 name: principles
 description: >
   Default approaches with when to do differently and how to check them. Part A, Engineering: KISS, size first, done
-  has proof, small PRs, reuse, guards as tools, pinned versions, Hyrum, Postel (RFC 9413), Goodhart, Gall, YAGNI,
-  Chesterton, Lindy, bus factor. Part B, Work and life: deadlines, study, projects, relationships, money, health,
+  has proof (vacuous truth), small PRs, reuse, guards as tools (safety and liveness), pinned versions, Hyrum, Postel
+  (RFC 9413), Goodhart, Gall, YAGNI, Chesterton, Lindy, bus factor, graceful degradation. Part B, Work and life: deadlines, study, projects, relationships, money, health,
   numbers. Use when choosing a design (emode Size/Decision), before review (emode Verify), in senior-check, or on
   "princípios", "KISS", "estamos complicando?".
 ---
@@ -44,7 +44,7 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
 - Different when: a throwaway draft or prototype, marked as such.
 - Check: `scripts/verify; echo $?` prints 0, and its output shows how many tests ran and how many were skipped.
   0 ran, or all relevant ones skipped, is not green: [vacuously true](https://en.wikipedia.org/wiki/Vacuous_truth).
-  Example: a gate suite reported OK while 18 tests of one dependency were skipped and proved nothing. The reviewed
+  Example: a gate suite reported OK while 18 tests that needed one dependency were skipped: those 18 proved nothing. The reviewed
   SHA equals `git rev-parse HEAD`.
 
 ### 4. Small PRs, about 400 lines at most
@@ -67,7 +67,8 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
   that fails on a forbidden commit trailer. What can fail once will ([Murphy](https://lawsofsoftwareengineering.com/laws/murphys-law/),
   as margin). When it broke: pstack `principle-fix-root-causes`.
   A guard has two properties: safety (it blocks the bad case) and liveness (normal work still gets through).
-  A gate that blocked every shell for-loop was safe but not live, so it was reverted.
+  A gate change let gh reads pass inside for-loops (live) but let a zsh trick run commands (not safe), so it was
+  reverted: when the two conflict, safety wins and the false positive is accepted.
 - Different when: a harmless style preference; it stays in the rule text.
 - Check: "which command fails if this rule is broken?" No command, no guard. Test both properties: one case it
   must block, one it must let pass.
@@ -109,7 +110,7 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
 - [Chesterton](https://en.wikipedia.org/wiki/Chesterton%27s_fence): know why something exists before removing it, unless you made it recently and know.
 - [Lindy](https://lawsofsoftwareengineering.com/laws/lindy-effect/): mature dependencies by default; a new one needs an ADR saying why.
 - [Bus factor](https://lawsofsoftwareengineering.com/laws/bus-factor/): how to run, deploy and recover is written (README, runbook), not only in a head.
-- [Graceful degradation](https://en.wikipedia.org/wiki/Graceful_degradation): when a dependency fails, continue on a smaller working path and say so; exception: safety guards fail closed (block when unsure).
+- [Graceful degradation](https://en.wikipedia.org/wiki/Graceful_degradation): a running program, when a dependency fails, continues on a smaller working path and says so; exception: safety guards fail closed (block when unsure).
 
 ## B. Work and life
 
