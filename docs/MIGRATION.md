@@ -30,7 +30,7 @@ Cleaned by sync (exact names only; the merge scripts keep a `LEGACY` list of the
 
 Stays manual:
 
-- The `token-engine` MCP server: `claude mcp remove token-engine`, and delete its entry from `~/.cursor/mcp.json` (and from the Codex and Gemini configs if you added it there). Sync only adds MCP servers.
+- The `token-engine` MCP server: `claude mcp remove --scope user token-engine`, and delete its entry from `~/.cursor/mcp.json` (and from the Codex and Gemini configs if you added it there). Sync adds MCP servers and never removes one (the only replacement is an old HTTP `ai-memory` entry).
 - `skills/digest-files/scripts/digest.sh` no longer looks for `markitdown` in the token-engine venv: put `markitdown` on `PATH` or set `$MARKITDOWN`.
 
 ## Deprecation

@@ -78,7 +78,9 @@ class MergeHooksJsonTest(unittest.TestCase):
                     {"command": f"python3 {h}/compress-tool-output.py", "matcher": "Shell|Read"},
                     {"command": "rtk hook cursor", "matcher": "Shell"},
                 ],
-                "afterFileEdit": [{"command": f"python3 {h}/te-filter-output.py"}, {"command": "my-formatter"}],
+                "afterFileEdit": [{"command": f"python3 {h}/te-filter-output.py"}, {"command": "my-formatter"},
+                                  {"command": r"python3 C:\Users\u\.cursor\hooks\te-filter-output.py"},  # Windows paths
+                                  {"command": "my-lint --skip te-filter-output.py"}],  # a mention is not the script
                 "legacyOnly": [{"command": f"python3 {h}/compress-tool-output.py"}],
             },
         }
@@ -86,7 +88,8 @@ class MergeHooksJsonTest(unittest.TestCase):
         cmds = {ev: [e["command"] for e in es] for ev, es in out["hooks"].items()}
         every = [c for cs in cmds.values() for c in cs]
         for name in ("token-engine-session.py", "te-filter-output.py", "compress-tool-output.py"):
-            self.assertFalse([c for c in every if name in c], name)
+            self.assertFalse([c for c in every if name in c and not c.startswith("my-lint")], name)
+        self.assertIn("my-lint --skip te-filter-output.py", cmds["afterFileEdit"])
         self.assertEqual(sum("checkpoint-session.py" in c for c in cmds["sessionStart"]), 1)
         self.assertIn("/Applications/ai-memory/ai-memory hook --event sessionStart", cmds["sessionStart"])
         self.assertEqual(cmds["postToolUse"], ["rtk hook cursor"])  # no longer a kit event: companions stay

@@ -58,6 +58,8 @@ class ClaudeSettingsTests(unittest.TestCase):
             "PostToolUse": [{"matcher": "Bash", "hooks": [cmd(f"{te} {h}/te-filter-output.py")]},
                             {"matcher": "Bash", "hooks": [cmd("rtk hook claude")]},
                             {"matcher": "Bash", "hooks": [cmd(f"{te} {h}/te-filter-output.py"), cmd("my-linter --post")]},
+                            {"hooks": [cmd(r"python3 C:\Users\u\.claude\hooks\te-filter-output.py")]},  # Windows paths
+                            {"hooks": [cmd("my-lint --skip te-filter-output.py")]},  # a mention is not the script
                             {"matcher": "Edit|Write|MultiEdit|NotebookEdit", "hooks": [cmd(f"python3 {h}/track-edits.py")]}],
             "Stop": [{"hooks": [cmd(f"python3 {h}/checkpoint-stop.py")]}, {"hooks": [cmd("my-stop")]}],
             "Legacy": [{"hooks": [cmd(f"python3 {h}/compress-tool-output.py")]}],
@@ -76,7 +78,8 @@ class ClaudeSettingsTests(unittest.TestCase):
         cmds = {ev: [x["command"] for g in gs for x in g["hooks"]] for ev, gs in m["hooks"].items()}
         every = [c for cs in cmds.values() for c in cs]
         for name in legacy:
-            self.assertFalse([c for c in every if name in c], name)
+            self.assertFalse([c for c in every if name in c and not c.startswith("my-lint")], name)
+        self.assertIn("my-lint --skip te-filter-output.py", cmds["PostToolUse"])
         self.assertEqual(sum("checkpoint-session.py" in c for c in cmds["SessionStart"]), 1)
         self.assertEqual(sum("checkpoint-stop.py" in c for c in cmds["Stop"]), 1)
         self.assertIn("/Applications/ai-memory/ai-memory hook --event SessionStart", cmds["SessionStart"])

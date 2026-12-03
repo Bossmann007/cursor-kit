@@ -10,8 +10,6 @@ mkdir -p "$DST"
 # 1. hooks scripts
 cp "$ROOT"/hooks/*.py "$DST"/
 chmod +x "$DST"/*.py
-# Hook scripts earlier kit versions installed and this one dropped or renamed (exact names only).
-rm -f "$DST/token-engine-session.py" "$DST/te-filter-output.py" "$DST/compress-tool-output.py"
 
 # 2. settings.json merge (backup first)
 SETTINGS="${CL}/settings.json"
@@ -21,6 +19,8 @@ sed -e "s|__CLAUDE_HOOKS_DIR__|${DST}|g" "$ROOT/claude-hooks.json.template" > "$
 python3 "$ROOT/scripts/merge-claude-settings.py" --kit "$KIT_RESOLVED" --existing "$SETTINGS" --out "$MERGED"
 mv "$MERGED" "$SETTINGS"; rm -f "$KIT_RESOLVED"
 echo "merged kit hooks into $SETTINGS"
+# Only now that no entry points at them: drop hook scripts earlier kit versions installed (exact names only).
+rm -f "$DST/token-engine-session.py" "$DST/te-filter-output.py" "$DST/compress-tool-output.py"
 
 # 2b. output style (terse replies) + select it if the user has not picked one
 mkdir -p "${CL}/output-styles" && cp "$ROOT"/claude/output-styles/*.md "${CL}/output-styles/"

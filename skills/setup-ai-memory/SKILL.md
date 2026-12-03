@@ -70,7 +70,7 @@ Overrides: `AI_MEMORY_HOME`, `AI_MEMORY_SKIP_LAUNCHD=1`, `AI_MEMORY_SKIP_WIRE=1`
 
 Do **not** download without user consent if they only asked for docs.
 
-Check: `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:49374/mcp` prints the healthy code from the step 1 table.
+Check: `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:49374/mcp` prints 405 (the healthy code in the step 1 table).
 
 ### 3. Preserve kit hooks
 
@@ -83,7 +83,7 @@ Check: `grep -c ai-memory ~/.cursor/hooks.json` is above 0 and the kit `*.py` ho
 ### 4. Verify
 
 1. LaunchAgent running (or foreground `serve`); confirm with `launchctl list | grep -i ai-memory`
-2. Loopback `/mcp` returns the healthy code from the step 1 table; check with `curl`
+2. Loopback `/mcp` returns 405 (the healthy code in the step 1 table); check with `curl`
 3. MCP lists ai-memory beside codebase-memory; verify in `~/.cursor/mcp.json`
 4. `hooks.json` still includes kit `*.py` hooks **and** ai-memory hook commands; verify with `grep`
 5. Remind: Reload Cursor MCP / window, then confirm `ai-memory` shows as enabled
@@ -106,7 +106,7 @@ Check: each line comes from the step 4 results, none guessed.
 
 ## Failures
 
-- `curl` does not print the healthy code from the step 1 table → start the LaunchAgent (or `ai-memory serve`) and rerun the check.
+- `curl` does not print 405 → start the LaunchAgent (or `ai-memory serve`) and rerun the check.
 - `hooks.json` lost the ai-memory entries → rerun `ai-memory install-hooks --agent cursor --apply` (step 3).
 
 ## Guardrails

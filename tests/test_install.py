@@ -42,6 +42,17 @@ class T(unittest.TestCase):
             self.assertTrue((rules / "mine.mdc").exists())
             self.assertTrue((rules / "caveman.mdc").exists())
 
+    def test_failed_merge_keeps_the_legacy_scripts(self):
+        # The scripts go only after the settings no longer point at them: a broken settings.json must leave both alone.
+        with tempfile.TemporaryDirectory() as home:
+            hooks = Path(home) / ".claude/hooks"
+            hooks.mkdir(parents=True)
+            (hooks / "te-filter-output.py").write_text("# old\n")
+            (Path(home) / ".claude/settings.json").write_text("{not json")
+            r = self._sync("sync-claude.sh", home, SKIP_MCP="1", SKIP_AI_MEMORY="1")
+            self.assertNotEqual(r.returncode, 0)
+            self.assertTrue((hooks / "te-filter-output.py").exists())
+
     def test_mcp_template_is_pinned(self):
         t = (ROOT / "mcp.json.template").read_text()
         self.assertNotIn("@latest", t)

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import shlex
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -30,15 +30,26 @@ KIT_MARKERS = (
 )
 
 
+def script_name(command: str) -> str:
+    """Basename of the script a hook command runs: the first token if it is a .py file, else the first
+    non-flag token after a python interpreter. Arguments and the interpreter path never count."""
+    tokens = [t.strip("\"'") for t in command.split()]
+
+    def base(t: str) -> str:
+        return re.split(r"[\\/]", t)[-1]
+
+    if tokens and base(tokens[0]).endswith(".py"):
+        return base(tokens[0])
+    if tokens and re.fullmatch(r"python[0-9.]*(\.exe)?", base(tokens[0])):
+        rest = [t for t in tokens[1:] if not t.startswith("-")]
+        return base(rest[0]) if rest else ""
+    return ""
+
+
 def is_legacy_entry(entry: Any) -> bool:
     if not isinstance(entry, dict):
         return False
-    cmd = str(entry.get("command", ""))
-    try:
-        tokens = shlex.split(cmd)
-    except ValueError:
-        tokens = cmd.split()
-    return any(Path(t).name in LEGACY for t in tokens)
+    return script_name(str(entry.get("command", ""))) in LEGACY
 
 
 def is_kit_entry(entry: Any) -> bool:

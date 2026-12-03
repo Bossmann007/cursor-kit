@@ -199,7 +199,7 @@ Check: each line comes from a step result, none guessed.
 ## Failures
 
 - `~/.cursor/hooks.json` has no kit hooks → run `./sync-hooks.sh` (merge-safe) and recheck step 1.
-- `curl` to `/mcp` does not return the healthy code from the `/setup-ai-memory` step 1 table → repair through `/setup-ai-memory`, then rerun the check.
+- `curl` to `/mcp` does not return 405 → repair through `/setup-ai-memory`, then rerun the check.
 - `move_agent_to_root` fails after `git init` → stop and ask the user to open the new folder.
 
 ## Guardrails

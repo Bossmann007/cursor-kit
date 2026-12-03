@@ -7,7 +7,7 @@ Every command hook without a timeout (kit or not, e.g. ai-memory) gets DEFAULT_T
 "" matches everything anyway and is ignored on events without matcher support.
 usage: merge-claude-settings.py --kit KIT.json --existing SETTINGS.json --out OUT.json
 """
-import argparse, json, pathlib, shlex
+import argparse, json, pathlib, re
 
 KIT = ("checkpoint-session.py", "track-edits.py", "tool-failure.py", "checkpoint-stop.py",
        "backup-before-edit.py", "recommend-needs-source.py")  # tests check every template hook is listed
@@ -21,19 +21,24 @@ def is_kit(group):
     return any(h.get("command", "").strip().endswith(KIT) or any(k in h.get("command", "") for k in KIT)
                for h in group.get("hooks", []))
 
-def command_names(command):
-    try:
-        tokens = shlex.split(command)
-    except ValueError:
-        tokens = command.split()
-    return {pathlib.PurePath(t).name for t in tokens}
+def script_name(command):
+    """Basename of the script a hook command runs: the first token if it is a .py file, else the first
+    non-flag token after a python interpreter. Arguments and the interpreter path never count."""
+    tokens = [t.strip("\"'") for t in command.split()]
+    base = lambda t: re.split(r"[\\/]", t)[-1]
+    if tokens and base(tokens[0]).endswith(".py"):
+        return base(tokens[0])
+    if tokens and re.fullmatch(r"python[0-9.]*(\.exe)?", base(tokens[0])):
+        rest = [t for t in tokens[1:] if not t.startswith("-")]
+        return base(rest[0]) if rest else ""
+    return ""
 
 def drop_legacy(hooks):
     """Remove LEGACY hooks from every event; drop groups and events that end up empty."""
     for event in list(hooks):
         groups = []
         for g in hooks[event]:
-            kept = [h for h in g.get("hooks", []) if not command_names(h.get("command", "")) & set(LEGACY)]
+            kept = [h for h in g.get("hooks", []) if script_name(h.get("command", "")) not in LEGACY]
             if len(kept) == len(g.get("hooks", [])):
                 groups.append(g)
             elif kept:

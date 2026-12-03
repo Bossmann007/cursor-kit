@@ -6,10 +6,6 @@ $src = Join-Path $root "hooks"
 $dst = Join-Path $env:USERPROFILE ".cursor\hooks"
 New-Item -ItemType Directory -Force $dst | Out-Null
 Copy-Item (Join-Path $src "*.py") $dst -Force
-# Hook scripts earlier kit versions installed and this one dropped or renamed (exact names only).
-foreach ($old in "token-engine-session.py", "te-filter-output.py", "compress-tool-output.py") {
-  Remove-Item -Force (Join-Path $dst $old) -ErrorAction SilentlyContinue
-}
 
 $template = Join-Path $root "hooks.json.template"
 $hooksJson = Join-Path $env:USERPROFILE ".cursor\hooks.json"
@@ -30,6 +26,11 @@ if (Test-Path $template) {
     Move-Item -Force $kitResolved $hooksJson
     Write-Host "Wrote $hooksJson (merge helper missing — full replace)"
   }
+}
+
+# Only now that no entry points at them: drop hook scripts earlier kit versions installed (exact names only).
+foreach ($old in "token-engine-session.py", "te-filter-output.py", "compress-tool-output.py") {
+  Remove-Item -Force (Join-Path $dst $old) -ErrorAction SilentlyContinue
 }
 
 Write-Host "Synced hooks to $dst"
