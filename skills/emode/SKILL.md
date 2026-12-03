@@ -126,7 +126,7 @@ fresh context and rewrite the prompt. Long session: pstack `ketchup` so Enzo see
 
 ## Failures
 
-- The check fails → read its output, fix the root cause, rerun the same check; after two failed corrections, §6.
+- The check fails → read its output, fix the root cause, rerun the same check; after two failed corrections, §6. Same feature or symptom failed twice: `/prior-art-check` stuck mode (how others built it) before the third try, then the premise test of §6.
 - A subagent, bot or thread reports "verify passed" → rerun `scripts/verify` yourself; its report is a claim until then.
 - `SPEC.md` has no `Approved:` line → ask once if a user is present, else report `Status: blocked`.
 
