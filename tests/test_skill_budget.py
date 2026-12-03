@@ -18,7 +18,8 @@ def measure(root=ROOT):
                               for p in tl.tracked(root, "skills/*/SKILL.md") if (root / p).is_file()),
         "skills_md_lines": sum(len((root / p).read_text(encoding="utf-8").splitlines())
                                for p in tl.tracked(root, "skills/**/*.md") if (root / p).is_file()),
-        "root_instruction_bytes": sum((root / p).stat().st_size for p in ROOT_INSTRUCTIONS),
+        # A missing file counts 0 (SPEC PR 7b moves claude/ to the overlay).
+        "root_instruction_bytes": sum((root / p).stat().st_size for p in ROOT_INSTRUCTIONS if (root / p).is_file()),
     }
 
 
