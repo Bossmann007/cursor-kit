@@ -12,7 +12,7 @@ pstack 0.15.50 as possible, and measurably better than it.
 
 | # | Criterion | Proof command or artifact |
 |---|---|---|
-| G1 | Blind head-to-head on the same 20 real tasks (bug, feature, refactor, review, spec), pstack `poteto-mode` vs new `emode`, same model, judged without knowing which is which. E-Stack wins >= 14/20. | `evals/h2h/results/<run>/scoreboard.md` (section 7.2) |
+| G1 | Blind head-to-head on the same 20 real tasks (bug, feature, refactor, review, spec), pstack `poteto-mode` vs new `emode`, same model, judged without knowing which is which. E-Stack wins >= 14/20. | `evals/results/h2h/<run>/scoreboard.md` (section 7.2) |
 | G2 | At most 3 model-invocable skills; total `SKILL.md` lines <= 1900. | `tests/test_skill_budget.py` (section 8) |
 | G3 | Every skill has an eval in CI: a trigger test (fires when it should, not when it should not) and a task test. | `tests/test_evals_present.py` + `.github/workflows/evals.yml` |
 | G4 | One install command brings skills and hooks; a clean-config install test passes in CI. | `install` job in `.github/workflows/ci.yml` |
@@ -102,16 +102,20 @@ e-stack/                                  public repo, MIT
 │   ├── hooks.json                        Claude Code plugin hooks (section 5)
 │   ├── cursor-hooks.json                 Cursor
 │   └── *.py                              existing hooks + guard.py
-├── evals/
-│   ├── <skill>/…                         claude plugin eval cases (section 7.1)
-│   ├── parity/                           one case per removed or merged skill
-│   └── h2h/                              tasks.yaml, PREREG.md, run.py, normalize.py, results/
+├── evals/                                layout modelled on Forma's bench/ (ideas only, section 11)
+│   ├── trigger/<unit>/…                  claude plugin eval trigger cases, --ablation none
+│   ├── parity/                           one case per removed or merged skill, --ablation none
+│   ├── ablation/<unit>/…                 task cases, with/without plugin
+│   ├── matrix/                           optional: dev-set runs on other models (7.2)
+│   ├── h2h/                              tasks.yaml, PREREG.md, run.py, normalize.py
+│   ├── results/                          committed JSON + generated pages
+│   └── gate.py                           one gate script: thresholds, intervals, D15, context ceiling
 ├── rules/                                Cursor rules (unchanged role)
 ├── scripts/                              verify, skill-lint, secret-scan, check-public, sync/ (other hosts)
 ├── templates/                            project templates, neutral
 ├── docs/guide/01..10-*.md                English guide (section 10)
 ├── tests/
-├── CHANGELOG.md  LICENSE  NOTICE.md  SECURITY.md  README.md
+├── CHANGELOG.md  LICENSE  NOTICE.md  SECURITY.md  README.md  llms.txt
 ```
 
 ```text
@@ -278,6 +282,11 @@ writes the handoff with the same three fields. Agents that fetch
 external content or review a diff run read-only (`subagent_type: "Explore"`, brief says "do not edit files", and the
 caller checks `git status` afterward).
 
+Corrections (idea from a DougBot article by Gabriel Zim on X, 2026-12-02; no text copied): a user or reviewer
+correction uses one line per request in the form "At [where], [what I see]. I want [result]. Reference: [evidence].
+Don't change the rest." The worker applies each line and changes nothing else; the diff touches only the named
+places, and the report maps each line to its change.
+
 ### 4.3 Playbooks
 
 | Playbook | Absorbs | Steps (outline) |
@@ -288,8 +297,8 @@ caller checks `git status` afterward).
 | `feature.md` | tdd | data shape first; red, green, refactor per behavior; tree green between tasks |
 | `refactor.md` | (new, from emode §2.3) | pin behavior with tests; subtract first; `/simplify` built-in after green |
 | `perf.md` | performance | budget; baseline; find the limiter; one change; measure again; lock into `scripts/verify` |
-| `verify.md` | verification-planning, blindspot-pass | claim; evidence path; budget; affordance if needed; run; mark established, limited or refuted; second pass for edges and silent failures; vacuous-truth check (0 tests ran is not green); **done gate, mandatory before saying done or built**: a short checklist (check ran at this head and output shown, claims marked, docs updated) plus inspecting the final rendered artifact itself (open the PDF, screenshot the UI, open the generated file), not only the code that made it (pattern from blender-asset-qa in EL4CTEO/blender-skills and from MadsLorentzen/ai-job-search, MIT as reported, section 11) |
-| `review.md` | code-review | two axes (standards, spec) in parallel fresh subagents; correctness and requirement gaps only; principle checks on the diff; `/security-review` when auth or secrets change; drafter → read-only reviewer loop: the author drafts, a fresh read-only reviewer checks an exit checklist (correctness, requirement gaps, check green at this head, docs match, no secrets), the author fixes, at most 3 rounds, then report what is still open |
+| `verify.md` | verification-planning, blindspot-pass | claim; evidence path; budget; affordance if needed; run; mark established, limited or refuted; second pass for edges and silent failures; vacuous-truth check (0 tests ran is not green); **done gate, mandatory before saying done or built**: a short checklist (check ran at this head and output shown, claims marked, docs updated) plus inspecting the final rendered artifact itself (open the PDF, screenshot the UI, open the generated file), not only the code that made it; then a self-review against a fixed defect list before handing over (code work: run the check, open the output, diff against the ask so each requirement maps to a change, no unrelated change, no leftover debug code, no secret; self-review idea from the DougBot article, section 4.2) (pattern from blender-asset-qa in EL4CTEO/blender-skills and from MadsLorentzen/ai-job-search, MIT as reported, section 11) |
+| `review.md` | code-review | two axes (standards, spec) in parallel fresh subagents; correctness and requirement gaps only; principle checks on the diff; `/security-review` when auth or secrets change; drafter → read-only reviewer loop: the author drafts, a fresh read-only reviewer checks an exit checklist (correctness, requirement gaps, check green at this head, docs match, no secrets), the author fixes, at most 3 rounds, then report what is still open; reviewer findings use the correction form in 4.2 |
 | `prototype.md` | prototype | settle a fork by building 2-3 throwaway options; mark throwaway |
 | `ship.md` | pr, resolving-merge-conflicts, emode §5 | PR body (Why, What changed, Verification, <= 40 lines); docs and SPEC in the same PR; scope frozen while open; merge-conflict steps; no merge unless asked |
 | `phase-end.md` | senior-check, retro | process, versions, docs, git hygiene, secrets audit; what cost rework; the lesson becomes a test, lint or hook (compound-engineering idea), and stale lessons are pruned |
@@ -362,7 +371,9 @@ folders, no hard-coded `~/Projects/...` paths. `tests/test_install.py` asserts t
 
 ### 7.1 Per-skill evals (G3) with `claude plugin eval`
 
-Docs: https://code.claude.com/docs/en/plugin-evals.md. Layout: `evals/<skill>/<case>/case.yaml`.
+Docs: https://code.claude.com/docs/en/plugin-evals.md. Layout in section 3: `evals/trigger/`, `evals/parity/`, `evals/ablation/`, `evals/matrix/`, one gate script
+`evals/gate.py` (baseline, ablation and model-matrix split and a single gate, an idea from wrong-nebula/forma's
+`bench/`, GPL-3.0, ideas only).
 
 - **Trigger, positive** (>= 3 per model-invocable skill and per playbook): prompt that should fire. Graders:
   `tool_used: Skill` with the skill name, and for a playbook `tool_used: Read` with `input_match` on the playbook path,
@@ -429,6 +440,10 @@ pairs. A task is an E-Stack win only when both judges prefer E-Stack; disagreeme
 >= 14/20. The scoreboard also reports per-dimension means, the per-category split, and the exact one-sided sign-test
 p-value (14/20 gives p ≈ 0.058, so 14/20 is the agreed bar, not a significance claim).
 
+**Model matrix (optional, not part of G1).** When budget allows (O4), the 6 dev tasks run on Sonnet 5.5 and Haiku
+5.5 as well, one run per arm, results in `evals/matrix/` and as extra rows in the README table. G1 is decided only on
+the pre-registered model and test set.
+
 **Iteration budget.** Changes to emode are tuned on the dev set only. At most 2 tuning rounds; the test set is run
 once per round on the frozen candidate SHA. Still < 14/20 after round 2: report per dimension, stop (section 1.1).
 
@@ -442,7 +457,7 @@ with `total_cost_usd` from `claude -p --output-format json` before the full run.
 and stops before launching a run that would exceed it. On a Claude subscription the same runs spend usage limits
 instead of dollars.
 
-**Where results go.** `evals/h2h/results/<date>-<sha>/`: `scoreboard.md`, `verdicts.jsonl`, normalized artifacts,
+**Where results go.** `evals/results/h2h/<date>-<sha>/`: `scoreboard.md`, `verdicts.jsonl`, normalized artifacts,
 seed reveal, costs. Raw transcripts stay local (they can hold environment data). `docs/guide/10-evals.md` and the
 README link the latest scoreboard.
 
@@ -454,10 +469,11 @@ README link the latest scoreboard.
 |---|---|
 | Unit tests | `python -m unittest discover -s tests` |
 | skill-lint | `scripts/skill-lint.py` on all skills (today it fails only on changed skills: `scripts/skill-lint.py:4-5`; 27 of 38 fail its steps and recovery checks). Ratchet on the failing count from PR 2; 0 at PR 15 |
-| Size and layout | `tests/test_skill_budget.py`: model-invocable <= 3; `SKILL.md` total <= 1900; skill markdown total <= 2600; each `SKILL.md` <= 200 lines; descriptions <= 1024 characters and contain "Use when"; references one level deep; no unreferenced file under `skills/`; model-invocable description characters <= 2000 |
+| Size and layout | `tests/test_skill_budget.py`: model-invocable <= 3; `SKILL.md` total <= 1900; skill markdown total <= 2600; each `SKILL.md` <= 200 lines; descriptions <= 1024 characters and contain "Use when"; references one level deep; no unreferenced file under `skills/`; always-loaded context ceiling (below) |
 | Evals present | `tests/test_evals_present.py`: each skill and playbook has the case counts in 7.1; each row of table 3.1 has a parity case |
 | Public content | `scripts/check-public.sh`: the personal-term grep over all tracked files = 0. One excluded path, printed on every run: `docs/e-stack/` (this SPEC keeps its author and approval line while the program runs, so the approval gate stays in the repo). At Phase 7 the SPEC moves to the overlay and the exclusion is deleted, so the final G5 grep covers the whole tree |
-| License | no `PolyForm` in the tree; every file with an external origin carries `upstream:` metadata (repo, SHA, license) and a `NOTICE.md` row |
+| Context ceiling | `evals/gate.py --context`: everything E-Stack loads into every session (model-invocable descriptions plus the SessionStart hook's injected text on a fixture project) <= 3200 characters, declared in the README as "about 800 tokens" (4 characters per token, an estimate). `claude plugin details` output is recorded next to it, not gated. Idea from Forma's declared, CI-checked schema ceiling |
+| License | no `PolyForm` and no GPL-licensed text in the tree; every file with an external origin carries `upstream:` metadata (repo, SHA, license) and a `NOTICE.md` row |
 | Version | a PR that changes `skills/`, `hooks/` or a manifest bumps the version in all three manifests (equal) and edits `CHANGELOG.md` |
 | Integrity gate | `hooks/content-check.py` fixture tests (safety and liveness), run by the unit tests |
 | Eval page | `scripts/eval-page.py --check`: `evals/results/README.md` matches the committed JSON |
@@ -506,7 +522,12 @@ English, `docs/guide/`, one chapter per file, mirroring pstack's 10-chapter guid
 9. Make it yours: `setup`, overlays, other hosts
 10. Evals and the scoreboard
 
-The README shrinks to: what it is, the install line, the scoreboard link, the guide link. Today's Portuguese docs move
+The README opens with a head-to-head table against pstack, generated by `scripts/eval-page.py` from
+`evals/results/` (never typed by hand): wins out of 20, hidden-check pass rate, median wall time, median tokens and
+median cost per task, the always-loaded token ceiling, model, date and versions; matrix rows for other models only
+when `evals/matrix/` has data. Idea from Forma's README (GPL-3.0, ideas only). Then: what it is, the install line,
+the guide link. A root `llms.txt` (<= 40 lines: what E-Stack is, install, the two entry skills, guide chapter links)
+serves agents; `validate-docs.py` checks its links. Root `AGENTS.md` stays as the contributor file. Today's Portuguese docs move
 to the overlay; `docs/00-overview.md` and friends are replaced by the guide. `SECURITY.md` covers data written and
 how to report a problem.
 
@@ -526,9 +547,12 @@ how to report a problem.
     blender-asset-qa artifact-inspection pattern. Licenses as reported by the research bot; the attribution PR checks
     each LICENSE at a pinned SHA. Adapted, no text copied; any copied sentence gets the notice.
   - Grok bot guide (grok.com/guides/bot): the delegation-template idea only; no text copied.
+  - wrong-nebula/forma (GPL-3.0): ideas only (README comparison table, CI-checked context ceiling, `bench/` layout,
+    `llms.txt`). No text or code copied; the license gate blocks GPL text.
+  - DougBot article by Gabriel Zim (X, 2026-12-02): correction template and self-review ideas; no text copied.
   - Ideas only, credited in the guide: gstack and gstack-evals, superpowers, compound-engineering,
     anthropics/skills skill-creator (Apache-2.0; if text is copied, its NOTICE terms apply).
-- No PolyForm Noncommercial content: CI gate in section 8.
+- No PolyForm Noncommercial and no GPL content: CI gate in section 8.
 
 ## 12. Migration of Enzo's machine
 
@@ -567,7 +591,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 |---|---|---|---:|---|
 | 0 | 0 | This SPEC | 600 (doc) | review; `scripts/verify` exit 0 |
 | 0 | 1 | Tag `v0.3.1`; `CHANGELOG.md`; version gate; CI runs `scripts/verify`; gitleaks; Actions pinned by SHA | 150 | `git tag -l v0.3.1`; CI green |
-| 0 | 2 | Ratchet gates: `test_skill_budget.py` + `budgets.json` (33, 3838, 27 lint failures), `check-public.sh` (295), license gate | 250 | verify exit 0; a raised budget fails (shown in PR) |
+| 0 | 2 | Ratchet gates: `test_skill_budget.py` + `budgets.json` (33, 3838, 27 lint failures, today's always-loaded characters as the context ratchet), `check-public.sh` (295), license gate | 250 | verify exit 0; a raised budget fails (shown in PR) |
 | 0 | — | Enzo freezes the live checkout (section 12 step 1) | 0 | `describe --tags` = v0.3.1 |
 | 1 | 3a | Parity cases for skills 1-19 (alphabetical) + negative control | 350 | `claude plugin eval . --tag parity --ablation none`; negative control fails |
 | 1 | 3b | Parity cases for skills 20-38; baseline run on v0.3.1 committed | 350 | baseline report committed |
@@ -586,8 +610,8 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | 4 | 12 | New emode router, `worker.md` (with the delegation template and read-only rule), `principles.md`; no pstack pointer | 250 | `grep -c pstack skills/emode/SKILL.md` = 0; router trigger cases pass |
 | 4 | 13a-13g | Two playbooks per PR with their trigger and task cases, absorbed skills deleted in the same PR: (a) large-task, decision (wires `content-check.py` into the research step; adds `scripts/eval-page.py` and the first with/without page); (b) verify (with the done gate; a task case where the code passes but the rendered artifact is wrong must fail), ship; (c) bug-fix, feature; (d) refactor, perf; (e) review (with the drafter → reviewer loop), prototype (cut simplify, code-review); (f) phase-end, pause-resume; (g) unattended, authoring-a-skill | ~320 each | the moved skills' parity cases pass on the new route |
 | 4 | 14 | `setup` merge (setup-project + setup-matt-pocock-skills) with cases | 300 | parity cases for both pass |
-| 4 | 15 | `grill` merge; attribution diff against upstream; `NOTICE.md`; budgets set to targets | 300 | MI <= 3, `SKILL.md` <= 1900, skill markdown <= 2600, lint failures 0 |
-| 5 | 16 | Rename to E-Stack, version 0.4.0, README install line; repo rename or transfer (Enzo) | 200 | clean install with the new name; `check-public.sh` = 0 |
+| 4 | 15 | `grill` merge; attribution diff against upstream; `NOTICE.md`; budgets set to targets | 300 | MI <= 3, `SKILL.md` <= 1900, skill markdown <= 2600, lint failures 0, always-loaded <= 3200 characters |
+| 5 | 16 | Rename to E-Stack, version 0.4.0, README install line and generated comparison table, `llms.txt`; repo rename or transfer (Enzo) | 200 | clean install with the new name; `check-public.sh` = 0 |
 | 5 | 17, 18 | Guide chapters 1-5, then 6-10 | ~400 each | validate-docs covers `docs/guide/` |
 | 6 | 19 | H2H test-set run (local, budgeted); publish scoreboard; tag `v1.0.0` (section 9) | results | `scoreboard.md`; below 14/20 after round 2: per-dimension report and stop |
 | 7 | 20 | Enzo's switch (section 12); this SPEC moves to the overlay and the `docs/e-stack/` exclusion is deleted | small | section 12 step 5; `check-public.sh` = 0 over the whole tree |
@@ -605,6 +629,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | Integrity gate blocks and passes correctly | PR 10c | fixture tests in `scripts/verify` | not-run-yet |
 | Done gate catches a wrong artifact | PR 13b | the wrong-artifact task case fails without the gate step | not-run-yet |
 | With/without page matches its data | PR 13a | `scripts/eval-page.py --check` | not-run-yet |
+| Always-loaded context <= 3200 characters | PR 15 | `evals/gate.py --context` | not-run-yet |
 | G1 | Phase 6 | `scoreboard.md` with seed reveal | not-run-yet |
 
 Known limit: the trigger evals use a model, so they are probabilistic; the 0.8 threshold and 3 runs bound the noise,
