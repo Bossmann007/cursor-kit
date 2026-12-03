@@ -22,7 +22,7 @@ Avoid rediscovering stack, commands, and decisions every session.
 ## Bootstrap
 
 ```powershell
-Copy-Item "$env:USERPROFILE\cursor-kit\PROJECT.md.template" .\PROJECT.md
+Copy-Item "$env:USERPROFILE\Projects\estack\PROJECT.md.template" .\PROJECT.md
 # macOS / Linux: cp ~/Projects/estack/PROJECT.md.template ./PROJECT.md
 # Or run /setup-project
 ```

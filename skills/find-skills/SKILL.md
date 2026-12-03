@@ -40,9 +40,9 @@ Read `~/.claude/skill-index.md` (one compact file, ~1k tokens: every enabled ski
 
 When a user asks for help with something, identify:
 
-1. The domain (e.g., React, testing, design, deployment) Check: `npx skills find <domain>` returns hits for it.
-2. The specific task (e.g., writing tests, creating animations, reviewing PRs) Check: its keywords are ones `npx skills find <keywords>` can match.
-3. Whether this is a common enough task that a skill likely exists Check: `npx skills find <task>` returns a match, or none exists.
+1. The domain (e.g., React, testing, design, deployment) Check: the domain is named in one word or phrase, e.g. `react testing`.
+2. The specific task (e.g., writing tests, creating animations, reviewing PRs) Check: the task is one concrete action, e.g. `writing tests`.
+3. Whether this is a common enough task that a skill likely exists Check: the answer is yes or no, with the reason in one line, e.g. `common task`.
 
 ### Step 2: Check the Leaderboard First
 
@@ -72,7 +72,7 @@ For example:
 
 1. **Install count** — Prefer skills with 1K+ installs. Be cautious with anything under 100. Check: the count is shown in `npx skills find <query>` output or on skills.sh.
 2. **Source reputation** — Official sources (`vercel-labs`, `anthropics`, `microsoft`) are more trustworthy than unknown authors. Check: the owner in the `npx skills find` output matches the source you name.
-3. **GitHub stars** — Check the source repository. A skill from a repo with <100 stars should be treated with skepticism. Check: `gh repo view <owner/repo>` shows the stars before you recommend it.
+3. **GitHub stars** — Check the source repository. A skill from a repo with <100 stars should be treated with skepticism. Check: `gh repo view <owner/repo> --json stargazerCount -q .stargazerCount` prints the stars before you recommend it.
 
 ### Step 5: Present Options to the User
 

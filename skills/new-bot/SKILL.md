@@ -199,7 +199,7 @@ Check: every line of the report is filled; no `<...>` placeholder is left.
 
 ## Failures
 
-- Scaffold refuses an existing folder → skip step 2 and continue from the first step whose output is missing.
+- Scaffold refuses an existing folder → stop: choose another slug, or resume only if that folder is this same draft (its AGENTS.md names this bot); ask Enzo.
 - `grep -n '{{' AGENTS.md` prints lines → fill them from the interview (step 3), then run the grep again.
 - `agnix` reports errors → fix the named file and rerun step 8.1; warnings go in the Done report.
 - Secret pattern matched (step 8.3) → remove the value from the file, tell Enzo to rotate it, and never copy it into a report.
