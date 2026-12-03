@@ -48,6 +48,7 @@ cd ~/Projects/cursor-kit && ./sync-all.sh   # TOOLS="claude cursor codex gemini"
 | Empurrar um prompt ou meta por uma ordem de grandeza (opt-in: só se você pedir ambição ou a meta tiver número) | `/be-delusional` |
 | Princípios padrão (engenharia, trabalho e vida), com quando fugir e como checar | `/principles` |
 | Visual padrão dos meus apps (rosa, 3 temas, Figtree, contraste checado) | `/estilo-apps` |
+| Treino 4D (Delegação, Descrição, Discernimento, Diligência): 8 perguntas guiadas no início de um projeto ou depois de um grilling; não é para toda tarefa | `/4d` |
 | O que está provado e o que não | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | Reutilizar antes de construir | `/prior-art-check` |
 | Inventário de plugins/companions | [docs/EXTERNAL-COMPONENTS.md](docs/EXTERNAL-COMPONENTS.md) |
