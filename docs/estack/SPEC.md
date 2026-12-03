@@ -14,9 +14,9 @@ pstack 0.15.50 as possible, and measurably better than it.
 |---|---|---|
 | G1 | Blind head-to-head on the same 20 real tasks (bug, feature, refactor, review, spec), pstack `poteto-mode` vs new `emode`, same model, judged without knowing which is which. estack wins >= 14/20. | `evals/results/h2h/<run>/scoreboard.md` (section 7.2) |
 | G2 | At most 3 model-invocable skills; total `SKILL.md` lines <= 1900. Measured on the configuration Enzo runs (public plugin + private overlay), not the public tree alone, so moving skills to the overlay does not count as trimming. | `tests/test_skill_budget.py` (section 8) in the public repo; the combined count by `evals/gate.py --config` in the overlay repo's CI, which checks out the public repo at the pinned tag (public CI cannot read the private overlay) |
-| G3 | Every skill has an eval in CI: a trigger test (fires when it should, not when it should not) and a task test. | `tests/test_evals_present.py` + `.github/workflows/evals.yml` |
+| G3 | Every skill has an eval in CI: a trigger test (fires when it should, not when it should not) and a task test. | `tests/test_evals_present.py` + `.github/workflows/evals.yml` (CI part needs O4) |
 | G4 | One install command brings skills and hooks; a clean-config install test passes in CI. | `install` job in `.github/workflows/ci.yml` |
-| G5 | 0 personal references in the public package (the six terms enzo, bossmann, openbot, pucpr, clinic, maria, case-insensitive = 0), except an explicit allowlist set by Enzo's O1 decision: the owner handle inside repo URLs (`github.com/Bossmann007/estack`) and the copyright holder line in `LICENSE`; personal content lives in a private overlay. | `scripts/check-public.sh` (section 8) |
+| G5 | 0 personal references in the public package (the six terms enzo, bossmann, openbot, pucpr, clinic, maria, case-insensitive = 0), except an explicit allowlist set by Enzo's O1 decision: the owner handle inside this repo's URL (`github.com/Bossmann007/estack`; other repos such as `estack-personal` stay hits) and the copyright holder line in `LICENSE`; personal content lives in a private overlay. | `scripts/check-public.sh` (section 8) |
 
 Invariants for every PR: `scripts/verify` green; no current skill loses behavior (parity evals in section 7.1 prove
 it); Enzo's live setup (`~/.claude`, `~/.cursor`) does not change until the planned switch (section 12); no PolyForm
@@ -536,7 +536,8 @@ on the pre-registered model.
 dev-only tuning stops, on the frozen candidate SHA; that run is the G1 result. Any later test-set run is reported as
 a second look, never replaces the first. Below 14/20: report per dimension, stop (section 1.1).
 
-**Cost.** **Only if Enzo decides O4 = yes; until then, no paid workflow and no API key in the repo.** Estimate (prices from the claude-api skill table, cached 2026-11-03: Opus 5.5 $4 input, $0.20 cache read,
+**Cost.** A local head-to-head run on Enzo's Claude subscription does not depend on O4; only API spend and CI runs do.
+**Only if Enzo decides O4 = yes; until then, no paid workflow and no API key in the repo.** Estimate (prices from the claude-api skill table, cached 2026-11-03: Opus 5.5 $4 input, $0.20 cache read,
 $20 output per million tokens; Fable 5.2 $8 / $0.20 / $40; Haiku 5.5 $0.10 / $0.50). Token counts are a guess for a
 medium agentic task: about 2M input tokens per run, 90% cache reads, and 40k output, which gives about $2 per run
 (0.2M × $4 + 1.8M × $0.20 + 0.04M × $20; cache-write surcharge left out). Test set: 120 runs ≈ $240; judging
@@ -583,13 +584,16 @@ maintainers" with the repo URL, not a personal name.
 ```sh
 pattern=$(printf '%s' "$TERMS_B64" | base64 -d)   # decodes to: six terms joined by plain | (ERE alternation)
 git grep -niE "$pattern" -- . ':!docs/estack/' |
-  sed -E 's#https://github\.com/Bossmann007/estack[^ )"]*##g' |
+  sed -E 's@https://github\.com/Bossmann007/estack(\.git)?([/#?][^ )"`]*)?([^A-Za-z0-9._-]|\.([^A-Za-z0-9_-]|$)|$)@\3@g' |
   grep -v '^LICENSE:3:' | grep -iE "$pattern" && exit 1 || exit 0
 ```
 
 `tests/test_check_public.py` asserts: exit 0 on a fixture whose only hits are the repo URL and the LICENSE holder;
 exit 1 when another personal reference is planted (the handle outside a repo URL, e.g. in a manifest `author`, and a
-second term in a docs file); exit 0 on a clean fixture. The escaped pipes inside this SPEC's tables are Markdown escapes only.
+second term in a docs file); exit 1 on a fixture that plants `https://github.com/Bossmann007/estack-personal` (the
+sed frees `estack` only when the next character cannot continue a repo name, or is a sentence-final `.`; so
+`estack-personal`, `estackX` and `estack.personal` stay hits); exit 0 on fixtures with the repo URL in backticks, with a
+`#v0.4.0` ref pin, with `.git`, and before `,` or a sentence-final `.`; exit 0 on a clean fixture. The escaped pipes inside this SPEC's tables are Markdown escapes only.
 
 All Actions are pinned by commit SHA. Until a target is met, `tests/budgets.json` holds the current value as a ratchet
 (a PR may lower it, never raise it); the last phase sets the targets. A PR that raises a budget fails.
@@ -616,8 +620,8 @@ Estimate, with the math (prices from the claude-api table cached 2026-11-03; tok
 - Monthly Opus spot check of the trigger suite: 80 × $0.15 ≈ $12.
 - One-time: task parity 23 skills × 3 runs × 2 versions (old, new) × $1.50 ≈ $207, spread over PRs 13a-15; each D15
   confirmation 10 × $1.50 = $15; head-to-head ≈ $300 per round (7.2); matrix ≈ $126 per pass.
-The Do Contra review estimated about $100 a month; this estimate is about $142 before the switch ($130 + the $12 spot
-check) and about $96 after. A PR that
+The Do Contra review estimated about $100 a month; this estimate is about $130 a month before the switch and $84 after,
+plus about $12 a month for the Opus spot check. A PR that
 changes no skill, hook or eval runs nothing paid. The head-to-head never runs per PR; it runs by
 `workflow_dispatch` or locally.
 
@@ -628,7 +632,7 @@ changes no skill, hook or eval runs nothing paid. The head-to-head never runs pe
 - SemVer. Before 1.0: a breaking change bumps minor. From 1.0: removing or renaming a skill, slash command, playbook
   name, hook or `userConfig` key, or changing a hook default, is major; a new playbook, hook or option is minor; text
   fixes are patch.
-- Planned: `v0.4.0` = rename to estack; `v1.0.0` = G2 to G5 met and a scoreboard published, whatever its score
+- Planned: `v0.4.0` = rename to estack; `v1.0.0` = G2, G4, G5 met; G3 met, or reported partial when O4 = no; and a scoreboard published, whatever its score
   (the scoreboard reports the result; the version does not depend on winning).
 - Release: bump the three manifests, CHANGELOG entry, tag `vX.Y.Z` on the merge commit, GitHub release with the
   CHANGELOG section. `claude plugin tag` (format `{name}--v{version}`) is not used: one plugin per repo, plain tags.
@@ -697,14 +701,14 @@ how to report a problem.
 
 ## 12. Migration of Enzo's machine
 
-Fact: `~/.claude/skills/*` are symlinks into `~/Projects/cursor-kit/skills/`, and that checkout is on `master`. Any
+Fact: `~/.claude/skills/*` are symlinks into `~/Projects/estack/skills/`, and that checkout is on `master`. Any
 merged skill change reaches the live setup on the next pull.
 
 1. **Freeze (Phase 0, after PR 1 creates the tag and before PR 3).** Enzo runs
-   `git -C ~/Projects/cursor-kit switch --detach v0.3.1`. Development happens in worktrees. Check:
-   `git -C ~/Projects/cursor-kit describe --tags` prints `v0.3.1`; `readlink ~/.claude/skills/emode` still resolves.
+   `git -C ~/Projects/estack switch --detach v0.3.1`. Development happens in worktrees. Check:
+   `git -C ~/Projects/estack describe --tags` prints `v0.3.1`; `readlink ~/.claude/skills/emode` still resolves.
 2. **Pre-switch checks.** Overlay installs (`claude plugin validate`); public and overlay parity evals green;
-   `grep -rl "Projects/cursor-kit" ~/OpenBot ~/bots` lists what bots reference (não verifiquei what exists today);
+   `grep -rl -e "Projects/estack" -e "Projects/cursor-kit" ~/OpenBot ~/bots` lists what bots reference (não verifiquei what exists today);
    `CLAUDE_CONFIG_DIR` works for a separate config dir (não verifiquei). The skills that load as `cursor-kit:*` today
    (4d, code-review, pr-head-review, setup-pucpr, simplify) are not among the `~/.claude/skills` symlinks; their load
    path is found and recorded before the switch (não verifiquei). Callers by name: before the switch, `grep -rlI -e emode -e prior-art-check` over `~/.claude`, `~/AGENTS.md`,
@@ -724,7 +728,7 @@ backups today, and the plugin default is off) and `estack-personal` from `bossma
 5. **Verify.** `claude plugin list` shows both; a new session fires SessionStart and writes `.claude/state`; the
    parity subset passes against the live config.
 6. **Rollback (< 10 minutes).** `claude plugin uninstall estack` and `estack-personal`; restore the tarball;
-   `git -C ~/Projects/cursor-kit switch --detach v0.3.1`; run that tag's `sync-claude.sh`.
+   `git -C ~/Projects/estack switch --detach v0.3.1`; run that tag's `sync-claude.sh`.
 
 ## 13. Phased plan
 
@@ -760,7 +764,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | 4 | 15 | `grill` merge; skill-lint Job and refusal fields; `NOTICE.md` updated for merged files; budgets set to targets | 300 | MI <= 3, `SKILL.md` <= 1900, skill markdown <= 2600, lint failures 0, always-loaded <= 2400 characters (public), 3600 (combined); combined public + overlay: MI <= 3, `SKILL.md` <= 1900 |
 | 5 | 16 | Rename the plugin and marketplace to `estack`, version 0.4.0, README install line (the repo is already `Bossmann007/estack`), manifest author "estack maintainers" | 200 | clean install with the new name; `check-public.sh` = 0 with only the allowlisted spans |
 | 5 | 17, 18 | Guide chapters 1-5, then 6-10 and root `llms.txt` (PR 18); generated numbers from the single sources | ~400 each | validate-docs covers `docs/guide/` and `llms.txt` |
-| 6 | 19 | H2H test-set run (local, budgeted); publish scoreboard; generate the README comparison table; tag `v1.0.0` (section 9) | results | `scoreboard.md`; below 14/20 after round 2: per-dimension report and stop |
+| 6 | 19 | H2H test-set run (local, budgeted); publish scoreboard; generate the README comparison table; tag `v1.0.0` when G2, G4, G5 met; G3 met, or reported partial when O4 = no (section 9) | results | `scoreboard.md`; below 14/20 after round 2: per-dimension report and stop |
 | 7 | 20 | Enzo's switch (section 12); this SPEC moves to the overlay and the `docs/estack/` exclusion is deleted | small | section 12 step 5; `check-public.sh` = 0 over the whole tree |
 
 ## 14. Evidence path
@@ -772,7 +776,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | G4 met | PR 11, 16 | CI `install` job | not-run-yet |
 | G5 met | PR 16 | `scripts/check-public.sh` prints 0 | not-run-yet |
 | No skill lost behavior | PRs 4c-15 | trigger parity at 2 of 3 runs; task parity within the margin in 7.1 | not-run-yet |
-| Live setup unchanged until switch | Phase 0 | `git -C ~/Projects/cursor-kit describe --tags` = v0.3.1 before each merge | not-run-yet |
+| Live setup unchanged until switch | Phase 0 | `git -C ~/Projects/estack describe --tags` = v0.3.1 before each merge | not-run-yet |
 | Integrity gate blocks and passes correctly | PR 10c | fixture tests in `scripts/verify` | not-run-yet |
 | Done gate catches a wrong artifact | PR 13b | the wrong-artifact task case fails without the gate step | not-run-yet |
 | With/without page matches its data | PR 13a | `scripts/eval-page.py --check` | not-run-yet |
@@ -812,5 +816,5 @@ Open (waiting for Enzo):
 |---|---|---|
 | O2 | A playbook that still loses its with/without ablation after one rewrite. | Move it to the overlay (D15), never delete without your yes. |
 | O3 | Head-to-head judges. | Two judges from other vendors (one OpenAI, one Google model, via your API keys); a win needs both. Without those keys, a Claude Fable judge, and the scoreboard says "same-family judge". |
-| O4 | Paid evals in GitHub Actions. | Yes: an API key as a repo secret, a cost cap per run, PR runs only on skill, hook or eval changes. Estimate (section 8 math): about $5-10 per PR run; about $142 a month until the switch (weekly), $96 a month after (monthly); one-time about $207 for task parity, about $300 per head-to-head round, about $126 per optional matrix pass. |
+| O4 | Paid evals in GitHub Actions. | Yes: an API key as a repo secret, a cost cap per run, PR runs only on skill, hook or eval changes. Estimate (section 8 math): about $5-10 per PR run; about $130 a month until the switch (weekly), $84 a month after (monthly), plus about $12 a month for the Opus spot check; one-time about $207 for task parity, about $300 per head-to-head round, about $126 per optional matrix pass. |
 | O5 | Head-to-head task source. | Public MIT or Apache-2.0 repos only, merged after June 2026, so the scoreboard can be published and rerun. Your private repos stay for informal checks. |
