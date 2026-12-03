@@ -19,7 +19,7 @@ Copie o padrão de [`mcp.json.template`](../mcp.json.template) para `~/.cursor/m
 
 ```bash
 ~/Projects/estack/sync-hooks.sh
-# Windows: ~\cursor-kit\sync-hooks.ps1
+# Windows: ~\Projects\estack\sync-hooks.ps1
 ```
 
 Isto copia `hooks/*.py` para `~/.cursor/hooks/` **e** gera `~/.cursor/hooks.json` a partir de `hooks.json.template` (paths resolvidos na máquina). Confirme sessionStart / afterFileEdit / stop. Detalhes em [ARCHITECTURE](ARCHITECTURE.md).
@@ -50,7 +50,7 @@ Opcional (espelho global, se preferir rules fora do plugin):
 
 ```bash
 ~/Projects/estack/sync-rules.sh
-# Windows: ~\cursor-kit\sync-rules.ps1
+# Windows: ~\Projects\estack\sync-rules.ps1
 ```
 
 `sync-rules` também semeia `pstack-models.mdc` com `inherit-parent` se ainda não existir. Depois rode `/setup-pstack` para pin de modelos reais.
@@ -69,7 +69,7 @@ Se ainda não tiver `~/.cursor/skills/setup-matt-pocock-skills`:
 
 ```powershell
 # Windows (script do kit)
-~\cursor-kit\install-skills.ps1
+~\Projects\estack\install-skills.ps1
 ```
 
 No macOS, clone/copie as skills Matt para `~/.cursor/skills/` conforme [SKILLS-CURATED](../SKILLS-CURATED.md), ou rode o fluxo que você já usa. `/setup-project` **delega** ao `setup-matt-pocock-skills`; não o reimplementa.
