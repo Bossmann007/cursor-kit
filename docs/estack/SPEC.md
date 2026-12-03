@@ -584,7 +584,7 @@ maintainers" with the repo URL, not a personal name.
 ```sh
 pattern=$(printf '%s' "$TERMS_B64" | base64 -d)   # decodes to: six terms joined by plain | (ERE alternation)
 git grep -niE "$pattern" -- . ':!docs/estack/' |
-  sed -E 's@https://github\.com/Bossmann007/estack(\.git)?([/#?][^ )"`]*)?([^A-Za-z0-9._-]|\.([^A-Za-z0-9_-]|$)|$)@\3@g' |
+  sed -E 's@https://github\.com/Bossmann007/estack((\.git)?([^A-Za-z0-9._-]|\.([^A-Za-z0-9_-]|$)|$))@\1@g' |
   grep -v '^LICENSE:3:' | grep -iE "$pattern" && exit 1 || exit 0
 ```
 
@@ -592,7 +592,8 @@ git grep -niE "$pattern" -- . ':!docs/estack/' |
 exit 1 when another personal reference is planted (the handle outside a repo URL, e.g. in a manifest `author`, and a
 second term in a docs file); exit 1 on a fixture that plants `https://github.com/Bossmann007/estack-personal` (the
 sed frees `estack` only when the next character cannot continue a repo name, or is a sentence-final `.`; so
-`estack-personal`, `estackX` and `estack.personal` stay hits); exit 0 on fixtures with the repo URL in backticks, with a
+`estack-personal`, `estackX` and `estack.personal` stay hits); exit 1 on a term inside this repo's URL path (the sed
+removes only the base URL, so `https://github.com/Bossmann007/estack/tree/main/pucpr-notes` stays a hit); exit 0 on fixtures with the repo URL in backticks, with a
 `#v0.4.0` ref pin, with `.git`, and before `,` or a sentence-final `.`; exit 0 on a clean fixture. The escaped pipes inside this SPEC's tables are Markdown escapes only.
 
 All Actions are pinned by commit SHA. Until a target is met, `tests/budgets.json` holds the current value as a ratchet
