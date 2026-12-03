@@ -21,7 +21,7 @@ other skills.
    every card come from it, so a card never offers a generic answer. Check: you can name the project in one line;
    if not, ask that one line in plain text before the first card.
 2. Ask exactly 8 questions in the order D1 to D8 (table below). One question per `AskUserQuestion` call: the questions array of length 1. Never show the list of questions, and never ask the next one before
-   the user answered. Check: after each answer you have made no call for the next D until this one is answered.
+   the user answered. Check: each call carried one question, and the next call went out only after the previous answer arrived.
    - Before the card, write at most one short example line.
    - Header: the "Header" column, at most 12 characters. In another chat language, translate it and shorten to 12.
    - Question: in the user's chat language (Brazilian Portuguese when the user writes it), built from the table intent.
