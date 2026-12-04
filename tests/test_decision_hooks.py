@@ -229,29 +229,68 @@ class ZshSplit(unittest.TestCase):
     def silent(self, cmd):
         self.assertIsNone(ptc.zsh_split(cmd), cmd)
 
-    # Reconstructions of the two rows in reverts.tsv dated 2026-10-28 (not the original commands).
-    def test_incident_1_go_live_merge_script(self):
-        self.fires('R="gh pr"; $R merge 170 --squash; gh api -X DELETE repos/o/r/git/refs/heads/b')
-        self.fires('export R="gh pr"\n$R merge 170')
+    def denies(self, cmd, name=None):
+        hit = ptc.zsh_split(cmd)
+        self.assertTrue(hit and hit[1], cmd)
+        self.assertEqual(ptc.verdict(bash(cmd))["hookSpecificOutput"]["permissionDecision"], "deny", cmd)
+        if name:
+            self.assertEqual(hit[0], name)
 
-    def test_incident_2_tree_check_inside_dq_command_substitution(self):
-        self.fires('G="git -C /repo"; [ "$($G rev-parse HEAD^{tree})" = "$($G rev-parse main^{tree})" ] && echo SAME-TREE')
-        self.fires('G="git -C /repo"; [ "`$G rev-parse HEAD`" = x ]')
+    def warns(self, cmd, name=None):
+        hit = ptc.zsh_split(cmd)
+        self.assertTrue(hit and not hit[1], cmd)
+        out = ptc.verdict(bash(cmd))["hookSpecificOutput"]
+        self.assertNotIn("permissionDecision", out, cmd)
+        self.assertIn("zsh-split:", out["additionalContext"])
+        if name:
+            self.assertEqual(hit[0], name)
+
+    # Reconstructions of the two rows in reverts.tsv dated 2026-10-28 (not the original commands).
+    def test_incident_1_a_list_in_argument_position_warns(self):
+        self.warns('R="170 171 173 174"; for n in $R; do :; done; gh pr close $R', "R")
+        self.warns('export R="170 171"\ngh pr close $R --delete-branch')
+
+    def test_incident_2_command_word_inside_dq_command_substitution_denies(self):
+        self.denies('G="git -C /repo"; [ "$($G rev-parse HEAD^{tree})" = "$($G rev-parse main^{tree})" ] && echo SAME-TREE', "G")
+        self.denies('G="git -C /repo"; [ "`$G rev-parse HEAD`" = x ]')
+        self.denies('R="gh pr"; $R merge 170 --squash')
+
+    def test_reviewer_cases_one_value_in_argument_position_warn_not_deny(self):
+        for c in ('MSG="fix bug"; git commit -m $MSG', 'F="My File.txt"; cat $F', 'p="$HOME/My Docs"; ls $p',
+                  'X="$(date) now"; echo $X'):
+            self.warns(c)
+
+    def test_deny_wins_over_an_earlier_warning(self):
+        self.denies('A="x y"; G="a b"; echo $A; $G run', "G")
+
+    def test_command_word_positions(self):
+        self.denies('G="a b"; if $G x; then :; fi')
+        self.denies('G="a b"; true && ${G} x')
+        self.denies('A=1 G="a b"; A=2 $G x')
+        self.warns('G="a b"; echo x$G')
+        self.warns('G="a b"; env $G')
 
     def test_assignment_forms_and_expansion_forms(self):
-        self.fires("local R='a b'; ${R} x")
-        self.fires("export R='a b' && echo $R")
-        self.fires('R+="a b"; for x in $R; do :; done')
-        self.fires('R="a\tb"; $R')
+        self.denies("local R='a b'; ${R} x")
+        self.warns("export R='a b' && echo $R")
+        self.warns('R+="a b"; for x in $R; do :; done')
+        self.denies('R="a\tb"; $R')
 
     def test_deny_message_names_only_the_variable(self):
+        fix = ('Fix: if it is one value, quote it: "$SECRETCMD"; if it is a list, use an array R=(a b) and "${R[@]}"; '
+               "for a command, call it directly or use a function.")
         out = ptc.verdict(bash('SECRETCMD="rm -rf /tmp/x"; $SECRETCMD'))["hookSpecificOutput"]
         self.assertEqual(out["hookEventName"], "PreToolUse")
         self.assertEqual(out["permissionDecision"], "deny")
         self.assertEqual(out["permissionDecisionReason"],
-            "zsh-split: $SECRETCMD holds a value with spaces and is used unquoted; zsh keeps it as one word, so the command runs "
-            "wrong (reverts 2026-10-28). Fix: call the command directly or use a function; for a list use an array R=(a b) and "
-            '"${R[@]}"; ${=SECRETCMD} only if you mean to split.')
+            "zsh-split: $SECRETCMD holds a value with spaces and is the command word; zsh does not split it, so it runs as one "
+            "command name (reverts 2026-10-28). " + fix)
+        self.assertNotIn("rm -rf", json.dumps(out))
+        out = ptc.verdict(bash('SECRETCMD="rm -rf /tmp/x"; ls $SECRETCMD'))["hookSpecificOutput"]
+        self.assertEqual(set(out), {"hookEventName", "additionalContext"})
+        self.assertEqual(out["additionalContext"],
+            "zsh-split: $SECRETCMD holds a value with spaces and is used unquoted as an argument; zsh passes it as ONE "
+            "argument, which is wrong if it is a list (reverts 2026-10-28). " + fix)
         self.assertNotIn("rm -rf", json.dumps(out))
 
     def test_quoted_or_array_or_split_forms_stay_silent(self):
@@ -338,6 +377,9 @@ class ZshSplit(unittest.TestCase):
 
     def test_main_prints_json_and_never_raises(self):
         self.assertIn('"deny"', run_main(ptc, bash('G="a b"; $G x')))
+        warn = run_main(ptc, bash('G="a b"; ls $G'))
+        self.assertIn("additionalContext", warn)
+        self.assertNotIn("deny", warn)
         self.assertEqual(run_main(ptc, bash("ls")), "{}")
         self.assertEqual(run_main(ptc, "x"), "{}")
 

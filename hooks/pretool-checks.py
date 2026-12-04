@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """PreToolUse (Bash|Write): two checks; each message names the cause and the fix.
 
-- zsh-split (Bash, deny): NAME="a b" is assigned, then $NAME or ${NAME} is expanded unquoted. zsh does not split it
-  (reverts 2026-10-28). Silent where no shell splits: assignment value, [[ ]], case word, $(( )), heredoc body.
+- zsh-split (Bash): NAME="a b" is assigned, then $NAME or ${NAME} is expanded unquoted; zsh does not split it (reverts
+  2026-10-28). DENY as the command word; WARN in argument position (a list and one value look alike). Silent where no
+  shell splits (assignment value, [[ ]], case word, $(( )), heredoc body). No inline exception: the fix is always there.
 - new-md (Write, warn only): a new .md under ~/OpenBot/Agents/ or ~/bots/ outside notes/ and skills/ (fewer files).
 Stdlib only. Never prints command text or file content. Any error fails open ({}).
 """
@@ -25,11 +26,12 @@ DECL = {"export", "local", "declare", "typeset", "readonly"}
 KEYWORDS = {"do", "then", "else", "elif", "if", "while", "until", "{", "!", "time"}  # a command may follow
 BOUNDARY = " \t\n;&|()<>"
 
-ZSH_REASON = (
-    "zsh-split: ${v} holds a value with spaces and is used unquoted; zsh keeps it as one word, so the command runs wrong "
-    "(reverts 2026-10-28). Fix: call the command directly or use a function; for a list use an array R=(a b) and "
-    '"${{R[@]}}"; ${{={v}}} only if you mean to split.'
-)
+ZSH_FIX = ('Fix: if it is one value, quote it: "${v}"; if it is a list, use an array R=(a b) and "${{R[@]}}"; '
+           "for a command, call it directly or use a function.")
+ZSH_DENY = ("zsh-split: ${v} holds a value with spaces and is the command word; zsh does not split it, so it runs as one "
+            "command name (reverts 2026-10-28). " + ZSH_FIX)
+ZSH_WARN = ("zsh-split: ${v} holds a value with spaces and is used unquoted as an argument; zsh passes it as ONE argument, "
+            "which is wrong if it is a list (reverts 2026-10-28). " + ZSH_FIX)
 MD_WARN = (
     "new-md: {p} is a new Markdown file outside notes/ and skills/. Edit the file that owns the topic instead; if a new file "
     'is unavoidable, put "(apagar depois de <date>)" in its first line and tell Enzo the path.'
@@ -42,12 +44,12 @@ MARKER = re.compile(r"apagar[ _-]depois[ _-]de[ _-]\d{4}-\d{2}-\d{2}", re.I)
 
 class Frame:
     __slots__ = ("kind", "unq", "depth", "assign", "ws", "dbr", "safe", "start", "prev_case", "args", "decl", "pending",
-                 "redir")
+                 "redir", "cmd_at")
 
     def __init__(self, kind, unq, depth=0, assign=None, dbr=False, safe=False):
         self.kind, self.unq, self.depth, self.assign = kind, unq, depth, assign
         self.ws, self.dbr, self.safe, self.start, self.prev_case = False, dbr, safe, True, False
-        self.args, self.decl, self.pending, self.redir = False, False, [], False  # simple-command state
+        self.args, self.decl, self.pending, self.redir, self.cmd_at = False, False, [], False, -1  # simple-command state
 
     def new_command(self):
         self.args, self.decl, self.pending = False, False, []
@@ -68,6 +70,7 @@ def heredoc_end(cmd, pos, pending):
 
 def scan(cmd):
     """Single pass over the command with a context stack; returns the first variable that fires."""
+    warn = None  # first variable seen in argument position
     holders = set()  # names assigned a quoted value with literal whitespace
     stack = [Frame("top", True)]
     pending = []  # heredoc delimiters waiting for the next newline
@@ -138,6 +141,7 @@ def scan(cmd):
                 continue
             word = WORD.match(cmd, i).group()
             if not f.args and word not in KEYWORDS:
+                f.cmd_at = i  # this word is the command word
                 for nm in f.pending:  # G="a b" cmd: the variable lives only for that command
                     holders.discard(nm)
                 f.pending, f.args, f.decl = [], True, word in DECL
@@ -168,9 +172,11 @@ def scan(cmd):
             m = BRACED.match(cmd, i) if nxt == "{" else (NAME.match(cmd, i + 1) if nxt else None)
             if m:
                 name = m.group(1) if nxt == "{" else m.group()
-                i = m.end()
+                at, i = i, m.end()
                 if name in holders and f.unq and not (f.safe or f.dbr or f.kind == "arith") and not (nxt != "{" and cmd[i : i + 1] == "["):
-                    return name
+                    if at == f.cmd_at:
+                        return name, True
+                    warn = warn or name
             elif nxt == "(":
                 arith = cmd.startswith("$((", i)
                 stack.append(Frame("arith" if arith else "cmd", True, 2 if arith else 1))
@@ -215,7 +221,7 @@ def scan(cmd):
             i += 1
         else:
             i += 1
-    return None
+    return (warn, False) if warn else None
 
 
 def end_quote(stack, holders):
@@ -229,7 +235,7 @@ def end_quote(stack, holders):
 
 
 def zsh_split(cmd):
-    """Name of a variable that holds a value with spaces and is expanded unquoted, else None."""
+    """(name, is_command_word) of a variable that holds a value with spaces and is expanded unquoted, else None."""
     try:
         if isinstance(cmd, str) and "$" in cmd and QUICK.search(cmd):
             return scan(cmd)
@@ -274,10 +280,12 @@ def verdict(payload):
         if not isinstance(ti, dict):
             return {}
         if tool == "Bash":
-            v = zsh_split(ti.get("command"))
-            if v:
+            hit = zsh_split(ti.get("command"))
+            if hit and hit[1]:
                 return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                                               "permissionDecisionReason": ZSH_REASON.format(v=v)}}
+                                               "permissionDecisionReason": ZSH_DENY.format(v=hit[0])}}
+            if hit:
+                return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": ZSH_WARN.format(v=hit[0])}}
         elif tool == "Write":
             p = new_md(ti, payload.get("cwd"))
             if p:
