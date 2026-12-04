@@ -2,7 +2,7 @@
 
 # Pedido de vídeo em um minuto
 
-Exceção intencional à regra do kit de prompts para colar em inglês: este modelo fica em português porque é o Enzo quem o preenche, em português.
+Exceção intencional à regra do kit de prompts para colar em inglês: este modelo fica em português porque o usuário o preenche em português.
 
 Copie o esqueleto, troque os `<...>` e cole as linhas da tabela. Tudo o que ficar de fora vira o padrão da skill (seção 1 do `SKILL.md`).
 
@@ -46,8 +46,6 @@ Storyboard com tempos primeiro; espere meu OK.
 | YouTube, site, Entrega (16:9) | 1920x1080 | margem de 5% (96 px) |
 | LinkedIn, X (1:1) | 1080x1080 | margem de 5% (54 px) |
 | Feed do Instagram (4:5) | 1080x1350 | margem de 5% (54 px) |
-
-O `render.mjs` sai em 9:16 por padrão; em qualquer outra proporção passe `--w` e `--h` (16:9: `--w 1920 --h 1080`).
 
 ## Correções em rodadas
 
