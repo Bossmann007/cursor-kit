@@ -245,6 +245,11 @@ class ZshSplit(unittest.TestCase):
         if name:
             self.assertEqual(hit[0], name)
 
+    def test_a_keyword_before_the_command_word_still_denies_and_a_braced_default_is_one_word(self):
+        self.denies('V="a b"; if x; then $V; fi', "V")
+        self.denies('V="a b"; time $V', "V")
+        self.silent('V="a b"; ${V:-#a}')
+
     # Reconstructions of the two rows in reverts.tsv dated 2026-10-28 (not the original commands).
     def test_incident_1_a_list_in_argument_position_warns(self):
         self.warns('R="170 171 173 174"; for n in $R; do :; done; gh pr close $R', "R")

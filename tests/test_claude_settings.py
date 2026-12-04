@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hooks"))
-import cursor_state  # noqa: E402
+import cursor_state
 
 
 class ClaudeSettingsTests(unittest.TestCase):
@@ -49,7 +49,6 @@ class ClaudeSettingsTests(unittest.TestCase):
         self.assertIn("Read(**/.env)", deny)
 
     def test_merge_cleans_legacy_hooks_of_an_old_install(self) -> None:
-        # What an earlier kit wrote into settings.json (hooks dir and venv python resolved), plus other owners' hooks.
         h, te = "/home/u/.claude/hooks", "/home/u/Projects/token-engine/.venv/bin/python"
         cmd = lambda c, **k: {"type": "command", "command": c, "timeout": 5, **k}
         old = {"hooks": {
@@ -58,8 +57,8 @@ class ClaudeSettingsTests(unittest.TestCase):
             "PostToolUse": [{"matcher": "Bash", "hooks": [cmd(f"{te} {h}/te-filter-output.py")]},
                             {"matcher": "Bash", "hooks": [cmd("rtk hook claude")]},
                             {"matcher": "Bash", "hooks": [cmd(f"{te} {h}/te-filter-output.py"), cmd("my-linter --post")]},
-                            {"hooks": [cmd(r"python3 C:\Users\u\.claude\hooks\te-filter-output.py")]},  # Windows paths
-                            {"hooks": [cmd("my-lint --skip te-filter-output.py")]},  # a mention is not the script
+                            {"hooks": [cmd(r"python3 C:\Users\u\.claude\hooks\te-filter-output.py")]},
+                            {"hooks": [cmd("my-lint --skip te-filter-output.py")]},
                             {"matcher": "Edit|Write|MultiEdit|NotebookEdit", "hooks": [cmd(f"python3 {h}/track-edits.py")]}],
             "Stop": [{"hooks": [cmd(f"python3 {h}/checkpoint-stop.py")]}, {"hooks": [cmd("my-stop")]}],
             "Legacy": [{"hooks": [cmd(f"python3 {h}/compress-tool-output.py")]}],
@@ -70,7 +69,7 @@ class ClaudeSettingsTests(unittest.TestCase):
             kit.write_text((ROOT / "templates" / "claude-hooks.json.template").read_text().replace("__CLAUDE_HOOKS_DIR__", h))
             cur.write_text(json.dumps(old))
             outs = []
-            for _ in range(2):  # the second merge must change nothing
+            for _ in range(2):
                 subprocess.run([sys.executable, str(ROOT / "scripts/merge-claude-settings.py"), "--kit", str(kit),
                                 "--existing", str(cur), "--out", str(cur)], check=True)
                 outs.append(cur.read_text())
@@ -84,16 +83,15 @@ class ClaudeSettingsTests(unittest.TestCase):
         self.assertEqual(sum("checkpoint-stop.py" in c for c in cmds["Stop"]), 1)
         self.assertIn("/Applications/ai-memory/ai-memory hook --event SessionStart", cmds["SessionStart"])
         self.assertIn("rtk hook claude", cmds["PostToolUse"])
-        self.assertIn("my-linter --post", cmds["PostToolUse"])  # a user hook sharing a group with a legacy one stays
+        self.assertIn("my-linter --post", cmds["PostToolUse"])
         self.assertIn("my-stop", cmds["Stop"])
-        self.assertNotIn("Legacy", m["hooks"])  # an event left empty is dropped
+        self.assertNotIn("Legacy", m["hooks"])
         self.assertEqual(outs[0], outs[1])
 
     def test_pretool_checks_is_wired_once_and_merge_is_idempotent(self) -> None:
-        # Render like sync-claude.sh does, then merge twice into a settings file that has a foreign PreToolUse hook.
         h = "/home/u/.claude/hooks"
         rendered = (ROOT / "templates" / "claude-hooks.json.template").read_text().replace("__CLAUDE_HOOKS_DIR__", h)
-        kit_json = json.loads(rendered)  # valid JSON after rendering
+        kit_json = json.loads(rendered)
         cmd = f"python3 -I {h}/pretool-checks.py"
 
         def entries(settings: dict) -> list[tuple[str, str, dict]]:
@@ -105,7 +103,7 @@ class ClaudeSettingsTests(unittest.TestCase):
         ev, matcher, hook = found[0]
         self.assertEqual((ev, matcher, hook["command"]), ("PreToolUse", "Bash|Write", cmd))
         self.assertIn("timeout", hook)
-        self.assertNotIn("async", hook)  # it must be able to deny
+        self.assertNotIn("async", hook)
 
         foreign = {"type": "command", "command": "other-tool pre", "timeout": 3}
         with tempfile.TemporaryDirectory() as d:

@@ -7,6 +7,7 @@ python3 -m unittest discover -s tests
 python3 scripts/skill-lint.py
 # Agent-facing text: home paths, stale paths, unknown /commands, doc indexes (rules that used to be prose).
 python3 scripts/text-lint.py
+python3 scripts/no-new-comments.py
 scripts/secret-scan.sh --all
 # Config lint (errors fail, warnings print). Skipped when agnix is not installed.
 if command -v agnix >/dev/null; then agnix . | tail -3; else echo "agnix not installed; skipped config lint"; fi
