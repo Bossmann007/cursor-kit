@@ -43,13 +43,13 @@ Método de direção adaptado de Gabriel Zim, DougBot, artigo no X de 02/12/2026
 
 ## 3. Modo Entrega
 
-Se o usuário tiver uma apresentação anterior neste formato, leia antes e copie a estrutura, não o conteúdo. Sem modelo, siga as peças abaixo. O formato: guia com cola rápida, cena por cena, glossário e perguntas; folhas Na tela / Falar / Mais para falar / Se perguntarem; teclas Espaço, ←, →, R, N (notas em outra janela).
+Se o usuário tiver uma apresentação anterior neste formato, leia antes e copie a estrutura, não o conteúdo. Sem modelo, siga as peças abaixo. O formato: guia com cola rápida, cena por cena, glossário e perguntas; folhas Na tela / Falar / Mais para falar / Se perguntarem; teclas na peça 2.
 
 Antes: leia o enunciado inteiro e faça a tabela "exigência → cena" (cada item que o vídeo precisa mostrar e cada pergunta que a equipe deve saber responder vira uma cena).
 
 Peças:
 1. **`docs/apresentacao/folhas.json`**: uma parte por cena, com `titulo`, duração, `tela`, `falar`, `mais` e `pergunta` [pergunta, resposta]. Confira: `python3 -m json.tool` sem erro e uma parte por linha da tabela.
-2. **`template.html` + `build.py`**: geram `apresentacao-animada.html` (um arquivo, abre offline: fontes e bibliotecas embutidas) e regeneram `docs/FOLHAS.md`; confira que `python3 build.py` sai 0 e que o HTML abre sem rede.
+2. **`template.html` + `build.py`**: geram `apresentacao-animada.html` (um arquivo, abre offline: fontes e bibliotecas embutidas) e regeneram `docs/FOLHAS.md`; confira que `python3 build.py` sai 0 e que o HTML abre sem rede. Teclas: Espaço, ←, →, R (reinicia), N (notas em outra janela).
 3. **Motion** (método https://awesomeclaude.ai/claude-motion-graphics): abertura com o lugar real quando fizer sentido (prédios do OpenStreetMap via Overpass, uma consulta salva em JSON, crédito "© OpenStreetMap contributors" na tela, extrudados em Three.js); dados reais do projeto mostrados como saíram (estilo "história de dados" de `estilos.md`); demo de tela no estilo "UI viva"; confira que todo dado mostrado tem fonte e que o crédito OpenStreetMap está na tela.
 4. **Render:** `scripts/render.mjs` desta skill com `--w 1920 --h 1080` (seção 5); confira o MP4 pela seção 6.
 5. **`video/roteiro.md`**: por cena, o que deixar na tela, ações em ordem, duração e a **fala exata** (`falaNN`), com os nomes reais dos botões; confira cada `falaNN` com o `cenaNN` dela e os nomes com `grep`.

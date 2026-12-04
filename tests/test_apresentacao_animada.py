@@ -14,8 +14,7 @@ class T(unittest.TestCase):
         for trigger in ("motion graphics", "vídeo para as redes", "prompt de vídeo", "storyboard", "vídeo de terminal"):
             self.assertIn(trigger, desc)
         self.assertLessEqual(len(desc), 600)  # scripts/skill-lint.py warns above this
-        for name in ("terminal.md",):  # read only when SKILL.md points to it
-            self.assertIn(f"`{name}`", text)
+        self.assertRegex(text, r"`terminal\.md` \(leia quando")  # the pointer says when to read it
 
 
 if __name__ == "__main__":
