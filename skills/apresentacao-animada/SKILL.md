@@ -1,6 +1,6 @@
 ---
 name: apresentacao-animada
-description: Motion graphics em HTML renderizado para MP4, com vídeo de terminal. Entrega - apresentação acadêmica (notas, folhas, roteiro, montagem com a voz do aluno). Redes - vídeo vertical curto de projeto ou produto, só legenda, música NCS opcional. Use em "monta a apresentação", "apresentação animada", "motion graphics", "vídeo da entrega", "roteiro do vídeo", "folhas para apresentar", "vídeo para as redes", "vídeo para postar", "motion da extensão", "prompt de vídeo", "storyboard", "vídeo de terminal", ou quando um enunciado exigir vídeo/demonstração.
+description: Motion graphics em HTML para MP4. Entrega - apresentação acadêmica (notas, folhas, roteiro, voz do aluno). Redes - vídeo vertical curto, só legenda, música NCS opcional. Use em "monta a apresentação", "apresentação animada", "motion graphics", "vídeo da entrega", "roteiro do vídeo", "folhas para apresentar", "vídeo para as redes", "vídeo para postar", "motion da extensão", "prompt de vídeo", "storyboard", "vídeo de terminal", ou se um enunciado exigir vídeo/demonstração. NÃO use para vídeo em React (remotion-best-practices), editar mídia existente (ffmpeg-skill) ou 3D (blender-*).
 ---
 
 # Apresentação animada e motion
