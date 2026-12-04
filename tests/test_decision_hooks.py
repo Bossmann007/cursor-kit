@@ -315,6 +315,12 @@ class ZshSplit(unittest.TestCase):
                   'true && G="a b" && echo $G', 'while read x; do G="a b"; echo $G; done'):
             self.fires(c)
 
+    def test_parameter_length_is_not_a_comment(self):
+        self.silent('echo "${#a}"\nG="a b"\n{ echo x; }\necho "$G"')
+        self.fires('echo ${#R[@]}; R="gh pr"; $R merge 1')
+        self.silent('G="a b"; echo "${#G[@]}" "$(( ${#G} + 1 ))"')
+        self.fires('G="a b"; echo $(( ${#G} + 1 )); echo $G')
+
     def test_fail_open_and_speed(self):
         import time
         for c in ('G="a b" "', "G='a b", 'G="a b"; echo "$(', "$(((", "", None, 5, b"x"):
@@ -359,7 +365,8 @@ class NewMd(unittest.TestCase):
         self.assertEqual(out["additionalContext"],
             f"new-md: {p} is a new Markdown file outside notes/ and skills/. Edit the file that owns the topic instead; if a new "
             'file is unavoidable, put "(apagar depois de <date>)" in its first line and tell Enzo the path.')
-        self.assertNotIn("content", json.dumps(out))
+        body = ptc.verdict({"tool_name": "Write", "tool_input": {"file_path": str(p), "content": "SENTINEL-BODY-42"}})
+        self.assertNotIn("SENTINEL", json.dumps(body))
         self.assertIn("additionalContext", self.write(self.home / "bots" / "b" / "x.md")["hookSpecificOutput"])
 
     def test_silent_cases(self):

@@ -19,7 +19,7 @@ NAME = re.compile(r"[A-Za-z_]\w*")
 BRACED = re.compile(r"\$\{([A-Za-z_]\w*)\}")
 ANSI_C = re.compile(r"\$'(?:[^'\\]|\\.)*'", re.S)
 HEREDOC = re.compile(r"<<(-?)[ \t]*(?:'([^'\n]*)'|\"([^\"\n]*)\"|\\?([A-Za-z_]\w*))")
-WORD = re.compile(r"[^\s;&|()<>]*")
+WORD = re.compile(r"[^\s;&|()<>]{0,9}")
 SPACE = re.compile(r"\s")
 DECL = {"export", "local", "declare", "typeset", "readonly"}
 KEYWORDS = {"do", "then", "else", "elif", "if", "while", "until", "{", "!", "time"}  # a command may follow
@@ -111,6 +111,8 @@ def scan(cmd):
             f.start, f.safe = True, False
             f.new_command()
             continue
+        if f.kind == "brace":
+            f.start = False  # ${...} is one word: no comment, assignment or keyword inside
         if f.start and c not in BOUNDARY:
             f.start = False
             if f.redir:  # a redirect target is one word in zsh
