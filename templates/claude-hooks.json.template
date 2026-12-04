@@ -80,6 +80,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Bash|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I __CLAUDE_HOOKS_DIR__/pretool-checks.py",
+            "timeout": 5
+          }
+        ]
       }
     ]
   }

@@ -89,6 +89,41 @@ class ClaudeSettingsTests(unittest.TestCase):
         self.assertNotIn("Legacy", m["hooks"])  # an event left empty is dropped
         self.assertEqual(outs[0], outs[1])
 
+    def test_pretool_checks_is_wired_once_and_merge_is_idempotent(self) -> None:
+        # Render like sync-claude.sh does, then merge twice into a settings file that has a foreign PreToolUse hook.
+        h = "/home/u/.claude/hooks"
+        rendered = (ROOT / "templates" / "claude-hooks.json.template").read_text().replace("__CLAUDE_HOOKS_DIR__", h)
+        kit_json = json.loads(rendered)  # valid JSON after rendering
+        cmd = f"python3 -I {h}/pretool-checks.py"
+
+        def entries(settings: dict) -> list[tuple[str, str, dict]]:
+            return [(ev, g.get("matcher", ""), x) for ev, gs in settings["hooks"].items() for g in gs
+                    for x in g["hooks"] if "pretool-checks.py" in x["command"]]
+
+        found = entries(kit_json)
+        self.assertEqual(len(found), 1, found)
+        ev, matcher, hook = found[0]
+        self.assertEqual((ev, matcher, hook["command"]), ("PreToolUse", "Bash|Write", cmd))
+        self.assertIn("timeout", hook)
+        self.assertNotIn("async", hook)  # it must be able to deny
+
+        foreign = {"type": "command", "command": "other-tool pre", "timeout": 3}
+        with tempfile.TemporaryDirectory() as d:
+            kit, cur = Path(d) / "kit.json", Path(d) / "s.json"
+            kit.write_text(rendered)
+            cur.write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [foreign]}]}}))
+            outs = []
+            for _ in range(2):
+                subprocess.run([sys.executable, str(ROOT / "scripts/merge-claude-settings.py"), "--kit", str(kit),
+                                "--existing", str(cur), "--out", str(cur)], check=True)
+                outs.append(cur.read_text())
+        merged = json.loads(outs[1])
+        self.assertEqual(len(entries(merged)), 1)
+        pre = [x["command"] for g in merged["hooks"]["PreToolUse"] for x in g["hooks"]]
+        self.assertEqual(sum("backup-before-edit.py" in c for c in pre), 1)
+        self.assertIn("other-tool pre", pre)
+        self.assertEqual(outs[0], outs[1])
+
     def test_should_run_needs_project_and_respects_switches(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
