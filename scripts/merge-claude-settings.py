@@ -10,7 +10,7 @@ usage: merge-claude-settings.py --kit KIT.json --existing SETTINGS.json --out OU
 import argparse, json, pathlib, re
 
 KIT = ("checkpoint-session.py", "track-edits.py", "tool-failure.py", "checkpoint-stop.py",
-       "backup-before-edit.py", "recommend-needs-source.py")  # tests check every template hook is listed
+       "backup-before-edit.py", "recommend-needs-source.py", "pretool-checks.py")  # tests check every template hook is listed
 # Hook scripts earlier kit versions installed and this one dropped or renamed. Kept only so a merge cleans old
 # installs: matched by script basename, removed from every event, never re-added.
 LEGACY = ("token-engine-session.py", "te-filter-output.py", "compress-tool-output.py")
