@@ -35,7 +35,6 @@ paleta:     fundo #0b0d12  texto #f5f7fa  apoio #8a93a6  destaque #4f8cff
 tipo:       Inter ou a fonte do projeto; 150 / 96 / 56 / 44 / 32; peso 700 nos títulos
 curvas:     entrada = cubic-bezier(.16,1,.3,1)  saída = cubic-bezier(.7,0,.84,0)
 tempo:      movimento 30–45 quadros; grupo com 4 quadros de intervalo; cena 4–6 s
-fps:        30
 câmera:     parada; um zoom de 104% ao longo da cena final
 margens:    54 px
 transição:  troca cruzada 0,4 s
@@ -52,7 +51,6 @@ paleta:     tokens do projeto; fora da UI: fundo #f4f5f7  texto #111418  destaqu
 tipo:       a fonte do projeto; tamanhos da própria UI x 1,5 a 2 para caber no celular
 curvas:     cursor = cubic-bezier(.45,0,.2,1)  zoom = cubic-bezier(.16,1,.3,1)
 tempo:      cursor viaja 20–30 quadros; para 8 quadros antes do clique; uma ação a cada 3–4 s
-fps:        30
 câmera:     zoom 1,6x no detalhe que muda, segura, volta em 24 quadros
 margens:    54 px; a janela da UI ocupa a faixa de cards (640–1460 px no 9:16)
 transição:  a própria ação leva à tela seguinte; troca cruzada 0,4 s só entre recursos
@@ -69,7 +67,6 @@ paleta:     fundo #111111  texto #ffffff  apoio #9a9a9a  destaque #ffd23f (uma p
 tipo:       sans grossa (Inter 800 ou a do projeto); 170 / 110 / 72 / 44 / 32
 curvas:     entrada = cubic-bezier(.34,1.4,.64,1) (passa 6 quadros e assenta)  saída = cubic-bezier(.7,0,.84,0)
 tempo:      blocos de 1 a 4 palavras; cada bloco segue a regra de leitura; 3 quadros entre palavras do bloco
-fps:        30
 câmera:     parada; uma escala de 100→103% por bloco
 margens:    108 px (10%) nas laterais; nada nos 15% de baixo além da legenda do app
 transição:  corte seco no tempo do bloco
@@ -85,7 +82,6 @@ paleta:     fundo #fffdf7  texto #222222  apoio #8d99ae  destaque #d62828  séri
 tipo:       sans com algarismos tabulares (font-variant-numeric: tabular-nums); 120 / 72 / 44 / 32 / 28
 curvas:     entrada = cubic-bezier(.22,1,.36,1)
 tempo:      barra cresce da base em 20 quadros; contador para no valor exato; uma série por vez
-fps:        30
 câmera:     parada
 margens:    54 px; rótulos de eixo nunca menores que 28 px a 1080
 transição:  o gráfico vira o próximo (barras se reorganizam), sem troca cruzada
@@ -102,7 +98,6 @@ paleta:     fundo #f2f0eb  texto #111111  apoio #6b6b6b  destaque #e4002b
 tipo:       uma família só (Helvetica Neue, Inter ou a do projeto); 170 / 96 / 56 / 40 / 28; alinhado à esquerda
 curvas:     tudo = cubic-bezier(.7,0,.2,1)
 tempo:      wipe/clip de 12–18 quadros; grupo com 3 quadros de intervalo
-fps:        30
 câmera:     parada
 margens:    4% (43 px) e grade de 12 colunas com 24 px de gutter
 transição:  wipe por clip-path, nunca troca cruzada
