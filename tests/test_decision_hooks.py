@@ -17,6 +17,7 @@ def load(name, file):
 
 rec = load("recommend_needs_source", "recommend-needs-source.py")
 bak = load("backup_before_edit", "backup-before-edit.py")
+ptc = load("pretool_checks", "pretool-checks.py")
 
 
 def transcript(*entries):
@@ -215,6 +216,179 @@ class Backup(unittest.TestCase):
             run_main(bak, {"tool_input": {"file_path": str(loose)}})
             run_main(bak, {"tool_input": {"file_path": str(loose)}})
             self.assertEqual(len(list(bak.BACKUPS.rglob("*AGENTS.md.*"))), 2)
+
+
+def bash(cmd):
+    return {"tool_name": "Bash", "tool_input": {"command": cmd}}
+
+
+class ZshSplit(unittest.TestCase):
+    def fires(self, cmd):
+        self.assertIsNotNone(ptc.zsh_split(cmd), cmd)
+
+    def silent(self, cmd):
+        self.assertIsNone(ptc.zsh_split(cmd), cmd)
+
+    # Reconstructions of the two rows in reverts.tsv dated 2026-10-28 (not the original commands).
+    def test_incident_1_go_live_merge_script(self):
+        self.fires('R="gh pr"; $R merge 170 --squash; gh api -X DELETE repos/o/r/git/refs/heads/b')
+        self.fires('export R="gh pr"\n$R merge 170')
+
+    def test_incident_2_tree_check_inside_dq_command_substitution(self):
+        self.fires('G="git -C /repo"; [ "$($G rev-parse HEAD^{tree})" = "$($G rev-parse main^{tree})" ] && echo SAME-TREE')
+        self.fires('G="git -C /repo"; [ "`$G rev-parse HEAD`" = x ]')
+
+    def test_assignment_forms_and_expansion_forms(self):
+        self.fires("local R='a b'; ${R} x")
+        self.fires("export R='a b' && echo $R")
+        self.fires('R+="a b"; for x in $R; do :; done')
+        self.fires('R="a\tb"; $R')
+
+    def test_deny_message_names_only_the_variable(self):
+        out = ptc.verdict(bash('SECRETCMD="rm -rf /tmp/x"; $SECRETCMD'))["hookSpecificOutput"]
+        self.assertEqual(out["hookEventName"], "PreToolUse")
+        self.assertEqual(out["permissionDecision"], "deny")
+        self.assertEqual(out["permissionDecisionReason"],
+            "zsh-split: $SECRETCMD holds a value with spaces and is used unquoted; zsh keeps it as one word, so the command runs "
+            "wrong (reverts 2026-10-28). Fix: call the command directly or use a function; for a list use an array R=(a b) and "
+            '"${R[@]}"; ${=SECRETCMD} only if you mean to split.')
+        self.assertNotIn("rm -rf", json.dumps(out))
+
+    def test_quoted_or_array_or_split_forms_stay_silent(self):
+        for c in ('G="a b"; echo "$G"', 'G="a b"; echo "${G}"', 'G="a b"; echo \'$G\'', 'G="a b"; echo ${=G}',
+                  'G=(a b); echo ${G[@]} "${G[@]}"', 'G="a b"; echo "${G[@]}"', 'G=ab; echo $G', 'G="ab"; echo $G',
+                  'G="a b"; echo $H', 'G="a b"; echo $GG ${GG}', 'echo $G; G="a b"', 'G="a b"; echo "x $G y"'):
+            self.silent(c)
+
+    def test_code_inside_single_quoted_shell_strings_stays_silent(self):
+        self.silent("bash -c 'G=\"a b\"; $G x'")
+        self.silent('G="a b"; sh -c \'echo $G\'')
+        self.silent("awk '{print $G}' f; G=\"a b\"")
+
+    def test_value_whitespace_counts_only_literal_text(self):
+        self.silent('SHA="$(git rev-parse HEAD)"; git show $SHA')
+        self.silent('SHA="`git rev-parse HEAD`"; git show ${SHA}')
+        self.silent("SHA=\"${X:-}\"; git show $SHA")
+        self.fires('P="$HOME/my dir"; ls $P')
+
+    def test_reassignment_clears_the_name(self):
+        self.silent('G="a b"; G=git; $G status')
+        self.silent('G="a b"; G=(git -C x); ${G[@]} status')
+
+    def test_escapes_comments_heredocs_here_strings(self):
+        self.silent('G="a b"; echo \\$G')
+        self.silent('G="a b"\n# call $G here\necho ok')
+        self.silent('G="a b"; cat <<EOF\nuse $G here\nEOF\necho done')
+        self.silent('G="a b"; cat <<-\'EOF\'\n\t$G don\'t\n\tEOF\n')
+        self.silent('G="a b"; grep x <<< "$G"')
+        self.silent('echo $((1<<2)); G="a b"; echo "$G"')
+
+    def test_heredoc_commit_message_that_documents_the_rule_stays_silent(self):
+        self.silent('git commit -m "$(cat <<\'EOF\'\nfix: zsh-split; G="a b" then $G is one word, don\'t do it `x`\nEOF\n)"')
+        self.fires('git commit -m "$(cat <<\'EOF\'\nnote\nEOF\n)"; G="a b"; $G')
+
+    def test_contexts_where_no_shell_splits_stay_silent(self):
+        self.silent('G="a b"; B=$G/x; echo "$B"')
+        self.silent('G="a b"; export B=${G}')
+        self.silent('G="a b"; [[ $G == "a b" ]] && echo y')
+        self.silent('G="a b"; case $G in "a b") echo y;; esac')
+        self.silent('G="a b"; echo $(($G))')
+        self.fires('G="a b"; [[ -n x ]]; echo $G')
+        self.fires('G="a b"; [[ "$($G rev-parse HEAD)" == x ]]')
+
+    def test_more_probes(self):
+        for c in ('G="a b"; (( $G + 1 ))', 'G="a b"; echo "${G:-x}"', 'G="a b"; echo "$(echo "$G")"', 'G="a b"\nH=$G\necho "$H"',
+                  'G="a b"; echo done # $G', 'MSG="fix a b"; git commit -m "$MSG"', 'G="a b"; echo $G[1]'):
+            self.silent(c)
+        for c in ('G="a b"; x=$(echo $G)', 'G="a b"; echo "$(echo $G)"', "G='a b'; echo $'x\\'y' $G",
+                  'for f in a b; do G="x y"; echo $G; done', 'MSG="fix a b"; git commit -m $MSG', 'B="x y"; echo ${B}'):
+            self.fires(c)
+        self.silent('G="a b"; echo ${G:-x}')  # known miss: only $NAME and ${NAME} are modelled
+
+    def test_review_findings_prefix_assignment_redirect_and_argument_words(self):
+        for c in ('LC_ALL="en US" sort f; echo $LC_ALL', 'A=1 B="x y" cmd; echo ${B}', 'G="a b" cmd && echo $G',
+                  'OUT="my dir/o.txt"; echo hi > $OUT', 'OUT="my dir/o.txt"; cat <$OUT; cat <<< $OUT',
+                  'make CC="gcc -O2" all; echo $CC', 'docker run -e X="a b" img; echo $X'):
+            self.silent(c)
+        for c in ('G="a b"; echo $G', 'G="a b" ; echo $G', 'if true; then G="a b"; echo $G; fi', 'export A="a b" B=c; echo $A',
+                  'local A="a b" B="c d"; echo $B', 'G="a b"; echo > f $G', 'G="a b"; echo x 2>&1 $G',
+                  'true && G="a b" && echo $G', 'while read x; do G="a b"; echo $G; done'):
+            self.fires(c)
+
+    def test_fail_open_and_speed(self):
+        import time
+        for c in ('G="a b" "', "G='a b", 'G="a b"; echo "$(', "$(((", "", None, 5, b"x"):
+            self.assertIsNone(ptc.zsh_split(c), c)
+        for p in ("not a dict", None, [], {"tool_input": None}, {"tool_name": "Bash"}, {"tool_name": "Bash", "tool_input": {"command": 5}}):
+            self.assertEqual(ptc.verdict(p), {})
+        start = time.monotonic()
+        ptc.zsh_split('G="a b"; ' + "echo $(" * 3000 + "x" * 20000)
+        ptc.zsh_split('G="a b"; ' + 'echo "a $G" \'x\' ' * 2000)
+        self.assertLess(time.monotonic() - start, 1.0)
+        start = time.monotonic()
+        for _ in range(100):
+            ptc.zsh_split('cd /repo && git status --short | head -20 && G="a b"; echo "$G" "$(git rev-parse HEAD)"')
+        self.assertLess((time.monotonic() - start) / 100, 0.005)
+
+    def test_main_prints_json_and_never_raises(self):
+        self.assertIn('"deny"', run_main(ptc, bash('G="a b"; $G x')))
+        self.assertEqual(run_main(ptc, bash("ls")), "{}")
+        self.assertEqual(run_main(ptc, "x"), "{}")
+
+
+class NewMd(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name) / "home"
+        (self.home / "OpenBot" / "Agents" / "agent-x" / "notes").mkdir(parents=True)
+        (self.home / "bots" / "b").mkdir(parents=True)
+        import os
+        old = os.environ.get("HOME")
+        os.environ["HOME"] = str(self.home)
+        self.addCleanup(lambda: os.environ.__setitem__("HOME", old) if old is not None else os.environ.pop("HOME", None))
+
+    def write(self, path, content="x\n"):
+        return ptc.verdict({"tool_name": "Write", "tool_input": {"file_path": str(path), "content": content}})
+
+    def test_boss_note_at_agent_root_warns_without_denying(self):
+        p = self.home / "OpenBot" / "Agents" / "agent-x" / "audit-bots.md"  # real old case: Boss note, no marker
+        out = self.write(p)["hookSpecificOutput"]
+        self.assertEqual(out["hookEventName"], "PreToolUse")
+        self.assertNotIn("permissionDecision", out)
+        self.assertEqual(out["additionalContext"],
+            f"new-md: {p} is a new Markdown file outside notes/ and skills/. Edit the file that owns the topic instead; if a new "
+            'file is unavoidable, put "(apagar depois de <date>)" in its first line and tell Enzo the path.')
+        self.assertNotIn("content", json.dumps(out))
+        self.assertIn("additionalContext", self.write(self.home / "bots" / "b" / "x.md")["hookSpecificOutput"])
+
+    def test_silent_cases(self):
+        a = self.home / "OpenBot" / "Agents" / "agent-x"
+        for p in (a / "notes" / "audit-bots.md", a / ".claude" / "x.md", a / "skills" / "s" / "x.md", a / "tests" / "x.md",
+                  a / "evals" / "x.md", a / "AGENTS.md", a / "CLAUDE.md", a / "README.md", a / "SKILL.md", a / "readme.md",
+                  a / "x.txt", a / "x.md.bak", self.home / "other" / "x.md", Path(self.tmp.name) / "x.md"):
+            self.assertEqual(self.write(p), {}, str(p))
+
+    def test_marker_in_first_line_or_file_name_is_silent(self):
+        p = self.home / "OpenBot" / "Agents" / "agent-x" / "audit-bots.md"
+        for first in ("(apagar depois de 2026-12-10)", "# Audit (apagar depois de 2026-12-10)", "apagar-depois-de-2026-12-10"):
+            self.assertEqual(self.write(p, first + "\nbody"), {}, first)
+        self.assertNotEqual(self.write(p, "title\n(apagar depois de 2026-12-10)"), {})
+        self.assertNotEqual(self.write(p, "(apagar depois de amanhã)"), {})
+        self.assertEqual(self.write(p.with_name("audit apagar depois de 2026-12-10.md")), {})
+        self.assertEqual(self.write(p.with_name("audit-apagar-depois-de-2026-12-10.md")), {})
+
+    def test_existing_file_is_silent(self):
+        p = self.home / "OpenBot" / "Agents" / "agent-x" / "old.md"
+        p.write_text("old")
+        self.assertEqual(self.write(p), {})
+
+    def test_segment_check_ignores_the_tmp_dir_name_and_bad_input(self):
+        self.assertEqual(self.write(self.home / "bots" / "b" / "notes" / "x.md"), {})
+        for ti in (None, {}, {"file_path": 5}, {"file_path": ""}, {"file_path": str(self.home / "bots" / "n.md"), "content": 5}):
+            ptc.verdict({"tool_name": "Write", "tool_input": ti})
+        self.assertEqual(ptc.verdict({"tool_name": "Write", "tool_input": {"file_path": ""}}), {})
+
 
 
 class Merge(unittest.TestCase):
