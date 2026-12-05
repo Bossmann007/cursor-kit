@@ -3,7 +3,7 @@ name: setup-project
 description: >
   Bootstrap or repair a repo for the Bossmann agent stack (Claude Code primary; Cursor/Codex/Gemini via scripts/sync-all.sh) (cursor-kit templates,
   pstack models, Matt Pocock engineering skills, cursor-team-kit,
-  continual-learning, verification-planning, simplify, blindspot-pass). Use
+  continual-learning, verification-planning, blindspot-pass). Use
   whenever the user asks to set up / setar / scaffold a project or repo for
   agents, wire AGENTS.md + PROJECT.md + .claude/state, run first-time Cursor kit
   install, or says the repo is missing agent memory, checkpoints, docs/agents, or
@@ -130,7 +130,7 @@ or marketplace/local plugin path). Do **not** also copy these into
 | Skill | When to point the user at it |
 |-------|------------------------------|
 | `verification-planning` | Before non-trivial implement — evidence path + budget |
-| `simplify` | After behavior is proven — readability without behavior change |
+| `/simplify` (built-in) | After behavior is proven — readability without behavior change |
 | `blindspot-pass` | Second pass before ship (edges / silent failures) |
 
 If the plugin is missing and Cloud/VM needs the kit skills, run
@@ -187,7 +187,7 @@ Always end with a compact checklist:
 - Matt Pocock: issue tracker = …
 - Quality gates: offered | installed (measure) | N/A | declined
 - ai-memory: OK | repaired | installed | declined | N/A
-- Kit skills: verification-planning / simplify / blindspot-pass / setup-ai-memory = plugin | missing
+- Kit skills: verification-planning / blindspot-pass / setup-ai-memory = plugin | missing
 - Plugins: team-kit / continual-learning / pstack = present | action needed
 - Playbook: docs/02-playbook-onboarding.md
 - External inventory: docs/EXTERNAL-COMPONENTS.md

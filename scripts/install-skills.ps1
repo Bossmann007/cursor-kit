@@ -28,7 +28,7 @@ $cursorKitSkills = @(
 # Skills that ship in the cursor-kit plugin — do NOT copy into ~/.cursor/skills
 # when the local plugin is present (plugin is source of truth on desktop).
 $pluginShippedSkills = @(
-    'setup-project','setup-pucpr','setup-ai-memory','verification-planning','simplify','blindspot-pass'
+    'setup-project','setup-pucpr','setup-ai-memory','verification-planning','blindspot-pass'
 )
 $pluginSkillsDir = Join-Path $env:USERPROFILE ".cursor\plugins\local\cursor-kit\skills"
 $pluginPresent = Test-Path (Join-Path $pluginSkillsDir "setup-project\SKILL.md")

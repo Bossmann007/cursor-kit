@@ -16,7 +16,7 @@ from pathlib import Path
 
 # Slash names that are not kit skills: where each one comes from.
 EXTERNAL = {
-    "poteto-mode": "pstack", "setup-pstack": "pstack", "how": "pstack", "why": "pstack",
+    "poteto-mode": "pstack", "simplify": "Claude Code", "setup-pstack": "pstack", "how": "pstack", "why": "pstack",
     "plan-ceo-review": "gstack", "document-release": "gstack", "write-skill": "gstack",
     "clear": "Claude Code", "goal": "Claude Code", "security-review": "Claude Code", "mcp": "Claude Code",
     "plugin": "Claude Code", "add-plugin": "Cursor", "tmp": "a path, not a command",

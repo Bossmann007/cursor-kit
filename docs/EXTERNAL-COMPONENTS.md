@@ -25,7 +25,8 @@ continual-learning, pstack/team-kit).
 | Skill | Role | Desktop location |
 |-------|------|------------------|
 | `setup-project` / `setup-pucpr` / `new-bot` / `setup-ai-memory` / `setup-matt-pocock-skills` | Orchestrators (repo / PUCPR / Claude app bot / ai-memory / Matt wiring) | **Plugin** `skills/` |
-| `verification-planning` / `simplify` / `blindspot-pass` | Quality / evidence / second-pass | **Plugin** `skills/` |
+| `verification-planning` / `blindspot-pass` | Quality / evidence / second-pass | **Plugin** `skills/` |
+| `simplify` | Readability without behavior change | **Built-in** Claude Code `/simplify` |
 | Engineering (promoted) | `code-review`, `diagnosing-bugs`, `tdd`, `research`, `prototype`, `domain-modeling`, `resolving-merge-conflicts`, `grilling`, `find-skills`, `handoff`, `digest-files` | **Plugin** `skills/` |
 
 **Usage companion (not in kit):** install **pstack** from the Cursor plugin UI, then `/setup-pstack` — daily `/poteto-mode`, `/how`, `/why`, panel skills stay there so cursor-kit stays slim.

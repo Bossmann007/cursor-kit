@@ -6,4 +6,4 @@ execution:
   allowed_tools: [Skill]
   max_turns: 4
 graders:
-  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:simplify"'}
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"simplify"'}

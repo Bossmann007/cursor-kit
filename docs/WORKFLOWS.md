@@ -8,7 +8,7 @@ Prefer `/poteto-mode`. Fallback loop when staying light:
 PLAN → IMPLEMENT → TEST → REVIEW → MEMORIZE
 ```
 
-Use `/verification-planning` before IMPLEMENT on non-trivial work; `/simplify`
+Use `/verification-planning` before IMPLEMENT on non-trivial work; built-in `/simplify`
 and `/blindspot-pass` after behavior is proven.
 
 ## Continue interrupted work
