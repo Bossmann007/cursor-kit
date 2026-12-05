@@ -5,7 +5,7 @@ description: Motion graphics em HTML para MP4. Entrega - apresentação acadêmi
 
 # Apresentação animada e motion
 
-Arquivos de apoio nesta pasta: `estilos.md` (bloco STYLE, lista "evitar", 5 estilos prontos, UI viva, loop), `pedido.md` (modelo de pedido por tipo de vídeo, mensagens de correção), `../../docs/video/direcao-animacao.md` (leia quando dirigir cenas, câmera, ritmo e som, escrever o prompt de direção ou receber cena 3D; guia completo com ferramentas e links), `exemplo.html` (página 9:16 mínima com `renderAt` e `TEXTS`), `scripts/`, `terminal.md` (leia quando o vídeo mostra um terminal digitando em sincronia com a fala).
+Arquivos de apoio nesta pasta: `estilos.md` (bloco STYLE, lista "evitar", 5 estilos prontos, UI viva, loop), `pedido.md` (modelo de pedido por tipo de vídeo, mensagens de correção), `docs/video/direcao-animacao.md` do repo estack (leia quando dirigir cenas, câmera, ritmo e som, escrever o prompt de direção ou receber cena 3D; guia completo com ferramentas e links; a pasta da skill pode ser um link, então abra pelo caminho real: `cat "$(dirname "$(dirname "$(realpath <pasta desta skill>)")")/docs/video/direcao-animacao.md"`; se faltar, a instalação não trouxe o doc), `exemplo.html` (página 9:16 mínima com `renderAt` e `TEXTS`), `scripts/`, `terminal.md` (leia quando o vídeo mostra um terminal digitando em sincronia com a fala).
 
 ## Pré-requisitos
 

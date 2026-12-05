@@ -1,4 +1,4 @@
-import re, unittest
+import os, re, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,9 +20,9 @@ class T(unittest.TestCase):
 
     def test_direcao_reference_is_wired_and_names_the_self_review_items(self):
         text = (SKILL / "SKILL.md").read_text()
-        self.assertRegex(text, r"`\.\./\.\./docs/video/direcao-animacao\.md` \(leia quando")
+        self.assertRegex(text, r"`docs/video/direcao-animacao\.md` do repo estack \(leia quando")
         self.assertFalse((SKILL / "direcao.md").exists())
-        self.assertEqual((SKILL / "../../docs/video/direcao-animacao.md").resolve(), DIRECAO)
+        self.assertTrue(DIRECAO.is_file())
         direcao = DIRECAO.read_text()
         for item in ("objeto atravessando outro", "texto cortado", "letras encostando", "quadro vazio",
                      "tremor", "branco estourado", "cor diferente da marca"):
@@ -51,6 +51,23 @@ class T(unittest.TestCase):
         self.assertGreaterEqual(direcao.count("(não lido)"), 3)
         for number in ("0,55", "50 mm", "2,17 milhões", "750 quadros", "128 a 256", "-14 LUFS", "4 quadros"):
             self.assertIn(number, direcao)
+
+    def test_pointer_reaches_the_doc_through_a_symlinked_skill_install(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        (tmp / "repo/skills/apresentacao-animada").mkdir(parents=True)
+        (tmp / "repo/docs/video").mkdir(parents=True)
+        (tmp / "repo/docs/video/direcao-animacao.md").write_text("marker-ok\n")
+        (tmp / "home/.claude/skills").mkdir(parents=True)
+        link = tmp / "home/.claude/skills/apresentacao-animada"
+        link.symlink_to(tmp / "repo/skills/apresentacao-animada")
+        textual = os.path.normpath(f"{link}/../../docs/video/direcao-animacao.md")
+        self.assertFalse(os.path.exists(textual), "a textual .. from the link must miss the doc (the case being guarded)")
+        line = next(l for l in (SKILL / "SKILL.md").read_text().splitlines() if "docs/video/direcao-animacao.md" in l)
+        command = re.search(r'`(cat [^`]*)`', line).group(1)
+        self.assertNotIn("..", command)
+        out = subprocess.run(["bash", "-c", command.replace("<pasta desta skill>", str(link))], capture_output=True, text=True)
+        self.assertEqual(out.stdout.strip(), "marker-ok", out.stderr)
 
     def test_pedido_has_the_correction_template_once(self):
         pedido = (SKILL / "pedido.md").read_text()
