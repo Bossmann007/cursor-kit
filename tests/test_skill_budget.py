@@ -101,6 +101,13 @@ class T(unittest.TestCase):
         subprocess.run(["git", "-C", str(d), "add", "-A"], check=True)
         self.assertEqual(model_invocable_descriptions(d), ["one two three", "quoted", ""])
 
+    def test_unresolvable_base_ref_fails_instead_of_skipping(self):
+        from unittest import mock
+        result = unittest.TestResult()
+        with mock.patch.dict(os.environ, {"BUDGET_BASE_REF": "no-such-ref-xyz", "GITHUB_ACTIONS": ""}):
+            T("test_budgets_never_raised_against_base").run(result)
+        self.assertEqual((len(result.failures), len(result.skipped)), (1, 0))
+
     def test_new_doc_outside_skills_is_not_budgeted(self):
         import shutil, tempfile
         d = Path(tempfile.mkdtemp())
@@ -124,6 +131,8 @@ class T(unittest.TestCase):
 
     def test_budgets_never_raised_against_base(self):
         base = base_budgets()
+        if base is None and os.environ.get("BUDGET_BASE_REF"):
+            self.fail(f"BUDGET_BASE_REF={os.environ['BUDGET_BASE_REF']} has no tests/budgets.json")
         if base is None:
             if os.environ.get("GITHUB_ACTIONS") and subprocess.run(
                 ["git", "-C", str(ROOT), "rev-parse", "-q", "--verify", "origin/master"], capture_output=True
