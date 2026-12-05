@@ -390,7 +390,7 @@ MI = model-invocable after the change. Lines = today's `SKILL.md` lines.
 | retro | 44 | Merge into phase-end playbook | `playbooks/phase-end.md` | (route) |
 | handoff | 16 | Playbook | `playbooks/pause-resume.md` | (route) |
 | code-review | 89 | Cut; two-axis method to review playbook; built-in `/code-review` | `playbooks/review.md` | (route) |
-| simplify | 68 | Cut; built-in `/simplify` | none (parity case routes to built-in) | no |
+| simplify | 68 | Cut; built-in `/simplify` | none (no parity case remains; positive and negative deleted) | no |
 | new-bot | 192 | Overlay playbook (all overlay rows below land in `skills/personal/playbooks/`; triggers move to the `personal` router description) | `estack-personal` | n/a |
 | pr-head-review | 118 | Overlay (reviewer-bot procedure) | `estack-personal` | n/a |
 | setup-pucpr | 303 | Overlay | `estack-personal` | n/a |

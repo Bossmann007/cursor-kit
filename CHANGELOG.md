@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Removed
 
 - `skills/simplify` was cut in favor of the built-in `/simplify` (decision of 2026-12-05); its `simplify-positive` parity case is deleted, so free-text routing to `/simplify` is no longer tested.
+- `evals/parity/simplify/negative`: graded only the built-in /simplify routing, not a kit contract.
 
 ## [0.3.1] - 2026-12-05
 
