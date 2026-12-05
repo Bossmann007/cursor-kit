@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `apresentacao-animada`: `direcao.md` (direction principles, seven-step flow, prompts, 3D facts) and the correction template in `pedido.md`.
+
 ## [0.3.1] - 2026-12-05
 
 Covers everything since 0.3.0 (2026-10-09), the last version before this changelog existed.
