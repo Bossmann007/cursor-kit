@@ -20,7 +20,9 @@ def run(files):
             (Path(d) / rel).write_text(text)
         subprocess.run(["git", "-C", d, "add", "-A"], check=True)
         r = subprocess.run(["bash", str(SCRIPT)], cwd=d, capture_output=True, text=True)
-    return r.returncode, int(re.search(r"^count: (\d+)$", r.stdout, re.M).group(1)), r.stderr
+    m = re.search(r"^count: (\d+)$", r.stdout, re.M)
+    assert m, f"no count line: rc={r.returncode} out={r.stdout!r} err={r.stderr!r}"
+    return r.returncode, int(m.group(1)), r.stderr
 
 
 class T(unittest.TestCase):
@@ -34,6 +36,7 @@ class T(unittest.TestCase):
             "before comma": {"README.md": f"{URL}, then more\n"},
             "sentence-final dot": {"README.md": f"Clone {URL}.\n"},
             "path without a term": {"README.md": f"{URL}/blob/main/README.md\n"},
+            "path holds a term, content is only the URL": {f"docs/{TERMS[3]}/README.md": f"{URL}\n"},
             "spec dir excluded": {"docs/estack/SPEC.md": f"{TERMS[0]} {HANDLE} {TERMS[2]}\n"},
         }
         for name, files in ok.items():
@@ -53,11 +56,18 @@ class T(unittest.TestCase):
             "uppercase": ({"README.md": f"{TERMS[4].upper()}\n"}, 1),
             "license beyond line 3": ({"LICENSE": LICENSE_OK + f"{HANDLE}\n"}, 1),
             "any term on license line 3 is skipped whole": ({"LICENSE": f"MIT\n\nby {TERMS[1]}\n"}, 0),
+            "binary file": ({"x.bin": f"\0{TERMS[0]}\0"}, 1),
             "two lines in two files": ({"a.md": f"{TERMS[0]}\n{TERMS[5]} {TERMS[1]}\n", "b.md": f"{TERMS[2]}\n"}, 3),
         }
         for name, (files, count) in bad.items():
             with self.subTest(name):
                 self.assertEqual(run(files)[:2], (0 if count == 0 else 1, count))
+
+    def test_git_failure_is_an_error_not_zero(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run(["bash", str(SCRIPT)], cwd=d, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("count: 0", r.stdout)
 
     def test_count_is_the_ratchet_number(self):
         base = {"a.md": f"{TERMS[0]}\n{TERMS[1]}\n"}

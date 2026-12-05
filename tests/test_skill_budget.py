@@ -24,14 +24,17 @@ def model_invocable_descriptions(root):
     for p in tl.tracked(root, "skills/*/SKILL.md"):
         if (root / p).is_file():
             fields = skill_lint.split_frontmatter((root / p).read_text(encoding="utf-8"))[0] or {}
-            if fields.get("disable-model-invocation", "").lower() != "true":
+            flag = re.sub(r"\s+#.*$", "", fields.get("disable-model-invocation", "")).strip("\"' ").lower()
+            if flag != "true":
                 out.append(fields.get("description", ""))
     return out
 
 
 def personal_term_lines(root):
     r = subprocess.run(["bash", str(ROOT / "scripts/check-public.sh")], cwd=root, capture_output=True, text=True)
-    return int(re.search(r"^count: (\d+)$", r.stdout, re.M).group(1))
+    m = re.search(r"^count: (\d+)$", r.stdout, re.M)
+    assert m and r.returncode in (0, 1), f"check-public failed: rc={r.returncode} out={r.stdout!r} err={r.stderr!r}"
+    return int(m.group(1))
 
 
 def measure(root=ROOT):
@@ -90,6 +93,7 @@ class T(unittest.TestCase):
             "b": "---\nname: b\ndescription: \"quoted\"\n---\n",
             "c": "---\nname: c\ndescription: user only text\ndisable-model-invocation: true\n---\n",
             "d": "no frontmatter\n",
+            "e": "---\nname: e\ndescription: commented flag\ndisable-model-invocation: true  # internal\n---\n",
         }
         for name, text in skills.items():
             (d / f"skills/{name}").mkdir(parents=True)
