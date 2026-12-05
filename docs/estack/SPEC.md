@@ -141,14 +141,17 @@ does not change until the switch" is retired, because the live checkout follows 
   says so). pstack's text cannot be used as is: it opens PRs ready and lets outside actions proceed.
 - **Principles index.** emode points at the Principles section of pstack's `poteto-mode` (24 one-liners, leaf read when
   applied); Enzo's own `principles` skill stays a user-only skill with its slash (PR #91, open, edits it).
-- **Copy vs depend: depend.** emode routes to the installed pstack underneath (README "make it yours"), reached
-  through `installPath` of `pstack@cursor-plugins`, as emode already does today (its last section). Tradeoff: depend
-  adds 0 skill lines, while copying needs about 771 (320 playbook + 339 principle + 112 mode lines) against 1 line of
-  `skills_md_lines` headroom and no skill may be deleted; the cost is that a pstack update changes Enzo's flow (auto-update
-  is not set for `cursor-plugins` in `known_marketplaces.json`, off by default per pstack's README; three cached
-  versions exist) and a session that cannot read `~/.claude/plugins` gets no playbooks. Only
-  `worker.md` and the emode text are written in estack; `NOTICE.md` (MIT, pstack, Lauren Tan) lands in the same PR.
-  D12 ("no runtime pointer to pstack") and PR 12's `grep -c pstack = 0` check are dropped with Trilha B's public goal.
+- **Copy vs depend: depend. Decided by Enzo, 2026-12-05** (OpenBot card, "Chamar o instalado"): emode routes to the
+  installed pstack underneath (README "make it yours") through `installPath` of `pstack@cursor-plugins`, as emode
+  already does today (its last section); no pstack text is copied. Accepted risk: a pstack update changes Enzo's flow
+  (auto-update is not set for `cursor-plugins` in `known_marketplaces.json`, off by default per pstack's README; three
+  cached versions exist). Budget: a copy costs about 771 lines (320 playbook + 339 principle + 112 mode) only if it lands
+  under `skills/`; under `docs/` it is outside `skills_md_lines`, as PR #87 did. Depend still wins for Enzo because
+  pstack keeps its fixes without a re-copy, and a copy would be a second text to keep in sync. Fallback, as in PR #91:
+  when pstack cannot be read, the agent keeps working from estack's own text (emode, `worker.md`, `principles`) and
+  says so in one line. Only `worker.md` and the emode text are written in estack; `NOTICE.md` (MIT, pstack, Lauren Tan)
+  lands in the same PR. D12 ("no runtime pointer to pstack") and PR 12's `grep -c pstack = 0` check are dropped with
+  Trilha B's public goal.
 - **Enzo's rules win over pstack's** (emode states this once): commit, push and merge only when asked (pstack: "commit
   liberally", Shipping and Autopilot-full merge); messages, comments and posts are drafts (pstack: team chat and
   tickets proceed); Large work needs the `Approved:` line in `SPEC.md`; the PR body follows estack's `pr` skill.
@@ -175,18 +178,21 @@ Where the copy breaks on Enzo's setup (measured or checked on 2026-12-05):
 - **Skill-tool callers.** `grill-with-docs/SKILL.md:9` and `wayfinder/SKILL.md:79,111` call `grilling` and
   `domain-modeling` through the Skill tool, which refuses user-only skills; P4 rewrites them to Read by path and
   re-points `wayfinder`'s positive to Read graders (`allowed_tools` gains `Read`).
-- **PR #91 (open)** adds pstack pointers to `principles` (fits depend), creates `NOTICE.md`, and deletes
-  `skills/simplify` under the old D13 (the built-in `/simplify` remains; Enzo decides if that counts as "the slash
-  stays"). If it merges first: MI starts at 32, P1 adds its row to `NOTICE.md`, P3 skips simplify.
+- **PR #91 (open)** adds pstack pointers to `principles` (fits depend) and creates `NOTICE.md`. Decided by Enzo,
+  2026-12-05, effective when PR #91 merges: `skills/simplify` is cut for the built-in `/simplify`, and its free-text
+  positive case is deleted. After that merge: MI starts at 32, P1 adds its row to `NOTICE.md`, P3 skips simplify.
 - **skill-lint gate.** A frontmatter-only flip of `grilling` turned `scripts/verify` red (dry run 2026-12-05: "changed
-  skills failing: grilling"); 27 of 38 skills fail lint, and fixing them would add lines against 1 line of headroom.
-  P1a makes the gate ignore a change confined to frontmatter.
+  skills failing: grilling"); `python3 scripts/skill-lint.py` on this head prints "38 skills, 14 pass, 24 fail", and
+  fixing those would add lines against 1 line of headroom. P1a exempts a changed skill from the gate only when its
+  whole diff vs `origin/master` is the `disable-model-invocation` line; any other change, frontmatter included, is
+  gated as today, so no validation is relaxed.
 
-#### 0.4.3 Model-invocable list (Enzo decides)
+#### 0.4.3 Model-invocable list (decided per batch)
 
-Proposed: keep model-invocable only skills Enzo or an agent starts by free text, where typing the slash defeats the
-purpose. Reasons are inferred from each description; real usage não verifiquei. Characters = description length by
-`measure()`'s parser; today's total is 12863 for 33 skills.
+Decided by Enzo, 2026-12-05 (same card, "vai depender do caso"): no fixed list in this SPEC. Each flip PR shows Enzo
+its batch, with each skill's description characters and the reason to keep it model-invocable, and he picks. The
+table below is input for those choices, not a decision. Reasons are inferred from each description; real usage não
+verifiquei. Characters = description length by `measure()`'s parser; today's total is 12863 for 33 skills.
 
 | Skill | Chars | Reason to keep it model-invocable |
 |---|---:|---|
@@ -196,21 +202,21 @@ purpose. Reasons are inferred from each description; real usage não verifiquei.
 | avaliar-como-professor | 510 | asked as "que nota eu tiro" before a hand-in |
 | setup-project | 623 | pstack's one model-invocable skill is its setup; "seta o projeto" |
 
-Borderline (user-only unless Enzo says otherwise): new-bot (682), setup-pucpr (777). emode itself: user-only
+Also candidates: new-bot (682), setup-pucpr (777). emode itself: user-only
 (pstack-faithful; Enzo types `/emode`, T3 briefs Read it) or model-invocable (+300 chars, free text "emode" still
-loads it). Recommendation: user-only. With the five above and a user-only emode, MI goes from 33 to 5 and
-always-loaded description characters from 12863 to 2652.
+loads it). Recommendation: user-only. If Enzo kept the five above and a user-only emode, MI would go from 33 to 5
+and always-loaded description characters from 12863 to 2652.
 
 #### 0.4.4 PR order (smallest first; each keeps `scripts/verify` green and raises no budget)
 
 | PR | Content | Est. | MI after | Its own check |
 |---|---|---:|---:|---|
 | P0 | This amendment | < 300 (doc) | 33 | review; `scripts/verify` exit 0 |
-| P1a | `scripts/skill-lint.py`: a skill whose body (below frontmatter) is unchanged vs `origin/master` is not "changed" | 30 | 33 | verify; a test flips one failing skill's flag and the gate stays green, and a body edit still fails it |
-| P1 | Canary: emode rewritten pstack-shaped (route table, overrides, principles pointer), `skills/emode/worker.md`, `NOTICE.md`; emode's flag only once Enzo picks a branch (0.4.3), else a later PR; `claude/CLAUDE.md:18-19` to Read by path | 150 | 33 or 32 | verify; budgets lowered to what `tests/test_skill_budget.py` prints; before merge, one T3 thread runs a Small bug-fix brief pointed at the PR worktree's `emode/SKILL.md` and its transcript shows the Read of the pstack playbook (or the gap is reported); whether a bot session loads `~/.claude/skills` is recorded; rollback is `git revert` of P1 |
-| P2 | Flip the engineering skills emode routes to: diagnosing-bugs, tdd, performance, verification-planning, blindspot-pass, prototype, research, prior-art-check | 150 | -8 | verify; `git grep -n <name>` over `skills/`, `claude/` and `~/OpenBot/Agents/*/AGENTS.md` shows no Skill-tool call or agent-side slash to a flipped skill (each caller Reads by path); each rewritten slash positive passes 2 of 3 on its marker grader (`claude plugin eval --case`); negative control still fails |
-| P3 | Flip pr, resolving-merge-conflicts, code-review, simplify (unless PR #91 removed it), senior-check, principles, improve | 150 | -7 | as P2 |
-| P4 | Flip grilling, grill-with-docs, domain-modeling and the personal skills not in Enzo's list (4d, be-delusional, asd-ste100, find-skills, ai-memory-curate, setup-ai-memory, pr-head-review, plus the borderline ones he declines) | 2 x 150 | Enzo's list | as P2; `grill-with-docs` and `wayfinder` callers rewritten and `wayfinder`'s positive re-pointed; the reviewer-bot callers of `pr-head-review` grepped under `~/OpenBot` first |
+| P1a | `scripts/skill-lint.py`: a changed skill whose only diff vs `origin/master` is the `disable-model-invocation` line is exempt from the gate | 30 | 33 | verify; tests: a flag-only flip of a failing skill passes the gate; a flip that also drops `description:` fails it; a body edit still fails it |
+| P1 | Canary: emode rewritten pstack-shaped (route table, overrides, principles pointer), `skills/emode/worker.md`, `NOTICE.md`; emode's flag only once Enzo picks (0.4.3), else a later PR; `claude/CLAUDE.md:18-19` to Read by path | 150 | 33 or 32 | verify; budgets lowered to what `tests/test_skill_budget.py` prints; before merge, one T3 thread runs a Small bug-fix brief pointed at the PR worktree's `emode/SKILL.md` and its transcript shows the Read of the pstack playbook (or the gap is reported); whether a bot session loads `~/.claude/skills` is recorded; rollback is `git revert` of P1 |
+| P2 | Flip the engineering skills emode routes to: diagnosing-bugs, tdd, performance, verification-planning, blindspot-pass, prototype, research, prior-art-check (each per Enzo's batch pick) | 150 | up to -8 | verify; `git grep -n <name>` over `skills/`, `claude/` and `~/OpenBot/Agents/*/AGENTS.md` shows no Skill-tool call or agent-side slash to a flipped skill (each caller Reads by path); each rewritten slash positive passes 2 of 3 on its marker grader (`claude plugin eval --case`); negative control still fails |
+| P3 | Flip pr, resolving-merge-conflicts, code-review, simplify (unless PR #91 removed it), senior-check, principles, improve (per Enzo's batch pick) | 150 | up to -7 | as P2 |
+| P4 | Flip grilling, grill-with-docs, domain-modeling and the personal skills not in Enzo's list (4d, be-delusional, asd-ste100, find-skills, ai-memory-curate, setup-ai-memory, pr-head-review, minus those Enzo keeps for that batch) | 2 x 150 | per Enzo's batch picks | as P2; `grill-with-docs` and `wayfinder` callers rewritten and `wayfinder`'s positive re-pointed; the reviewer-bot callers of `pr-head-review` grepped under `~/OpenBot` first |
 
 No skill folder is deleted, so the `~/.claude/skills` links keep resolving and the freeze (section 12 step 1) is no
 longer a precondition. O7 becomes: each merged flip reaches the live setup on the next pull of `~/Projects/estack`;
