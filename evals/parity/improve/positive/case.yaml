@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: improve-positive
+tags: [parity]
+execution:
+  prompt: "Audit this repo as a senior advisor and write prioritized implementation plans for the Dev bot to execute: bugs, security, tests, tech debt."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:improve"'}

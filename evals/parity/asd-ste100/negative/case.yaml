@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: asd-ste100-negative
+tags: [parity]
+execution:
+  prompt: "Write a punchy marketing tagline for our new coffee subscription service."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?asd-ste100"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

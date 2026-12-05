@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: blindspot-pass-positive
+tags: [parity]
+execution:
+  prompt: "The fix for the retry bug is done and the tests pass. Before I ship, do a blindspot second pass: what did we miss?"
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:blindspot-pass"'}

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: 4d-negative
+tags: [parity]
+execution:
+  prompt: "Corrige o typo 'recieve' para 'receive' no README.md. É só isso, uma edição pequena."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?4d"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

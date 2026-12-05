@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: apresentacao-animada-negative
+tags: [parity]
+execution:
+  prompt: "Cria um componente de vídeo em React com Remotion que mostra um contador animado de 0 a 100."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?apresentacao-animada"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

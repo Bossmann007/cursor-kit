@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: code-review-positive
+tags: [parity]
+execution:
+  prompt: "Review the changes since main on this branch: check them against our documented coding standards and against what the originating issue asked for."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:code-review"'}

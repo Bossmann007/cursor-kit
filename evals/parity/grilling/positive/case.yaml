@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: grilling-positive
+tags: [parity]
+execution:
+  prompt: "Grill me on this plan: I am going to rewrite our monolith into microservices in Q1. Stress-test my thinking."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:grilling"'}

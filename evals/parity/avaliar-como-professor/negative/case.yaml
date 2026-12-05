@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: avaliar-como-professor-negative
+tags: [parity]
+execution:
+  prompt: "Explica a diferença entre uma árvore binária de busca e uma AVL, é para estudar para a prova."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?avaliar-como-professor"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

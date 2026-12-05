@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: diagnosing-bugs-positive
+tags: [parity]
+execution:
+  prompt: "Debug this: my /orders endpoint started throwing 500 errors after the last deploy and I cannot see why."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:diagnosing-bugs"'}
