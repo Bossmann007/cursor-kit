@@ -20,7 +20,7 @@ class T(unittest.TestCase):
         text = (SKILL / "SKILL.md").read_text()
         self.assertRegex(text, r"`direcao\.md` \(leia quando")
         direcao = (SKILL / "direcao.md").read_text()
-        self.assertLessEqual(len(direcao.splitlines()), 120)
+        self.assertLessEqual(len(direcao.splitlines()), 170)
         for item in ("objeto atravessando outro", "texto cortado", "letras encostando", "quadro vazio",
                      "tremor", "branco estourado", "cor diferente da marca"):
             self.assertIn(item, direcao)
@@ -28,6 +28,26 @@ class T(unittest.TestCase):
                        "elevenlabs.io/docs/api-reference/text-to-sound-effects/convert",
                        "docs.blender.org/manual/en/latest/render/cycles/render_settings/motion_blur.html"):
             self.assertIn(source, direcao)
+
+    def test_direcao_lists_every_link_of_the_source_guide_and_marks_unread_ones(self):
+        direcao = (SKILL / "direcao.md").read_text()
+        links = (
+            "github.com/pingdotgg/t3code", "modal.com/docs/examples/blender_video", "elevenlabs.io/sound-effects",
+            "epidemicsound.com", "playwright.dev/python", "ffmpeg.org", "github.com/awesomeguy2323/keep-warm",
+            "x.com/ChatGPT/status/2128207254822519192", "code.claude.com/docs", "blender.org/download",
+            "docs.blender.org/manual/en/latest/render/cycles/index.html", "docs.blender.org/api/current/bpy.types.Curves.html",
+            "docs.blender.org/manual/en/latest/modeling/geometry_nodes/index.html", "modal.com/pricing",
+            "elevenlabs.io/docs/api-reference/text-to-sound-effects/convert", "pixar.com/pixar-in-a-box",
+            "history.siggraph.org/learning/principles-of-traditional-animation-applied-to-3d-computer-animation-by-lasseter/",
+            "en.wikipedia.org/wiki/Twelve_basic_principles_of_animation",
+            "docs.blender.org/manual/en/latest/render/cycles/render_settings/motion_blur.html",
+            "docs.blender.org/manual/en/latest/render/cameras.html", "fonts.google.com/specimen/Funnel+Display", "dougbot.app",
+        )
+        for link in links:
+            self.assertIn(link, direcao, link)
+        self.assertGreaterEqual(direcao.count("(não lido)"), 3)
+        for number in ("0,55", "50 mm", "2,17 milhões", "750 quadros", "128 a 256", "-14 LUFS", "4 quadros"):
+            self.assertIn(number, direcao)
 
     def test_pedido_has_the_correction_template_once(self):
         pedido = (SKILL / "pedido.md").read_text()
