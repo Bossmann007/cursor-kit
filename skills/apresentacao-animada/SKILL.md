@@ -5,7 +5,7 @@ description: Motion graphics em HTML para MP4. Entrega - apresentação acadêmi
 
 # Apresentação animada e motion
 
-Arquivos de apoio nesta pasta: `estilos.md` (bloco STYLE, lista "evitar", 5 estilos prontos, UI viva, loop), `pedido.md` (modelo de pedido por tipo de vídeo, mensagens de correção), `exemplo.html` (página 9:16 mínima com `renderAt` e `TEXTS`), `scripts/`, `terminal.md` (leia quando o vídeo mostra um terminal digitando em sincronia com a fala).
+Arquivos de apoio nesta pasta: `estilos.md` (bloco STYLE, lista "evitar", 5 estilos prontos, UI viva, loop), `pedido.md` (modelo de pedido por tipo de vídeo, mensagens de correção), `docs/video/direcao-animacao.md` do repo estack (leia quando dirigir cena, câmera, ritmo ou som, ou receber cena 3D; caminho real, pois a pasta é link: `cat "$(dirname "$(dirname "$(realpath <pasta desta skill>)")")/docs/video/direcao-animacao.md"`), `exemplo.html` (página 9:16 mínima com `renderAt` e `TEXTS`), `scripts/`, `terminal.md` (leia quando o vídeo mostra um terminal digitando em sincronia com a fala).
 
 ## Pré-requisitos
 
@@ -89,7 +89,7 @@ Sem folhas, roteiro, `montar.sh` nem gravações. Se o usuário tiver um vídeo 
 
 ## 6. Rodadas e conferência
 
-**Rodadas.** Storyboard (OK do usuário) → quadro parado da cena-chave (personagem ou cena, `--quadros`), conferido contra o STYLE e a referência (se houver), com silhueta legível no tamanho de celular; mostre ao usuário e espere o OK (aprovação de rodada, não pergunta de briefing) → só então animar → prévia barata de todos os momentos lado a lado (`--quadros` com um tempo por cena na folha de contato, seção 5) → render completo → conferência abaixo → **uma rodada de correção** feita por você antes de mostrar. Depois da prévia, refaça só os quadros afetados (`--quadros`, `--de`/`--ate`). Pedido de mudança do usuário: uma por linha, mantendo o resto; modelo: "Em [segundo], [o que vejo]. Quero [resultado]. Referência: [print]. Não mude o resto." (mais frases em `pedido.md`).
+**Rodadas.** Storyboard (OK do usuário) → quadro parado da cena-chave (personagem ou cena, `--quadros`), conferido contra o STYLE e a referência (se houver), com silhueta legível no tamanho de celular; mostre ao usuário e espere o OK (aprovação de rodada, não pergunta de briefing) → só então animar → prévia barata de todos os momentos lado a lado (`--quadros` com um tempo por cena na folha de contato, seção 5) → render completo → conferência abaixo → **uma rodada de correção** feita por você antes de mostrar. Depois da prévia, refaça só os quadros afetados (`--quadros`, `--de`/`--ate`). Pedido de mudança do usuário: uma por linha, mantendo o resto (modelo e frases em `pedido.md`).
 
 1. Confira os quadros do meio de cada cena na folha de contato (seção 5) e dois quadros vizinhos (`--quadros 5,5.1`) por cena: texto cortado, letras encostando, card sobre a legenda, fonte errada, palavra órfã numa linha, item pequeno demais para celular, objeto atravessando outro, quadro vazio, tempo morto, personagem diferente da referência, tremor, branco estourado, cor fora da paleta do STYLE, algo da lista "evitar". Corrija e só então mostre qualquer quadro ao usuário.
 2. Confira os quadros das trocas, tirados do MP4 final (`ffmpeg -ss <t> -i x.mp4 -frames:v 1`): nenhuma cena fantasma fora da sua janela.

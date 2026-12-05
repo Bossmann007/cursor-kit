@@ -49,7 +49,7 @@ Storyboard com tempos primeiro; espere meu OK.
 
 ## Correções em rodadas
 
-Um pedido por linha (várias linhas por mensagem servem) e diga o que fica. Frases prontas:
+Um pedido por linha (várias linhas por mensagem servem) e diga o que fica. Modelo: "Em [segundo], [o que vejo]. Quero [resultado]. Referência: [print]. Não mude o resto." Exemplo: "Na tela dos ícones, o branco está estourado. Quero ver o relevo e a sombra. Não mude o resto." Frases prontas:
 
 - "Mantém tudo; muda só a cena 3: <o quê>."
 - "Mais devagar no meio (cenas 3 a 5); o resto igual."
