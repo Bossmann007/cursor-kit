@@ -31,7 +31,7 @@ def model_invocable_descriptions(root):
 
 
 def personal_term_lines(root):
-    r = subprocess.run(["bash", str(ROOT / "scripts/check-public.sh")], cwd=root, capture_output=True, text=True)
+    r = subprocess.run(["bash", str(ROOT / "scripts/check-public.sh")], cwd=root, capture_output=True, text=True, errors="replace")
     m = re.search(r"^count: (\d+)$", r.stdout, re.M)
     assert m and r.returncode in (0, 1), f"check-public failed: rc={r.returncode} out={r.stdout!r} err={r.stderr!r}"
     return int(m.group(1))

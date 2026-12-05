@@ -17,9 +17,9 @@ def run(files):
         subprocess.run(["git", "init", "-q", d], check=True)
         for rel, text in files.items():
             (Path(d) / rel).parent.mkdir(parents=True, exist_ok=True)
-            (Path(d) / rel).write_text(text)
+            (Path(d) / rel).write_bytes(text) if isinstance(text, bytes) else (Path(d) / rel).write_text(text)
         subprocess.run(["git", "-C", d, "add", "-A"], check=True)
-        r = subprocess.run(["bash", str(SCRIPT)], cwd=d, capture_output=True, text=True)
+        r = subprocess.run(["bash", str(SCRIPT)], cwd=d, capture_output=True, text=True, errors="replace")
     m = re.search(r"^count: (\d+)$", r.stdout, re.M)
     assert m, f"no count line: rc={r.returncode} out={r.stdout!r} err={r.stderr!r}"
     return r.returncode, int(m.group(1)), r.stderr
@@ -57,6 +57,7 @@ class T(unittest.TestCase):
             "license beyond line 3": ({"LICENSE": LICENSE_OK + f"{HANDLE}\n"}, 1),
             "any term on license line 3 is skipped whole": ({"LICENSE": f"MIT\n\nby {TERMS[1]}\n"}, 0),
             "binary file": ({"x.bin": f"\0{TERMS[0]}\0"}, 1),
+            "non-utf8 bytes": ({"x.bin": b"\xff\xfe " + TERMS[0].encode() + b"\n", "a.md": f"{TERMS[1]}\n"}, 2),
             "two lines in two files": ({"a.md": f"{TERMS[0]}\n{TERMS[5]} {TERMS[1]}\n", "b.md": f"{TERMS[2]}\n"}, 3),
         }
         for name, (files, count) in bad.items():
@@ -65,7 +66,7 @@ class T(unittest.TestCase):
 
     def test_git_failure_is_an_error_not_zero(self):
         with tempfile.TemporaryDirectory() as d:
-            r = subprocess.run(["bash", str(SCRIPT)], cwd=d, capture_output=True, text=True)
+            r = subprocess.run(["bash", str(SCRIPT)], cwd=d, capture_output=True, text=True, errors="replace")
         self.assertEqual(r.returncode, 2)
         self.assertNotIn("count: 0", r.stdout)
 

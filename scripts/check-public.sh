@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
+export LC_ALL=C
 cd "$(git rev-parse --show-toplevel)" || exit 2
 TERMS_B64='ZW56b3xib3NzbWFubnxvcGVuYm90fHB1Y3ByfGNsaW5pY3xtYXJpYQ=='
 HANDLE_B64='Qm9zc21hbm4wMDc='
