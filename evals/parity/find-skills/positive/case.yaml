@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: find-skills-positive
+tags: [parity]
+execution:
+  prompt: "Is there a skill that can generate changelogs from git history? How do I find and install one?"
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:find-skills"'}

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: digest-files-positive
+tags: [parity]
+execution:
+  prompt: "Converte o arquivo aula03.pdf para markdown com o markitdown, quero usar como contexto."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:digest-files"'}

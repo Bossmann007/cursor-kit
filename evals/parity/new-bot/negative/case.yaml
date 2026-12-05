@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: new-bot-negative
+tags: [parity]
+execution:
+  prompt: "Write a Discord bot in Python with discord.py that replies 'pong' to '!ping'."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?new-bot"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

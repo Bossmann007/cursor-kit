@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: blindspot-pass-negative
+tags: [parity]
+execution:
+  prompt: "Write unit tests for a function parse_duration('1h30m') that returns the number of seconds."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?blindspot-pass"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

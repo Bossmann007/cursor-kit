@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: handoff-negative
+tags: [parity]
+execution:
+  prompt: "Compact the current conversation into a handoff document for another agent to pick up."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?handoff"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: be-delusional-negative
+tags: [parity]
+execution:
+  prompt: "Fix the grammar and wording of this prompt without changing its ambition: 'Make the build faster.'"
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?be-delusional"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}
