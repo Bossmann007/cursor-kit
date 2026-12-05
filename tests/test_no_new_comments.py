@@ -172,6 +172,15 @@ class NoNewCommentsTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertIn("a.py:3:", r.stdout)
 
+    def test_diff_attribute_cannot_hide_a_new_comment(self) -> None:
+        for attrs in ("*.py -diff\n", "*.py binary\n"):
+            with self.subTest(attrs=attrs):
+                self.write(".gitattributes", attrs)
+                self.write("a.py", "#!/usr/bin/env python3\nx = 1\n# why\n")
+                r = self.check()
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("a.py:3:", r.stdout)
+
     def outside_commented_file(self) -> Path:
         outside = tempfile.TemporaryDirectory()
         self.addCleanup(outside.cleanup)

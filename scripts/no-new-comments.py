@@ -24,7 +24,7 @@ FIX = "delete the comment; encode the constraint as a test, assert or name"
 HASH_EXT = {".sh"}
 SLASH_EXT = {".js", ".ts", ".mjs"}
 SHEBANG_KIND = {"python": "py", "bash": "hash", "sh": "hash", "zsh": "hash", "node": "slash"}
-NO_DRIVERS = ("--no-ext-diff", "--no-textconv")
+NO_DRIVERS = ("--no-ext-diff", "--no-textconv", "--text")
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@")
 
 
