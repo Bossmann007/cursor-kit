@@ -105,13 +105,15 @@ one, PR 4b ships a minimal `evals/run.py` for task parity only (no matrix, no `n
 ### 0.4 Amendment 2026-12-05 (b): copy pstack's model
 
 Enzo decided on 2026-12-05: "copia o pstack". This section wins over every other line of this SPEC, sections 0-0.3
-included. Dropped (Enzo, 2026-12-05): the "at most 3 model-invocable skills" goal (G2's MI part, D2, 0.2's MI and
+included. Dropped (Enzo, 2026-12-05): G2 as a whole (the MI <= 3 goal and its line targets; D2, 0.2's MI and
 router lines, the MI column target of 13.1), the `personal` router and its playbooks (0.1, R1-R7), the `/personal
 <name>` slash change, and the 3424-character context ceiling. Every slash command stays as it is today (`/4d`,
 `/new-bot`, `/digest-files` and the rest), so any PR that deletes or merges a skill is superseded too (D3, PRs 12,
 13a-13g, 14, 15). Where a later line still says router, `skills/personal/`, playbook absorption or MI <= 3, read it
 through this section. Ratchets in `tests/budgets.json` stay as "no growth" guards only: each PR lowers what it lowers
-and raises nothing; no target number.
+and raises nothing; no target number. Two invariants of 1.1 change: "no skill loses behavior" now means no slash
+behavior is lost, and the free-text auto-trigger of each flipped skill is an accepted, listed loss; "the live setup
+does not change until the switch" is retired, because the live checkout follows `master` and no switch PR remains.
 
 #### 0.4.1 What pstack does (0.15.50, read in full on 2026-12-05)
 
@@ -164,8 +166,15 @@ Where the copy breaks on Enzo's setup (measured or checked on 2026-12-05):
 - **Missing companions.** `cursor-team-kit` is not installed (no cache folder), so playbook steps that call `deslop`,
   `control-ui` or `control-cli` run as plain-words cleanup or drive the app directly (pstack guide chapter 5).
   `~/.claude/rules/pstack-models.md` is absent, so pstack's default roles apply (Opus 5.5 xhigh delegates).
-- **Parity cases.** Each flip fails that skill's natural-language positive by construction (0.1). The flip PR
-  re-points the positive to the slash form and records the lost auto-trigger as accepted (Enzo, 2026-12-05).
+- **Parity cases.** Each flip fails that skill's natural-language positive by construction (0.1). A typed slash is not
+  a `Skill` call in the trace (`evals/results/parity-3b.md:18`), so the flip PR rewrites the positive to the slash
+  prompt graded on a marker the skill requires, as `teach` and `handoff` are; its near-miss becomes structural (cannot
+  fail) and is reported as non-evidence. The lost auto-trigger is recorded as accepted.
+- **Skill-tool callers.** `grill-with-docs/SKILL.md:9` and `wayfinder/SKILL.md:79,111` call `grilling` and
+  `domain-modeling` through the Skill tool, which refuses user-only skills; P4 rewrites them to Read by path and
+  re-points `wayfinder`'s positive to Read graders (`allowed_tools` gains `Read`).
+- **PR #91 (open)** deletes `skills/simplify` under the old D13; that removes the kit's `/simplify` (the built-in
+  `/simplify` remains). Enzo decides whether the built-in counts as "the slash stays".
 
 #### 0.4.3 Model-invocable list (Enzo decides)
 
@@ -191,10 +200,10 @@ always-loaded description characters from 12863 to 2652.
 | PR | Content | Est. | MI after | Its own check |
 |---|---|---:|---:|---|
 | P0 | This amendment | < 300 (doc) | 33 | review; `scripts/verify` exit 0 |
-| P1 | Canary: emode rewritten pstack-shaped (route table, overrides, principles pointer), `skills/emode/worker.md`, `NOTICE.md`; emode's flag per Enzo; `claude/CLAUDE.md:18-19` to Read by path | 150 | 33 or 32 | verify; budgets lowered to what `tests/test_skill_budget.py` prints; one T3 thread and the one bot that Reads emode each run a Small bug-fix brief and their transcripts show the Read of the pstack playbook (or the gap is reported) |
-| P2 | Flip the engineering skills emode routes to: diagnosing-bugs, tdd, performance, verification-planning, blindspot-pass, prototype, research, prior-art-check | 80 | -8 | verify; `git grep` finds no Skill-tool call to a flipped skill (each caller Reads by path); each slash positive passes 2 of 3 and its near-miss passes (`claude plugin eval --case`); negative control still fails |
-| P3 | Flip pr, resolving-merge-conflicts, code-review, simplify, senior-check, principles, improve | 80 | -7 | as P2 |
-| P4 | Flip grilling, grill-with-docs, domain-modeling and the personal skills not in Enzo's list (4d, be-delusional, asd-ste100, find-skills, ai-memory-curate, setup-ai-memory, pr-head-review, plus the borderline ones he declines) | 2 x 80 | Enzo's list | as P2; the reviewer-bot callers of `pr-head-review` grepped under `~/OpenBot` first |
+| P1 | Canary: emode rewritten pstack-shaped (route table, overrides, principles pointer), `skills/emode/worker.md`, `NOTICE.md`; emode's flag per Enzo; `claude/CLAUDE.md:18-19` to Read by path | 150 | 33 or 32 | verify; budgets lowered to what `tests/test_skill_budget.py` prints; before merge, one T3 thread and the one bot that Reads emode each run a Small bug-fix brief pointed at the PR worktree's `emode/SKILL.md`, and their transcripts show the Read of the pstack playbook (or the gap is reported); rollback is `git revert` of P1 |
+| P2 | Flip the engineering skills emode routes to: diagnosing-bugs, tdd, performance, verification-planning, blindspot-pass, prototype, research, prior-art-check | 150 | -8 | verify; `git grep -n "Skill tool"` finds no call to a flipped skill (each caller Reads by path); each rewritten slash positive passes 2 of 3 on its marker grader (`claude plugin eval --case`); negative control still fails |
+| P3 | Flip pr, resolving-merge-conflicts, code-review, simplify (unless PR #91 removed it), senior-check, principles, improve | 150 | -7 | as P2 |
+| P4 | Flip grilling, grill-with-docs, domain-modeling and the personal skills not in Enzo's list (4d, be-delusional, asd-ste100, find-skills, ai-memory-curate, setup-ai-memory, pr-head-review, plus the borderline ones he declines) | 2 x 150 | Enzo's list | as P2; `grill-with-docs` and `wayfinder` callers rewritten and `wayfinder`'s positive re-pointed; the reviewer-bot callers of `pr-head-review` grepped under `~/OpenBot` first |
 
 No skill folder is deleted, so the `~/.claude/skills` links keep resolving and the freeze (section 12 step 1) is no
 longer a precondition. O7 becomes: each merged flip reaches the live setup on the next pull of `~/Projects/estack`;
@@ -269,18 +278,18 @@ Each row names the principle that set it (`skills/principles/SKILL.md` part A, o
 | D2 | Model-invocable skills | **Dropped (Enzo, 2026-12-05; 0.4).** Two: `emode` (router) and `setup`. The third slot stays empty. | KISS; Subtract Before You Add | 31 model-invocable descriptions |
 | D3 | Where absorbed skills go | **Superseded (slashes stay; 0.4).** Into `skills/emode/playbooks/*.md`, read by the router. Not demoted user-only skills. | Minimize Reader Load: one entry point, one level of files | 30 separate skills |
 | D4a | Overlay shape | **Dropped (Trilha B, Enzo 2026-12-05).** The overlay has one model-invocable router skill (`personal`, description <= 1024 characters carrying the trigger words of its 13 model-invocable skills) plus its former skills as playbooks; so the combined config has exactly 3 model-invocable skills (emode, setup, personal) and their triggers survive, proven by the overlay's parity cases. Skill markdown: today 5742 lines in all (3838 in `SKILL.md`); public-bound skills 2874, overlay-bound 2868. After: public about 1900 (about 970 lines of text cut by merging and the D13 cuts); overlay about 2950 (text kept, reshaped into playbooks, about 80 router lines added). The overlay is not trimmed by this plan, and the SPEC says so. | Minimize Reader Load; G2 measured on the real config | 15 overlay skills as separate skills |
-| D4 | Line budget | Cap split in 0.2. `SKILL.md` <= 1900 total (G2) **and** all markdown under `skills/` <= 2600, so lines cannot just move into playbooks. | Goodhart: the number must still track the goal | none |
+| D4 | Line budget | **Dropped (Enzo, 2026-12-05; 0.4).** Cap split in 0.2. `SKILL.md` <= 1900 total (G2) **and** all markdown under `skills/` <= 2600, so lines cannot just move into playbooks. | Goodhart: the number must still track the goal | none |
 | D5 | Personal content | **Dropped (Trilha B, Enzo 2026-12-05).** A private overlay repo `estack-personal`, installed through Enzo's existing directory marketplace `bossmann-local`. | Separate Before Serializing Shared State | personal text in the public tree |
 | D6 | Permissions | Plugin shipping of `permissions.deny` is not documented (the plugin docs document only `hooks` in `hooks/hooks.json`), so it is treated as unsupported; PR 10a tests it once with a throwaway plugin. The deny rules in `claude-hooks.json.template:3-14` become a `PreToolUse` guard hook. | The guard is a tool, not goodwill | the settings.json deny merge for plugin users |
 | D7 | Opt-in for writes outside the project | Plugin `userConfig` options, read by hooks as `CLAUDE_PLUGIN_OPTION_<KEY>` (manifest reference). Default off. | Graceful degradation; Postel (RFC 9413) | silent writes to `~/Backups` |
 | D8 | Per-skill evals | Trigger and parity suites: `claude plugin eval` (native: cases, graders, `tool_used` on Skill and Read, tags, per-case `runs`, `max_turns`, `timeout_seconds`, aggregate `costUsd`). Task suites (with/without), the model matrix and the head-to-head: the thin `evals/run.py`, because plugin-evals.md documents no resume, no per-run tokens, no transcript in the JSON, no effort per case, no non-Claude judge and no blind grading. | Reuse, don't copy; Lindy | a home-grown eval runner for G3 |
 | D9 | Head-to-head | **Dropped (Trilha B, Enzo 2026-12-05).** A thin custom runner (A vs B is not what `claude plugin eval` does: it compares with and without one plugin). | Build the Lever | manual grading |
 | D10 | Paid evals and `scripts/verify` | `scripts/verify` runs only free, deterministic gates; paid model evals run in a separate workflow. | Done has proof; flaky checks are not proof | model calls inside verify |
-| D11 | ai-memory | Amended (0.1): the skills become personal playbooks; scripts stay. Was: moves to the overlay (installer, `setup-ai-memory`, `ai-memory-curate`). Public docs link it as an optional companion. | YAGNI for strangers; fixes readiness H2 | default-on third-party service |
+| D11 | ai-memory | **Superseded (slashes stay; 0.4).** Amended (0.1): the skills become personal playbooks; scripts stay. Was: moves to the overlay (installer, `setup-ai-memory`, `ai-memory-curate`). Public docs link it as an optional companion. | YAGNI for strangers; fixes readiness H2 | default-on third-party service |
 | D12 | pstack dependency | **Dropped (Enzo, 2026-12-05; 0.4).** estack runs with pstack uninstalled. Ideas credited, no runtime pointer to pstack. | Outcome-Oriented Execution | `emode/SKILL.md:43,53,56,78,81,83,84,125,133-135` |
-| D13 | Built-in overlap | `simplify` and `code-review` are cut: Claude Code ships `/simplify` and `/code-review`; the review playbook keeps the two-axis method. | Reuse; Chesterton (they predate the built-ins) | 157 lines |
+| D13 | Built-in overlap | **Superseded (slashes stay; 0.4).** `simplify` and `code-review` are cut: Claude Code ships `/simplify` and `/code-review`; the review playbook keeps the two-axis method. | Reuse; Chesterton (they predate the built-ins) | 157 lines |
 | D14 | Versioning | Tag `v0.3.1` on master now; SemVer; `CHANGELOG.md` in Keep a Changelog form. | Pinned versions; Hyrum | none |
-| D15 | Losing skills | Amended (0.2): back to the v0.3.1 skill, local runs. Only discriminating cases count: a case the no-plugin arm fails at least once in its runs (a case both arms always pass says nothing and is flagged for hardening). A weekly point estimate with delta <= 0 on discriminating cases flags a playbook; a confirmation run with n = 10 on its test cases decides: mean delta <= 0 → one rewrite, then if the next n = 10 run still has delta <= 0, it moves to the overlay. Significance is not required because the action is reversible. Deletion only with Enzo's yes (O2). | Chesterton; invariant "no skill loses behavior" | gstack-evals' delete-on-loss as default |
+| D15 | Losing skills | **Dropped (Enzo, 2026-12-05; 0.4).** Amended (0.2): back to the v0.3.1 skill, local runs. Only discriminating cases count: a case the no-plugin arm fails at least once in its runs (a case both arms always pass says nothing and is flagged for hardening). A weekly point estimate with delta <= 0 on discriminating cases flags a playbook; a confirmation run with n = 10 on its test cases decides: mean delta <= 0 → one rewrite, then if the next n = 10 run still has delta <= 0, it moves to the overlay. Significance is not required because the action is reversible. Deletion only with Enzo's yes (O2). | Chesterton; invariant "no skill loses behavior" | gstack-evals' delete-on-loss as default |
 
 No ADR is written: no decision above needs more context than its row. ADRs come with the phase PR that changes a
 decision.
@@ -998,8 +1007,8 @@ O6 (every option: no case newly below 2 of 3 or below its PR 3a/3b baseline).
 | 6 | R5 | **Dropped (Enzo, 2026-12-05; 0.4).** apresentacao-animada, asd-ste100 | 60 + moves | 24 | same; `tests/test_apresentacao_animada.py` green |
 | 7 | R6 | **Dropped (Enzo, 2026-12-05; 0.4).** new-bot, estilo-apps | 70 + moves | 22 | same; `tests/test_estilo_apps.py` green |
 | 8 | R7 | **Dropped (Enzo, 2026-12-05; 0.4).** setup-pucpr; personal markdown ratchet recorded (0.2) | 50 + moves | 21 | same; ratchet value in the PR body |
-| 9 | 2b | Attribution before any rewrite (table 13) | 200 | 21 | license gate green |
-| 10 | 4b, 4c | Only under O6 = B or C: minimal runner if needed, v0.3.1 task baseline | <= 350 | 21 | baseline JSON committed before PR 12 |
+| 9 | 2b | Kept, off the 0.4.4 path (P1 creates `NOTICE.md`; 2b adds its rows). Attribution before any rewrite (table 13) | 200 | 21 | license gate green |
+| 10 | 4b, 4c | **Superseded (slashes stay; 0.4).** Only under O6 = B or C: minimal runner if needed, v0.3.1 task baseline | <= 350 | 21 | baseline JSON committed before PR 12 |
 | 11 | 12 | **Superseded (slashes stay; 0.4).** emode router, `worker.md`, `principles.md`; `skills/principles` deleted; part B and `bots.md` to personal playbooks | 250 | 20 | as table 13; principles pair re-pointed |
 | 12 | 13a | **Superseded (slashes stay; 0.4).** large-task, decision (prior-art-check, research) | 320 | 18 | the moved skills' pairs pass on the new route |
 | 13 | 13b | **Superseded (slashes stay; 0.4).** verify, ship (verification-planning, blindspot-pass, pr, resolving-merge-conflicts) | 320 | 14 | same |
@@ -1021,8 +1030,8 @@ PRs 5b, 8, 9, 10a-10c, 11, 17 and 18 keep their rows in table 13 and are off thi
 | G3 met | PR 15 | `python3 -m unittest tests.test_evals_present`; committed local run report (0.2) | not-run-yet |
 | G4 met | PR 11, 16 | CI `install` job | not-run-yet |
 | G5 met (ratchet, 0.2) | PR 8, 15 | `personal_term_lines` never rises; lowered to what `scripts/check-public.sh` prints | not-run-yet |
-| No skill lost behavior | PRs 4c-15 | trigger parity at 2 of 3 runs; task parity within the margin in 7.1 | not-run-yet |
-| Live setup unchanged until switch | Phase 0 | `git -C ~/Projects/estack describe --tags` = v0.3.1 before each merge | not-run-yet |
+| No skill lost behavior (slash behavior; 0.4) | P1-P4 | trigger parity at 2 of 3 runs; task parity within the margin in 7.1 | not-run-yet |
+| Live setup unchanged until switch | **Dropped (Enzo, 2026-12-05; 0.4).** Phase 0 | `git -C ~/Projects/estack describe --tags` = v0.3.1 before each merge | not-run-yet |
 | Integrity gate blocks and passes correctly | PR 10c | fixture tests in `scripts/verify` | not-run-yet |
 | Done gate catches a wrong artifact | PR 13b | the wrong-artifact task case fails without the gate step | not-run-yet |
 | With/without page matches its data | PR 13a | `scripts/eval-page.py --check` | not-run-yet |
