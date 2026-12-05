@@ -176,17 +176,48 @@ def git(root, *args):
     return r.stdout if r.returncode == 0 else None
 
 
+FLAG_LINE = re.compile(r"disable-model-invocation:")
+
+
+def without_flag(text):
+    """(lines, fields) of a SKILL.md with the top-level `disable-model-invocation:` key removed from the frontmatter only.
+    Fields are the parsed frontmatter, so a flag line that splits a multi-line value still shows as a change."""
+    lines = text.splitlines()
+    fields, body = split_frontmatter(text)
+    if fields is None:
+        return lines, None
+    head = lines[: len(lines) - len(body)]
+    kept = head[:1] + [l for l in head[1:-1] if not FLAG_LINE.match(l)] + head[-1:]
+    return kept + body, {k: v for k, v in fields.items() if k != "disable-model-invocation"}
+
+
+def flag_only_flip(root, mb, path):
+    """True when SKILL.md exists at both mb and the working tree and differs only by the disable-model-invocation line."""
+    base = git(root, "show", f"{mb}:{path}")
+    if base is None:
+        return False
+    try:
+        now = (root / path).read_text(encoding="utf-8-sig")
+    except OSError:
+        return False
+    return without_flag(base.removeprefix("\ufeff")) == without_flag(now)
+
+
 def changed_skills(root, base):
-    """Skill names whose SKILL.md was added or changed since merge-base(base, HEAD), incl. uncommitted; None if no git base."""
+    """(gated, exempt) skill names whose SKILL.md was added or changed since merge-base(base, HEAD), incl. uncommitted.
+    exempt holds the changed skills whose whole diff is the disable-model-invocation line. None if no git base."""
     top = git(root, "rev-parse", "--show-toplevel")
     if not top or Path(top.strip()).resolve() != root.resolve():
         return None  # not a checkout of this root (e.g. a tarball unpacked inside another repo)
     mb = git(root, "merge-base", base, "HEAD")
     if not mb:
         return None
-    paths = (git(root, "diff", "-z", "--name-only", "--diff-filter=d", mb.strip(), "--", "skills") or "").split("\0")
+    mb = mb.strip()
+    paths = (git(root, "diff", "-z", "--name-only", "--diff-filter=d", mb, "--", "skills") or "").split("\0")
     paths += (git(root, "ls-files", "-z", "--others", "--exclude-standard", "--", "skills") or "").split("\0")
-    return {p.split("/")[1] for p in paths if re.fullmatch(r"skills/[^/]+/SKILL\.md", p)}
+    paths = {p for p in paths if re.fullmatch(r"skills/[^/]+/SKILL\.md", p)}
+    exempt = {p.split("/")[1] for p in paths if flag_only_flip(root, mb, p)}
+    return {p.split("/")[1] for p in paths} - exempt, exempt
 
 
 def main(argv=None):
@@ -214,19 +245,23 @@ def main(argv=None):
         f"{sum(1 for _, w in results.values() if w)} warn"
     )
 
+    exempt = set()
     if args.changed is not None:
         changed = {n for n in args.changed.split(",") if n}
     else:
-        changed = changed_skills(args.root, args.base)
-        if changed is None:
+        found = changed_skills(args.root, args.base)
+        if found is None:
             print(f"skill-lint gate SKIPPED: no git merge-base with {args.base} (report only)")
             return 0
+        changed, exempt = found
+    if exempt:
+        print(f"skill-lint gate exempt (flag-only flip): {', '.join(sorted(exempt))}")
     gated = sorted(n for n in changed if n in failing)
     if gated:
         print(f"skill-lint gate FAIL: changed skills failing: {', '.join(gated)} "
               f"(changed since merge-base with {args.base}; if you did not touch them, run `git fetch origin`)")
         return 1
-    print(f"skill-lint gate ok: {len(changed & results.keys())} changed skill(s), none failing")
+    print(f"skill-lint gate ok: {len((changed | exempt) & results.keys())} changed skill(s), none failing")
     return 0
 
 

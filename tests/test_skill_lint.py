@@ -34,6 +34,9 @@ description: >
 """
 
 
+FLAGGED = "---\nname: legacy\ndescription: old\ndisable-model-invocation: {}\n---\nno steps\n"
+
+
 def lint_text(text):
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "SKILL.md"
@@ -145,6 +148,60 @@ class Gate(unittest.TestCase):
         self.write("legacy", "---\nname: legacy\ndescription: edited\n---\nno steps\n")
         self.git("commit", "-q", "-am", "edit")
         self.assertEqual(run(self.root, "--base", "base").returncode, 1)
+
+    def rebase_on(self, text):
+        self.write("legacy", text)
+        self.git("commit", "-q", "-am", "new base")
+        self.git("branch", "-f", "base")
+
+    def test_flag_only_flip_of_a_failing_skill_passes_and_is_reported(self):
+        self.rebase_on(FLAGGED.format("false"))
+        self.write("legacy", FLAGGED.format("true"))
+        r = run(self.root, "--base", "base")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("FAIL  legacy", r.stdout)
+        self.assertIn("exempt (flag-only flip): legacy", r.stdout)
+
+    def test_adding_the_flag_to_a_committed_failing_skill_is_exempt(self):
+        self.write("legacy", FLAGGED.format("true"))
+        self.git("commit", "-q", "-am", "flip")
+        r = run(self.root, "--base", "base")
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_flip_that_also_drops_description_fails(self):
+        self.rebase_on(FLAGGED.format("false"))
+        self.write("legacy", FLAGGED.format("true").replace("description: old\n", ""))
+        r = run(self.root, "--base", "base")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("changed skills failing: legacy", r.stdout)
+
+    def test_body_edit_of_a_failing_skill_still_fails(self):
+        self.rebase_on(FLAGGED.format("false"))
+        self.write("legacy", FLAGGED.format("true") + "one more line\n")
+        r = run(self.root, "--base", "base")
+        self.assertEqual(r.returncode, 1, r.stdout)
+
+    def test_new_skill_is_never_exempt(self):
+        self.write("fresh", "---\nname: fresh\ndescription: new\ndisable-model-invocation: true\n---\n1. do it\n")
+        r = run(self.root, "--base", "base")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("changed skills failing: fresh", r.stdout)
+
+    def test_body_line_that_looks_like_the_flag_is_not_exempt(self):
+        self.rebase_on(FLAGGED.format("false") + "disable-model-invocation: a\n")
+        self.write("legacy", FLAGGED.format("false") + "disable-model-invocation: b\n")
+        self.assertEqual(run(self.root, "--base", "base").returncode, 1)
+
+    def test_indented_flag_text_inside_the_description_is_not_exempt(self):
+        self.rebase_on(FLAGGED.format("false").replace("description: old", "description: >\n  disable-model-invocation: a"))
+        self.write("legacy", FLAGGED.format("false").replace("description: old", "description: >\n  disable-model-invocation: b"))
+        self.assertEqual(run(self.root, "--base", "base").returncode, 1)
+
+    def test_flag_line_inserted_inside_a_folded_description_is_not_exempt(self):
+        self.rebase_on("---\nname: legacy\ndescription: >\n  old\n---\nno steps\n")
+        self.write("legacy", "---\nname: legacy\ndescription: >\ndisable-model-invocation: true\n  old\n---\nno steps\n")
+        r = run(self.root, "--base", "base")
+        self.assertEqual(r.returncode, 1, r.stdout)
 
     def test_no_git_base_skips_the_gate_loudly(self):
         r = run(self.root, "--base", "no-such-ref")
