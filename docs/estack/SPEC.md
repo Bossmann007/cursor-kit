@@ -132,7 +132,7 @@ does not change until the switch" is retired, because the live checkout follows 
 
 #### 0.4.2 The pattern for estack
 
-- **User-only, slash kept.** Every skill becomes user-only except the list in 0.4.3. A user-only skill keeps its
+- **User-only, slash kept.** Every skill except emode becomes user-only (0.4.3). A user-only skill keeps its
   slash command; its description stops costing context. Free-text auto-trigger is what is lost.
 - **emode is the entry.** emode becomes pstack-shaped (about 80 lines): goal restated, Enzo's overrides (below), the
   size table, a route table (situation → playbook path), the principles pointer, failures. It reads skills by path
@@ -162,8 +162,9 @@ Where the copy breaks on Enzo's setup (measured or checked on 2026-12-05):
 - **No human types the slash on bots and T3.** pstack's design assumes a person enters `/poteto-mode`. T3 briefs
   already start with "Read ~/Projects/estack/skills/emode/SKILL.md" (one bot's `AGENTS.md:38` requires it for the T3
   briefs it writes), so they reach emode by path whatever its flag. No bot reads emode for its own work today.
-- **Agent-side slash lines.** `claude/CLAUDE.md:18-19` tell the agent "`/emode`" and "`/prior-art-check`"; the Skill
-  tool refuses a user-only skill, so the PR that flips them rewrites those lines to Read by path, byte-neutral
+- **Agent-side slash lines.** `claude/CLAUDE.md:18-19` tell the agent "`/emode`" and "`/prior-art-check`". `/emode`
+  keeps working (emode stays model-invocable, 0.4.3); the Skill tool refuses a user-only skill, so the PR that flips
+  `prior-art-check` rewrites its line to Read by path, byte-neutral
   (`root_instruction_bytes` is at its budget, 8486).
 - **Bot copies are separate.** Bots hold byte-identical copies in `<bot>/.claude/skills/<name>/SKILL.md` although
   `new-bot/SKILL.md:98` says not to copy global skills (how they got there: não verifiquei; no re-sync script found): `digest-files` in 7 bots, `verification-planning` in 4, `grilling`,
@@ -188,25 +189,16 @@ Where the copy breaks on Enzo's setup (measured or checked on 2026-12-05):
   whole diff vs `origin/master` is the `disable-model-invocation` line; any other change, frontmatter included, is
   gated as today, so no validation is relaxed.
 
-#### 0.4.3 Model-invocable list (decided per batch)
+#### 0.4.3 Model-invocable: emode only
 
-Decided by Enzo, 2026-12-05 (same card, "vai depender do caso"): no fixed list in this SPEC. Each flip PR shows Enzo
-its batch, with each skill's description characters and the reason to keep it model-invocable, and he picks. The
-table below is input for those choices, not a decision. Reasons are inferred from each description; real usage não
-verifiquei. Characters = description length by `measure()`'s parser; today's total is 12863 for 33 skills.
-
-| Skill | Chars | Reason to keep it model-invocable |
-|---|---:|---|
-| digest-files | 420 | any "converte esse PDF" or attached file should pick it over ad-hoc `pdftotext` |
-| estilo-apps | 512 | applies whenever UI is built in his apps, without him naming it |
-| apresentacao-animada | 587 | Portuguese free text ("monta a apresentação"), or an enunciado that asks for a video |
-| avaliar-como-professor | 510 | asked as "que nota eu tiro" before a hand-in |
-| setup-project | 623 | pstack's one model-invocable skill is its setup; "seta o projeto" |
-
-Also candidates: new-bot (682), setup-pucpr (777). emode itself: user-only
-(pstack-faithful; Enzo types `/emode`, T3 briefs Read it) or model-invocable (+300 chars, free text "emode" still
-loads it). Recommendation: user-only. If Enzo kept the five above and a user-only emode, MI would go from 33 to 5
-and always-loaded description characters from 12863 to 2652.
+Decided by Enzo, 2026-12-05 (replaces the per-batch rule): only `emode` stays model-invocable; every other skill
+becomes user-only (`disable-model-invocation: true`) and keeps its slash. Reason: bots' `AGENTS.md` and Enzo's
+`CLAUDE.md` tell the model to load `/emode`, and the Skill tool cannot load a user-only skill, so emode is the one open
+door; emode reads other skills by path when a step needs them. This differs from pstack, whose mode is user-only
+and whose one model-invocable skill is `setup-pstack`. Accepted loss: a free-text request for any other skill
+(for example "converte esse PDF" for `digest-files`, "monta a apresentação" for `apresentacao-animada`) fires it only
+if emode routes it or Enzo types the slash. End state: MI 1, always-loaded description characters 300 (emode's
+today, by `measure()`), from 33 and 12863.
 
 #### 0.4.4 PR order (smallest first; each keeps `scripts/verify` green and raises no budget)
 
@@ -214,10 +206,11 @@ and always-loaded description characters from 12863 to 2652.
 |---|---|---:|---:|---|
 | P0 | This amendment | < 300 (doc) | 33 | review; `scripts/verify` exit 0 |
 | P1a | `scripts/skill-lint.py`: a changed skill whose only diff vs `origin/master` is the `disable-model-invocation` line is exempt from the gate | 30 | 33 | verify; tests: a flag-only flip of a failing skill passes the gate; a flip that also drops `description:` fails it; a body edit still fails it |
-| P1 | Canary: emode rewritten pstack-shaped (route table, overrides, principles pointer), `skills/emode/worker.md`, `NOTICE.md`; emode's flag only once Enzo picks (0.4.3), else a later PR; `claude/CLAUDE.md:18-19` to Read by path | 150 | 33 or 32 | verify; budgets lowered to what `tests/test_skill_budget.py` prints; before merge, one T3 thread runs a Small bug-fix brief pointed at the PR worktree's `emode/SKILL.md` and its transcript shows the Read of the pstack playbook (or the gap is reported); whether a bot session loads `~/.claude/skills` is recorded; rollback is `git revert` of P1 |
-| P2 | Flip the engineering skills emode routes to: diagnosing-bugs, tdd, performance, verification-planning, blindspot-pass, prototype, research, prior-art-check (each per Enzo's batch pick) | 150 | up to -8 | verify; `git grep -n <name>` over `skills/`, `claude/` and `~/OpenBot/Agents/*/AGENTS.md` shows no Skill-tool call or agent-side slash to a flipped skill (each caller Reads by path); each rewritten slash positive passes 2 of 3 on its marker grader (`claude plugin eval --case`); negative control still fails |
-| P3 | Flip pr, resolving-merge-conflicts, code-review, simplify (unless PR #91 removed it), senior-check, principles, improve (per Enzo's batch pick) | 150 | up to -7 | as P2 |
-| P4 | Flip grilling, grill-with-docs, domain-modeling and the personal skills not in Enzo's list (4d, be-delusional, asd-ste100, find-skills, ai-memory-curate, setup-ai-memory, pr-head-review, minus those Enzo keeps for that batch) | 2 x 150 | per Enzo's batch picks | as P2; `grill-with-docs` and `wayfinder` callers rewritten and `wayfinder`'s positive re-pointed; the reviewer-bot callers of `pr-head-review` grepped under `~/OpenBot` first |
+| P1 | Canary: emode rewritten pstack-shaped (route table, overrides, principles pointer), `skills/emode/worker.md`, `NOTICE.md`; emode stays model-invocable (0.4.3) | 150 | 33 | verify; budgets lowered to what `tests/test_skill_budget.py` prints; before merge, one T3 thread runs a Small bug-fix brief pointed at the PR worktree's `emode/SKILL.md` and its transcript shows the Read of the pstack playbook (or the gap is reported); whether a bot session loads `~/.claude/skills` is recorded; rollback is `git revert` of P1 |
+| P2 | Flip the engineering skills emode routes to: diagnosing-bugs, tdd, performance, verification-planning, blindspot-pass, prototype, research, prior-art-check; `claude/CLAUDE.md:19` to Read by path | 150 | 25 | verify; `git grep -n <name>` over `skills/`, `claude/` and `~/OpenBot/Agents/*/AGENTS.md` shows no Skill-tool call or agent-side slash to a flipped skill (each caller Reads by path); each rewritten slash positive passes 2 of 3 on its marker grader (`claude plugin eval --case`); negative control still fails |
+| P3 | Flip pr, resolving-merge-conflicts, code-review, simplify (unless PR #91 removed it), senior-check, principles, improve | 150 | 18 (17 after PR #91) | as P2 |
+| P4a | Flip grilling, grill-with-docs, domain-modeling, 4d, be-delusional, asd-ste100, find-skills, ai-memory-curate | 150 | 10 (9) | as P2; `grill-with-docs` and `wayfinder` callers rewritten and `wayfinder`'s positive re-pointed |
+| P4b | Flip setup-ai-memory, pr-head-review, digest-files, estilo-apps, apresentacao-animada, avaliar-como-professor, setup-project, new-bot, setup-pucpr | 160 | 1 | as P2; the reviewer-bot callers of `pr-head-review` grepped under `~/OpenBot` first; `tests/budgets.json` ends at MI 1 and 300 description characters |
 
 No skill folder is deleted, so the `~/.claude/skills` links keep resolving and the freeze (section 12 step 1) is no
 longer a precondition. O7 becomes: each merged flip reaches the live setup on the next pull of `~/Projects/estack`;
