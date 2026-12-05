@@ -1,4 +1,4 @@
-# Skills curadas — Enzo (PUCPR 2026/2 + projetos)
+# Skills curadas — mantenedor (curso 2026/2 + projetos)
 
 ## Matérias → skills Matt
 
