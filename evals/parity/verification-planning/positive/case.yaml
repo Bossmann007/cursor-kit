@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: verification-planning-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "Antes de implementar essa mudança que atravessa três serviços, monta o caminho de evidência: como provamos que o comportamento está certo? Quero um plano de verificação ligado a cada afirmação."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:verification-planning"'}

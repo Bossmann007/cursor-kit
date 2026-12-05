@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: prototype-negative
+tags: [parity, parity-3b]
+execution:
+  prompt: "Explica em duas frases a diferença entre protótipo e MVP. Só a definição, não construa nada."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?prototype"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

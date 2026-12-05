@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: verification-planning-negative
+tags: [parity, parity-3b]
+execution:
+  prompt: "Corrige o typo 'teh' para 'the' no comentário do arquivo utils.js."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?verification-planning"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

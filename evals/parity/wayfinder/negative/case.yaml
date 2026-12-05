@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: wayfinder-negative
+tags: [parity, parity-3b]
+execution:
+  prompt: "Planeja uma migração enorme, grande demais para uma sessão, como um mapa de tickets de decisão no issue tracker."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?wayfinder"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

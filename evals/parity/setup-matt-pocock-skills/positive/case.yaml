@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: setup-matt-pocock-skills-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "/setup-matt-pocock-skills Não explore o repo agora: só diga quais seções vai perguntar."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-loaded, type: regex, pattern: 'triage label|labels? de triagem', flags: i}

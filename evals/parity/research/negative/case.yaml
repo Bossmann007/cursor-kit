@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: research-negative
+tags: [parity, parity-3b]
+execution:
+  prompt: "Qual é a sintaxe de uma fixture com escopo de módulo no pytest? Responde em duas frases, direto, sem escrever nenhum arquivo."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?research"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

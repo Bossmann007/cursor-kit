@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: pr-head-review-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "Antes de aprovar o PR 42 de um dos nossos agentes, roda os checks no SHA exato da head: baixa o tarball desse SHA com gh, roda scripts/verify, guarda o log completo de cada check e apaga a pasta no final."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:pr-head-review"'}

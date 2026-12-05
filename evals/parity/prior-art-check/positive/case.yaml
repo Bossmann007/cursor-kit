@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: prior-art-check-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "Vou construir uma integração nova que sincroniza issues entre dois sistemas. Isso já existe? Tem plugin ou algo pronto antes de eu reinventar a roda?"
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:prior-art-check"'}
