@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `docs/video/direcao-animacao.md`: direction guide for `apresentacao-animada` (principles, seven-step flow, prompts, 3D facts, tools, every source link), pointed to from the skill; the correction template now lives in its `pedido.md`.
+- `NOTICE.md` crediting pstack (MIT), and section C of `principles`: the 24 pstack principles in our words, with `→ principle-x` pointers from part A to the full rule.
+
+### Removed
+
+- Skill `simplify` (and its `simplify-positive` parity case): use the built-in `/simplify` instead.
 
 ## [0.3.1] - 2026-12-05
 

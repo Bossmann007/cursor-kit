@@ -145,7 +145,7 @@ Each line: the default (the law, linked); when to differ.
 
 ## C. pstack principles (merged)
 
-The 24 pstack principles in our words (MIT, see NOTICE.md); the pstack files stay installed. The approval, commit, verify and green-tree rules of the repo and the user still apply.
+The 24 pstack principles in our words (MIT, see NOTICE.md); the pstack files stay installed. The user's and the repo's own rules (approval, commit, verify, green tree) already apply; they are not an exception to the third-reviewer clause above.
 
 - Already in part A (full rule linked there): A1 subtract-before-you-add, laziness-protocol; A3 prove-it-works; A4 sequence-verifiable-units;
   A6 encode-lessons-in-structure, fix-root-causes; A9 boundary-discipline; A10 explain-the-number.
@@ -159,7 +159,7 @@ The 24 pstack principles in our words (MIT, see NOTICE.md); the pstack files sta
 - **Migrate callers, then delete the legacy API**: when nobody outside depends on the old API, move every caller and delete it in one wave, no compatibility layer (public behavior: A8; grep callers outside the repo first) → principle-migrate-callers-then-delete-legacy-apis
 - **Minimize reader load**: collapse wrappers with one caller and shrink mutable state; a new reader should answer "where does X come from, what can change X" in 30 seconds → principle-minimize-reader-load
 - **Model the domain**: stateful or branch-heavy logic gets a data structure (state machine, typed model, union) instead of scattered booleans; keep boring code when the shape is stable → principle-model-the-domain
-- **Never block on the human**: on reversible work proceed and explain; ask only before irreversible actions (force-push, deleting data, sending outside). Our rules on commit, push and approvals win → principle-never-block-on-the-human
+- **Never block on the human**: on reversible work proceed and explain; ask only before irreversible actions (force-push, deleting data, sending outside). The user's and the repo's commit, push and approval rules apply → principle-never-block-on-the-human
 - **Outcome-oriented execution**: a planned rewrite or migration with declared phase boundaries may break between phases, scoped and reversible; verify fully at the end. Otherwise stay green → principle-outcome-oriented-execution
 - **Redesign from first principles**: a new requirement on an existing design: redesign as if it had always been required, update every reference, deliver incrementally → principle-redesign-from-first-principles
 - **Separate before serializing shared state**: concurrent writers get their own file, key or branch, merged on read; lock only when one shared writer is a real invariant → principle-separate-before-serializing-shared-state
