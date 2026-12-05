@@ -104,7 +104,8 @@ one, PR 4b ships a minimal `evals/run.py` for task parity only (no matrix, no `n
 
 ### 0.4 Amendment 2026-12-05 (b): copy pstack's model
 
-Enzo decided on 2026-12-05: "copia o pstack". This section wins over every other line of this SPEC, sections 0-0.3
+Enzo decided on 2026-12-05: "copia o pstack" (copy the design), then chose "chamar o pstack instalado" (depend
+on the installed pstack, no text copy; 0.4.2). This section wins over every other line of this SPEC, sections 0-0.3
 included. Dropped (Enzo, 2026-12-05): G2 as a whole (the MI <= 3 goal and its line targets; D2, 0.2's MI and
 router lines, the MI column target of 13.1), the `personal` router and its playbooks (0.1, R1-R7), the `/personal
 <name>` slash change, and the 3424-character context ceiling. Every slash command stays as it is today (`/4d`,
@@ -141,7 +142,7 @@ does not change until the switch" is retired, because the live checkout follows 
   says so). pstack's text cannot be used as is: it opens PRs ready and lets outside actions proceed.
 - **Principles index.** emode points at the Principles section of pstack's `poteto-mode` (24 one-liners, leaf read when
   applied); Enzo's own `principles` skill stays a user-only skill with its slash (PR #91, open, edits it).
-- **Copy vs depend: depend. Decided by Enzo, 2026-12-05** (OpenBot card, "Chamar o instalado"): emode routes to the
+- **Copy vs depend: depend** (Enzo, 2026-12-05: "chamar o pstack instalado"; OpenBot card): emode routes to the
   installed pstack underneath (README "make it yours") through `installPath` of `pstack@cursor-plugins`, as emode
   already does today (its last section); no pstack text is copied. Accepted risk: a pstack update changes Enzo's flow
   (auto-update is not set for `cursor-plugins` in `known_marketplaces.json`, off by default per pstack's README; three
