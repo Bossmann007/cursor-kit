@@ -23,7 +23,7 @@ HEREDOC = re.compile(r"<<(-?)[ \t]*(?:'([^'\n]*)'|\"([^\"\n]*)\"|\\?([A-Za-z_]\w
 WORD = re.compile(r"[^\s;&|()<>]{0,9}")
 SPACE = re.compile(r"\s")
 DECL = {"export", "local", "declare", "typeset", "readonly"}
-KEYWORDS = {"do", "then", "else", "elif", "if", "while", "until", "{", "!", "time"}  # a command may follow
+KEYWORDS = {"do", "then", "else", "elif", "if", "while", "until", "{", "!", "time"}
 BOUNDARY = " \t\n;&|()<>"
 
 ZSH_FIX = ('Fix: if it is one value, quote it: "${v}"; if it is a list, use an array R=(a b) and "${{R[@]}}"; '
@@ -49,7 +49,7 @@ class Frame:
     def __init__(self, kind, unq, depth=0, assign=None, dbr=False, safe=False):
         self.kind, self.unq, self.depth, self.assign = kind, unq, depth, assign
         self.ws, self.dbr, self.safe, self.start, self.prev_case = False, dbr, safe, True, False
-        self.args, self.decl, self.pending, self.redir, self.cmd_at = False, False, [], False, -1  # simple-command state
+        self.args, self.decl, self.pending, self.redir, self.cmd_at = False, False, [], False, -1
 
     def new_command(self):
         self.args, self.decl, self.pending = False, False, []
@@ -70,10 +70,10 @@ def heredoc_end(cmd, pos, pending):
 
 def scan(cmd):
     """Single pass over the command with a context stack; returns the first variable that fires."""
-    warn = None  # first variable seen in argument position
-    holders = set()  # names assigned a quoted value with literal whitespace
+    warn = None
+    holders = set()
     stack = [Frame("top", True)]
-    pending = []  # heredoc delimiters waiting for the next newline
+    pending = []
     i, n = 0, len(cmd)
     while i < n:
         c = cmd[i]
@@ -107,7 +107,6 @@ def scan(cmd):
                 f.ws = True
             i += 1
             continue
-        # unquoted-looking frames: top, cmd, bt, arith, brace
         if c == "\n" and pending:
             i = heredoc_end(cmd, i + 1, pending)
             pending = []
@@ -115,16 +114,16 @@ def scan(cmd):
             f.new_command()
             continue
         if f.kind == "brace":
-            f.start = False  # ${...} is one word: no comment, assignment or keyword inside
+            f.start = False
         if f.start and c not in BOUNDARY:
             f.start = False
-            if f.redir:  # a redirect target is one word in zsh
+            if f.redir:
                 f.safe, f.redir = True, False
             if c == "#":
                 j = cmd.find("\n", i)
                 i = n if j < 0 else j
                 continue
-            m = ASSIGN.match(cmd, i) if (f.decl or not f.args) else None  # NAME=v only before the command word
+            m = ASSIGN.match(cmd, i) if (f.decl or not f.args) else None
             if m:
                 f.safe = True
                 name, plus = m.group(1), m.group(2)
@@ -141,8 +140,8 @@ def scan(cmd):
                 continue
             word = WORD.match(cmd, i).group()
             if not f.args and word not in KEYWORDS:
-                f.cmd_at = i  # this word is the command word
-                for nm in f.pending:  # G="a b" cmd: the variable lives only for that command
+                f.cmd_at = i
+                for nm in f.pending:
                     holders.discard(nm)
                 f.pending, f.args, f.decl = [], True, word in DECL
             if f.prev_case:
