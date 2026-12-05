@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: setup-ai-memory-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "Quero instalar o ai-memory para memória de longo prazo, com o LaunchAgent e os hooks do MCP. Arruma e configura isso para mim."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:setup-ai-memory"'}

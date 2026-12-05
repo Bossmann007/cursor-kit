@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: prototype-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "Quero sanity-check se esse modelo de estados de um checkout (carrinho, pagamento, confirmado) faz sentido. Monta um protótipo descartável para eu ver como a UI deveria ficar."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:prototype"'}

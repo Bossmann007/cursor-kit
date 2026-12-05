@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: simplify-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "A feature acabou de funcionar e os testes passam, mas na revisão apontaram legibilidade: lógica aninhada, funções longas e nomes confusos. Simplifica, reduz a complexidade e preserva exatamente o comportamento."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:simplify"'}

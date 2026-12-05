@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: performance-negative
+tags: [parity, parity-3b]
+execution:
+  prompt: "Qual é a diferença entre latência e throughput? Só quero a definição em duas frases, sem mexer em código nenhum."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?performance"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

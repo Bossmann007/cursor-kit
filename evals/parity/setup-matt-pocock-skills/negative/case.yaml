@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: setup-matt-pocock-skills-negative
+tags: [parity, parity-3b]
+execution:
+  prompt: "Configura este repo para as skills de engenharia: issue tracker, labels de triagem e layout dos docs de domínio."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?setup-matt-pocock-skills"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

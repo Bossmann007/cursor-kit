@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: wayfinder-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "/wayfinder migrar o sistema de cobrança para um novo provedor de pagamentos"
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-loaded-dm, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?domain-modeling"'}
+  - {name: skill-loaded-grill, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?grilling"'}

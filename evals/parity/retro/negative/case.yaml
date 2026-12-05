@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: retro-negative
+tags: [parity, parity-3b]
+execution:
+  prompt: "Conduz uma retrospectiva da sessão de código de hoje: o que deu errado e o que melhorar no ambiente do agente."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?retro"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

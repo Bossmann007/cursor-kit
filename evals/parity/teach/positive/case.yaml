@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: teach-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "/teach SQL joins"
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-loaded, type: regex, pattern: 'MISSION\.md', flags: i}

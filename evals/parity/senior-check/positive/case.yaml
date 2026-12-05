@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: senior-check-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "Senior check neste repo: estamos fazendo certo? Quero uma auditoria do projeto, só leitura: processo, versões, docs, higiene de git e segredos."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:senior-check"'}

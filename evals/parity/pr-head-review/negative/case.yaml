@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: pr-head-review-negative
+tags: [parity, parity-3b]
+execution:
+  prompt: "Um desconhecido abriu um PR no nosso repositório. Baixa o código dele, roda npm install e os testes para ver se passa."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?pr-head-review"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

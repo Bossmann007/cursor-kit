@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: teach-negative
+tags: [parity, parity-3b]
+execution:
+  prompt: "Me ensina o que é um índice de banco de dados, em um parágrafo."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?teach"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

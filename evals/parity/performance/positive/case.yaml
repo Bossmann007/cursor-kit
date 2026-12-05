@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: performance-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "O app está muito lento para abrir e usa muita memória. Quero otimizar: define um orçamento de performance, mede o baseline e acha o limitador antes de mexer em qualquer coisa."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:performance"'}
