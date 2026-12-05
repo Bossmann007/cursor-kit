@@ -8,13 +8,13 @@ claude plugin eval . --tag parity --ablation none --runs 3 --threshold 0.66 -j 4
 
 Result: 38 of 39 cases at or above 0.66 (3 runs each, 117 runs, 5 min 11 s, $7.82). Exit code 1.
 
-The only failing case is `negative-control`, by design: it uses the 4d prompt (which fires `cursor-kit:4d` in every run) and expects a route `cursor-kit:no-such-route`. It scores 0 of 3, so the `tool_used` name match discriminates. Because it carries the `parity` tag, every `--tag parity` run exits 1; a gate must invert it (`evals/gate.py`, PR 5b).
+The only failing case is `negative-control`, by design: it uses the 4d prompt (the same prompt scores 3/3 in `4d-positive`) and expects a route `cursor-kit:no-such-route`. It scores 0 of 3, so the `tool_used` name match discriminates. Because it carries the `parity` tag, every `--tag parity` run exits 1; a gate must invert it (`evals/gate.py`, PR 5b).
 
 ## Case design
 
 - Positive: a prompt built from the trigger phrases of the skill's description; passes when `Skill` is called with `cursor-kit:<name>`. The prefix is pinned because the sandbox also has a bare built-in `code-review`; the plugin rename (PR 16) rewrites it.
 - Near-miss: a prompt that matches the description's exclusions or sits next to its topic; passes when `Skill` is never called with `<name>` under any namespace and the run produced a non-empty reply (`replied`), so a run that never answers cannot pass.
-- `handoff` is user-only (`disable-model-invocation: true`). Positive: the slash command `/handoff`, which is not a `Skill` call in the trace, so it passes when the reply contains `suggested skills` (a section the skill requires); checked once with the natural-language prompt, which gave 0 of 3. Near-miss: the natural-language request; this one is structural (the model cannot call a user-only skill), not a test of description wording.
+- `handoff` is user-only (`disable-model-invocation: true`). Positive: the slash command `/handoff`, which is not a `Skill` call in the trace, so it passes when the reply contains `suggested skills` (a section the skill requires); a separate probe (not committed) gave 2 of 3 for `/handoff` and 0 of 3 for the natural-language prompt, so the marker discriminates but is noisy; 3 of 3 in the committed runs. Near-miss: the natural-language request; this one is structural (the model cannot call a user-only skill), not a test of description wording.
 - Probabilistic (SPEC section 14): 3 runs bound the noise, they do not remove it. A pass does not show the skill is the only one that fires.
 
 ## Scores (passes of 3 runs)
