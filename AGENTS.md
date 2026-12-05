@@ -9,7 +9,7 @@ What neither checks nor the repo files already say; paths, links, stale names an
 - Prefer `/poteto-mode` for non-trivial kit packaging/architecture work
 - Human-facing kit docs may be PT; pasteable prompts stay English
 - New kit skills should be prompt-driven orchestrators (compose existing skills/templates), not monoliths; draft SKILL.md for approval before running setup against real repos
-- Steal onboarding/playbook/quality-gates/skill *form* from peer toolkits when useful; create native skills (do not vendor third-party SKILL.md verbatim); wire into `setup-project` / `setup-pucpr`; keep stack advantages (hooks + `.claude/state`, `/setup-project`, ponytail/caveman/cbm, continual-learning, pstack/team-kit)
+- Borrow *form* (onboarding, playbooks, quality gates) from peer toolkits as native skills, never verbatim third-party SKILL.md; wire into `setup-project` / `setup-pucpr`; keep the stack's own advantages
 - Quality gates are first-class: measure-only vs autofix stay separate; `/setup-project` depth 2 may offer measure-only gates and optional ai-memory companion
 - Long-horizon memory: optional **ai-memory** companion (`/setup-ai-memory`); kit AGENTS/PROJECT/checkpoint stay authoritative for prefs/decisions/live task
 - Prefer impartial 0–100 rankings when comparing this stack to peer toolkits; do not self-favor
@@ -18,9 +18,18 @@ What neither checks nor the repo files already say; paths, links, stale names an
 
 - pstack is a usage companion: its skills stay in the pstack plugin, never vendored into the kit (then `/setup-pstack`)
 - The kit ships only the Claude Code plugin (`.claude-plugin/`); the Cursor and Codex manifests were dropped 2026-12-03 because Enzo no longer uses the kit there
-- Cursor Projects (Cloud) VMs: `scripts/install-cloud-skills.sh` only when the plugin is absent
 - Course folders default under `~/PUCPR`; academic setup is composed via `setup-pucpr` (does not replace `/setup-project`)
 - Matt `/teach` (mission/lessons workspace) and pstack `/teach` (code explain via how/why) are different skills — do not conflate in wiring
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.
 
 <!-- ai-memory:profile:start -->
 ## Usual choices (ai-memory profile)
