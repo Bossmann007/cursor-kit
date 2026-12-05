@@ -161,7 +161,10 @@ Where the copy breaks on Enzo's setup (measured or checked on 2026-12-05):
 
 - **No human types the slash on bots and T3.** pstack's design assumes a person enters `/poteto-mode`. T3 briefs
   already start with "Read ~/Projects/estack/skills/emode/SKILL.md" (one bot's `AGENTS.md:38` requires it for the T3
-  briefs it writes), so they reach emode by path whatever its flag. No bot reads emode for its own work today.
+  briefs it writes), so they reach emode by path whatever its flag. Bots load emode for their own work: 6 bots'
+  `AGENTS.md` (Boss and Dev among them) tell the model to load `/emode` before the first tool call of every task (5 with
+  that exact line, Boss at `:156`; grep of `~/OpenBot/Agents/*/AGENTS.md`). That is why 0.4.3 keeps emode
+  model-invocable.
 - **Agent-side slash lines.** `claude/CLAUDE.md:18-19` tell the agent "`/emode`" and "`/prior-art-check`". `/emode`
   keeps working (emode stays model-invocable, 0.4.3); the Skill tool refuses a user-only skill, so the PR that flips
   `prior-art-check` rewrites its line to Read by path, byte-neutral
@@ -206,10 +209,10 @@ today, by `measure()`), from 33 and 12863.
 |---|---|---:|---:|---|
 | P0 | This amendment | < 300 (doc) | 33 | review; `scripts/verify` exit 0 |
 | P1a | `scripts/skill-lint.py`: a changed skill whose only diff vs `origin/master` is the `disable-model-invocation` line is exempt from the gate | 30 | 33 | verify; tests: a flag-only flip of a failing skill passes the gate; a flip that also drops `description:` fails it; a body edit still fails it |
-| P1 | Canary: emode rewritten pstack-shaped (route table, overrides, principles pointer), `skills/emode/worker.md`, `NOTICE.md`; emode stays model-invocable (0.4.3) | 150 | 33 | verify; budgets lowered to what `tests/test_skill_budget.py` prints; before merge, one T3 thread runs a Small bug-fix brief pointed at the PR worktree's `emode/SKILL.md` and its transcript shows the Read of the pstack playbook (or the gap is reported); whether a bot session loads `~/.claude/skills` is recorded; rollback is `git revert` of P1 |
-| P2 | Flip the engineering skills emode routes to: diagnosing-bugs, tdd, performance, verification-planning, blindspot-pass, prototype, research, prior-art-check; `claude/CLAUDE.md:19` to Read by path | 150 | 25 | verify; `git grep -n <name>` over `skills/`, `claude/` and `~/OpenBot/Agents/*/AGENTS.md` shows no Skill-tool call or agent-side slash to a flipped skill (each caller Reads by path); each rewritten slash positive passes 2 of 3 on its marker grader (`claude plugin eval --case`); negative control still fails |
-| P3 | Flip pr, resolving-merge-conflicts, code-review, simplify (unless PR #91 removed it), senior-check, principles, improve | 150 | 18 (17 after PR #91) | as P2 |
-| P4a | Flip grilling, grill-with-docs, domain-modeling, 4d, be-delusional, asd-ste100, find-skills, ai-memory-curate | 150 | 10 (9) | as P2; `grill-with-docs` and `wayfinder` callers rewritten and `wayfinder`'s positive re-pointed |
+| P1 | Canary: emode rewritten pstack-shaped (route table, overrides, principles pointer), `skills/emode/worker.md`, `NOTICE.md`; emode stays model-invocable (0.4.3) | 150 | 33 (32 after PR #91) | verify; budgets lowered to what `tests/test_skill_budget.py` prints; before merge, one T3 thread runs a Small bug-fix brief pointed at the PR worktree's `emode/SKILL.md` and its transcript shows the Read of the pstack playbook (or the gap is reported); one of the 6 bots that load `/emode` (0.4.2) runs a Small task and its session shows the new emode loaded and whether it loads `~/.claude/skills`; rollback is `git revert` of P1 |
+| P2 | Flip the engineering skills emode routes to: diagnosing-bugs, tdd, performance, verification-planning, blindspot-pass, prototype, research, prior-art-check; `claude/CLAUDE.md:19` to Read by path | 150 | 25 (24) | verify; `git grep -n <name>` over `skills/`, `claude/` and `~/OpenBot/Agents/*/AGENTS.md` shows no Skill-tool call or agent-side slash to a flipped skill (each caller Reads by path); each rewritten slash positive passes 2 of 3 on its marker grader (`claude plugin eval --case`); negative control still fails |
+| P3 | Flip pr, resolving-merge-conflicts, code-review, simplify (unless PR #91 removed it), senior-check, principles, improve | 150 | 18 | as P2 |
+| P4a | Flip grilling, grill-with-docs, domain-modeling, 4d, be-delusional, asd-ste100, find-skills, ai-memory-curate | 150 | 10 | as P2; `grill-with-docs` and `wayfinder` callers rewritten and `wayfinder`'s positive re-pointed |
 | P4b | Flip setup-ai-memory, pr-head-review, digest-files, estilo-apps, apresentacao-animada, avaliar-como-professor, setup-project, new-bot, setup-pucpr | 160 | 1 | as P2; the reviewer-bot callers of `pr-head-review` grepped under `~/OpenBot` first; `tests/budgets.json` ends at MI 1 and 300 description characters |
 
 No skill folder is deleted, so the `~/.claude/skills` links keep resolving and the freeze (section 12 step 1) is no
