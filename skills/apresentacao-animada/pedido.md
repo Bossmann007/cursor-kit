@@ -49,7 +49,7 @@ Storyboard com tempos primeiro; espere meu OK.
 
 ## Correções em rodadas
 
-Um pedido por linha (várias linhas por mensagem servem) e diga o que fica. Frases prontas:
+Um pedido por linha (várias linhas por mensagem servem) e diga o que fica. Modelo: "Em [segundo], [o que vejo]. Quero [resultado]. Referência: [print]. Não mude o resto." Exemplo: "Na tela dos ícones, o branco está estourado. Quero ver o relevo e a sombra. Não mude o resto." Frases prontas:
 
 - "Mantém tudo; muda só a cena 3: <o quê>."
 - "Mais devagar no meio (cenas 3 a 5); o resto igual."
@@ -58,3 +58,5 @@ Um pedido por linha (várias linhas por mensagem servem) e diga o que fica. Fras
 - "Em toda cena algo precisa se mexer."
 - "A troca de cena carrega o movimento da anterior."
 - "Só os momentos-chave caem na batida."
+
+Funciona: vídeo de referência e print com seta; um pedido por linha; dizer o que não muda; prévia barata antes do render; material real. Não funciona: "não gostei", "refaz", dez ideias numa frase; "premium" ou "mais bonito" sem exemplo; aceitar a primeira versão; deixar a IA decidir o gosto (ela executa, o olho é seu).
