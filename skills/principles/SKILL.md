@@ -17,7 +17,7 @@ Defaults, not laws: choosing otherwise is fine when deliberate and written down 
 
 Each block: **Default**, **Different when**, **Check** (a command, a file, or a reviewer question).
 `→ <name>` is a pstack principle skill (user-only, so no Skill call): Read `skills/<name>/SKILL.md` under the `installPath` of the active
-`pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins.json`. No pstack: keep working from this text; on a conflict this text wins.
+`pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins.json`. No pstack: keep working from this text. If this text and a principle disagree, ask a third reviewer which is right.
 
 ### 1. KISS: the simplest thing that solves it
 
