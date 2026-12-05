@@ -152,6 +152,44 @@ class NoNewCommentsTests(unittest.TestCase):
         self.write("fresh", "#!/bin/sh\necho hi\n")
         self.assertEqual(self.check().returncode, 0)
 
+    def config(self, key: str, value: str) -> None:
+        self.git("config", key, value)
+
+    def test_external_diff_driver_cannot_hide_a_new_comment(self) -> None:
+        self.config("diff.external", "true")
+        self.write("a.py", "#!/usr/bin/env python3\nx = 1\n# why\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("a.py:3:", r.stdout)
+
+    def test_textconv_driver_cannot_hide_a_new_comment(self) -> None:
+        self.write(".gitattributes", "*.py diff=blank\n")
+        self.config("diff.blank.textconv", "true")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "attrs")
+        self.write("a.py", "#!/usr/bin/env python3\nx = 1\n# why\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("a.py:3:", r.stdout)
+
+    def outside_commented_file(self) -> Path:
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        target = Path(outside.name) / "target.py"
+        target.write_text("# outside\nx = 1\n")
+        return target
+
+    def test_untracked_symlink_is_not_read(self) -> None:
+        os.symlink(self.outside_commented_file(), self.repo / "link.py")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_staged_symlink_is_not_read(self) -> None:
+        os.symlink(self.outside_commented_file(), self.repo / "link.py")
+        self.git("add", "link.py")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
     def test_missing_base_fails_when_ci_is_set(self) -> None:
         env = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "CI": "1"}
         r = subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.repo), "--base", "no-such-ref"],

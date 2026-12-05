@@ -2,7 +2,7 @@
 """Fail when the diff against a base ref adds a comment line to code.
 
 Checked: .py and .sh files (a line whose first non-blank character is #, except the shebang on line 1) and
-.js/.ts/.mjs files (a line starting with // or /*). A file with no extension is checked by its shebang
+.js/.ts/.mjs files (a line starting with // or /*). Symlinks are skipped. A file with no extension is checked by its shebang
 (python*, bash, sh, zsh, node). Python uses tokenize, so # inside strings never counts.
 A tracked rename (git mv, staged or committed) is diffed against its old path, so only new comment lines count; an unstaged
 move is an untracked file and counts whole.
@@ -24,6 +24,7 @@ FIX = "delete the comment; encode the constraint as a test, assert or name"
 HASH_EXT = {".sh"}
 SLASH_EXT = {".js", ".ts", ".mjs"}
 SHEBANG_KIND = {"python": "py", "bash": "hash", "sh": "hash", "zsh": "hash", "node": "slash"}
+NO_DRIVERS = ("--no-ext-diff", "--no-textconv")
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@")
 
 
@@ -44,6 +45,8 @@ def shebang_kind(first_line):
 
 
 def language(root, path):
+    if (Path(root) / path).is_symlink():
+        return None
     ext = Path(path).suffix
     if ext == ".py":
         return "py"
@@ -75,7 +78,7 @@ def added_lines(root, base):
     if not mb:
         return None
     mb = mb.strip()
-    status = git(root, "diff", "-z", "--relative", "-M", "--name-status", "--diff-filter=d", mb)
+    status = git(root, "diff", *NO_DRIVERS, "-z", "--relative", "-M", "--name-status", "--diff-filter=d", mb)
     if status is None:
         return None
     added = {}
@@ -83,7 +86,7 @@ def added_lines(root, base):
         path = paths[-1]
         if not language(root, path):
             continue
-        diff = git(root, "diff", "-U0", "-M", "--no-color", "--relative", mb, "--", *paths)
+        diff = git(root, "diff", *NO_DRIVERS, "-U0", "-M", "--no-color", "--relative", mb, "--", *paths)
         if diff is None:
             return None
         for line in diff.splitlines():
@@ -134,7 +137,7 @@ def main(argv=None):
     bad = []
     for path, only in sorted(added.items()):
         f = args.root / path
-        if not f.is_file():
+        if f.is_symlink() or not f.is_file():
             continue
         found = comment_lines(language(args.root, path), f.read_text(errors="replace"))
         bad += [(path, n) for n in sorted(found if only is None else found & only)]
