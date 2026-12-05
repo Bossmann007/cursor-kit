@@ -145,7 +145,7 @@ Each line: the default (the law, linked); when to differ.
 
 ## C. pstack principles (merged)
 
-The 24 pstack principles in our words (MIT, see NOTICE.md); the pstack files stay installed. Our approval, verify and green-tree rules win on conflict.
+The 24 pstack principles in our words (MIT, see NOTICE.md); the pstack files stay installed. The approval, commit, verify and green-tree rules of the repo and the user still apply.
 
 - Already in part A (full rule linked there): A1 subtract-before-you-add, laziness-protocol; A3 prove-it-works; A4 sequence-verifiable-units;
   A6 encode-lessons-in-structure, fix-root-causes; A9 boundary-discipline; A10 explain-the-number.
