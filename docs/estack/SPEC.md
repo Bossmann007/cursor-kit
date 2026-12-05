@@ -48,7 +48,12 @@ with Read allowed there too (the old skill-name grader passes vacuously once the
 and must still fail. Não verifiquei: no case in `evals/` uses a Read grader yet; R1 shows one pass and one fail.
 Independent of Trilha B and missing before: the same re-pointing applies to every public skill absorbed into an
 emode playbook, `grill` or user-only `improve` (the Skill tool cannot load a user-only skill), and `wayfinder`'s
-positive asserts Skill calls to `grilling` and `domain-modeling`, so PR 15 re-points it.
+positive asserts Skill calls to `grilling` and `domain-modeling`, so PR 15 re-points it. `setup-matt-pocock-skills`
+(user-only) has the slash positive `/setup-matt-pocock-skills`; PR 14 merges it into `setup`, so the slash goes away:
+PR 14 re-points the positive to the merged `setup` skill's slash command with the same instruction and the same triage-label marker, and replaces
+the structural near-miss (vacuous once the skill is gone) with no Read of the merged issue-tracker reference. Known
+loss, as for the 13: the `/setup-matt-pocock-skills` command; and the mode becomes reachable by the model-invocable
+`setup` (a gained auto-trigger). Enzo accepts or rejects both before PR 14.
 
 Router capacity (não verifiquei): the 13 descriptions total 6632 characters today (`measure()`'s parser); the router holds 1024, about 79
 per skill. Cheapest proof before R1: a scratchpad plugin with the full 13-row router and the 26 existing prompts on
@@ -898,8 +903,8 @@ O6 (every option: no case newly below 2 of 3 or below its PR 3a/3b baseline).
 | 16 | 13e | review, prototype (code-review, prototype; simplify cut to the built-in) | 320 | 8 | same |
 | 17 | 13f | phase-end, pause-resume (senior-check; retro and handoff are already user-only) | 320 | 7 | same |
 | 18 | 13g | unattended, authoring-a-skill | 320 | 7 | same |
-| 19 | 14 | `setup` merge | 300 | 7 | both setup pairs pass |
-| 20 | 15 | `grill` merge (user-only); `improve` set user-only; their pairs and `wayfinder`'s positive re-pointed; targets of 0.2 | 300 | 3 | MI <= 3, `SKILL.md` <= 1900, markdown caps of 0.2, always-loaded <= 3600 characters, lint 0 outside personal playbooks |
+| 19 | 14 | `setup` merge; `setup-matt-pocock-skills` pair re-pointed (0.1) | 300 | 7 | both setup pairs pass |
+| 20 | 15 | `grill` merge (user-only); `improve` set user-only; their pairs and `wayfinder`'s positive re-pointed; targets of 0.2 | 300 | 3 | MI <= 3, `SKILL.md` <= 1900, markdown caps of 0.2, always-loaded <= 3424 characters, lint 0 outside personal playbooks |
 
 PRs 5b, 8, 9, 10a-10c, 11, 17 and 18 keep their rows in table 13 and are off this path.
 
