@@ -10,22 +10,23 @@ description: >
 
 # principles
 
-These are defaults, not laws: a different choice is fine when it is deliberate and written down (ADR or PR body)
-with the reason. A law is not an excuse either: "it's Parkinson" does not replace a plan. Review now and then
-whether you used the default or chose otherwise on purpose, and why; keep, adjust or drop items from that.
+Defaults, not laws: choosing otherwise is fine when deliberate and written down with the reason (ADR or PR body); a law is no excuse either
+("it's Parkinson" does not replace a plan). Now and then review whether you used the default or chose otherwise on purpose, and why; keep, adjust or drop items.
 
 ## A. Engineering
 
 Each block: **Default**, **Different when**, **Check** (a command, a file, or a reviewer question).
+`→ <name>` is a pstack principle skill (user-only, so no Skill call): Read `skills/<name>/SKILL.md` under the `installPath` of the active
+`pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins.json`. No pstack: keep working from this text. If this text and a principle disagree, ask a third reviewer which is right.
 
 ### 1. KISS: the simplest thing that solves it
 
 - Default: fewest parts, least config, least code. If config grows, stop and simplify first. Clever code only where
   performance was measured, with a comment ([Kernighan](https://lawsofsoftwareengineering.com/laws/kernighans-law/)).
   Complexity only moves ([Tesler](https://lawsofsoftwareengineering.com/laws/teslers-law/)): choose who pays it.
-  Source: [KISS](https://en.wikipedia.org/wiki/KISS_principle). Removing first: pstack `principle-subtract-before-you-add`.
+  Source: [KISS](https://en.wikipedia.org/wiki/KISS_principle). → principle-subtract-before-you-add, principle-laziness-protocol, principle-minimize-reader-load
 - Different when: security, data formats and consent need the extra care even if less simple.
-- Check: "can one part, flag or file go and it still works?"
+- Check: "can one part, flag or file go and `scripts/verify` still passes?"
 
 ### 2. Size first; large work needs an approved SPEC; docs in the same PR
 
@@ -40,17 +41,16 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
 - Default: built = `scripts/verify` exit 0 with the output shown; done = a real user used it on a real case (code-only
   work with no outside user is done when built). Built is not done. Merge only with a review of the exact commit and
   verify green on it; nothing pushed after the review. Source: emode +
-  [90-90 rule](https://lawsofsoftwareengineering.com/laws/ninety-ninety-rule/). Method: pstack `principle-prove-it-works`.
+  [90-90 rule](https://lawsofsoftwareengineering.com/laws/ninety-ninety-rule/). → principle-prove-it-works, principle-test-behavior-not-implementation
 - Different when: a throwaway draft or prototype, marked as such.
 - Check: `scripts/verify; echo $?` prints 0, and its output shows how many tests ran and how many were skipped.
   0 ran, or all relevant ones skipped, is not green: [vacuously true](https://en.wikipedia.org/wiki/Vacuous_truth).
-  Example: a gate suite reported OK while 18 tests that needed one dependency were skipped: those 18 proved nothing. The reviewed
-  SHA equals `git rev-parse HEAD`.
+  Example: a gate suite reported OK while 18 tests needing one dependency were skipped: they proved nothing. The reviewed SHA equals `git rev-parse HEAD`.
 
 ### 4. Small PRs, about 400 lines at most
 
 - Default: past ~400 changed lines, split into slices that stand alone. Big PRs slow review and hide bugs; when
-  behind, cut scope ([Brooks](https://lawsofsoftwareengineering.com/laws/brooks-law/)).
+  behind, cut scope ([Brooks](https://lawsofsoftwareengineering.com/laws/brooks-law/)). → principle-sequence-verifiable-units
 - Different when: generated files (lockfile, auto migration) or a mechanical rename, explained in the PR body.
 - Check: `git diff --stat <default-branch>...HEAD | tail -1`.
 
@@ -65,12 +65,11 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
 
 - Default: a rule that matters becomes an automatic check (verify, hook, CI) that fails on its own, e.g. a verify step
   that fails on a forbidden commit trailer. What can fail once will ([Murphy](https://lawsofsoftwareengineering.com/laws/murphys-law/),
-  as margin). When it broke: pstack `principle-fix-root-causes`.
-  A guard has two properties: safety (it blocks the bad case) and liveness (normal work still gets through).
-  A gate change let gh reads pass inside for-loops (live) but let a zsh trick run commands (not safe), so it was
-  reverted: when the two conflict, safety wins and the false positive is accepted.
+  as margin). → principle-encode-lessons-in-structure, principle-fix-root-causes
+  A guard needs safety (it blocks the bad case) and liveness (normal work still gets through). A gate change let gh reads pass inside
+  for-loops (live) but let a zsh trick run commands (not safe), so it was reverted: when they conflict, safety wins and the false positive is accepted.
 - Different when: a harmless style preference; it stays in the rule text.
-- Check: "which command fails if this rule is broken?" No command, no guard. Test both properties: one case it
+- Check: "which command fails if this rule is broken?" (`scripts/verify`, a hook, CI). No command, no guard. Test both properties: one case it
   must block, one it must let pass.
 
 ### 7. Pinned versions
@@ -91,14 +90,14 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
 
 - Default: unexpected input returns an explained error instead of a guess. Never relax validation, approvals or
   injection guards. [Postel](https://lawsofsoftwareengineering.com/laws/postels-law/) as revised by
-  [RFC 9413](https://www.rfc-editor.org/rfc/rfc9413): too much tolerance locks you into others' bugs.
+  [RFC 9413](https://www.rfc-editor.org/rfc/rfc9413): too much tolerance locks you into others' bugs. → principle-boundary-discipline
 - Different when: reading messy data only to display it, where accepting it is harmless; mark it '?'.
 - Check: a test that feeds bad input and asserts the error message; `scripts/verify` runs it.
 
 ### 10. The metric is not the goal
 
 - Default: coverage, benchmark scores and test counts are for conversation; before celebrating, check the number
-  still tracks the goal ([Goodhart](https://lawsofsoftwareengineering.com/laws/goodharts-law/)).
+  still tracks the goal ([Goodhart](https://lawsofsoftwareengineering.com/laws/goodharts-law/)). → principle-explain-the-number
 - Different when: the number is the contract itself (an agreed max latency, a size limit).
 - Check: "if this number improved and the goal did not, how would we notice?" Read the goal's own output
   (`scripts/verify`), not only the count.
@@ -106,7 +105,7 @@ Each block: **Default**, **Different when**, **Check** (a command, a file, or a 
 ### Also (one line each)
 
 - [Gall](https://lawsofsoftwareengineering.com/laws/galls-law/): the smallest end-to-end version works before it grows; differ when a mature system already exists to reuse.
-- [YAGNI](https://lawsofsoftwareengineering.com/laws/yagni/): no feature or abstraction without a use today, except data formats, security, consent.
+- [YAGNI](https://lawsofsoftwareengineering.com/laws/yagni/): no feature or abstraction without a use today, except data formats, security, consent. → principle-subtract-before-you-add
 - [Chesterton](https://en.wikipedia.org/wiki/Chesterton%27s_fence): know why something exists before removing it, unless you made it recently and know.
 - [Lindy](https://lawsofsoftwareengineering.com/laws/lindy-effect/): mature dependencies by default; a new one needs an ADR saying why.
 - [Bus factor](https://lawsofsoftwareengineering.com/laws/bus-factor/): how to run, deploy and recover is written (README, runbook), not only in a head.
@@ -143,6 +142,29 @@ Each line: the default (the law, linked); when to differ.
 - **Numbers and news**: before chasing a number or trusting a statistic, ask if it became an empty target, and find the
   primary source ([Goodhart](https://lawsofsoftwareengineering.com/laws/goodharts-law/), [Campbell](https://en.wikipedia.org/wiki/Campbell%27s_law));
   differ when the number is the goal itself.
+
+## C. pstack principles (merged)
+
+The 24 pstack principles in our words (MIT, see NOTICE.md); the pstack files stay installed. The user's and the repo's own rules (approval, commit, verify, green tree) already apply; they are not an exception to the third-reviewer clause above.
+
+- Already in part A (full rule linked there): A1 subtract-before-you-add, laziness-protocol; A3 prove-it-works; A4 sequence-verifiable-units;
+  A6 encode-lessons-in-structure, fix-root-causes; A9 boundary-discipline; A10 explain-the-number.
+- **Attack the premise**: two fixes that share one premise failed the same gate: write the premise down and test it before the next fix → principle-attack-the-premise
+- **Build the lever**: non-trivial work (edit, migration, analysis, check) gets a small rerunnable script, not hand work; skip it only for a couple of obvious edits → principle-build-the-lever
+- **Exhaust the design space**: a new UI or architecture choice with no precedent gets 2-3 throwaway prototypes side by side before committing → principle-exhaust-the-design-space
+- **Experience first**: when convenience and the user's experience conflict, pick the experience; ship fewer polished features. The user includes the next maintainer → principle-experience-first
+- **Foundational thinking**: before logic, fix the core types and data shape, and scaffold first (CI, tests, shared types); isolate state concurrent actors share → principle-foundational-thinking
+- **Guard the context window**: bulk output and long files go to subagents; keep summaries, not raw payloads, in the main thread; cap files per phase → principle-guard-the-context-window
+- **Make operations idempotent**: a state-changing step starts from the current state and converges however often it runs; leftovers must be recognizable as stale → principle-make-operations-idempotent
+- **Migrate callers, then delete the legacy API**: when nobody outside depends on the old API, move every caller and delete it in one wave, no compatibility layer (public behavior: A8; grep callers outside the repo first) → principle-migrate-callers-then-delete-legacy-apis
+- **Minimize reader load**: collapse wrappers with one caller and shrink mutable state; a new reader should answer "where does X come from, what can change X" in 30 seconds → principle-minimize-reader-load
+- **Model the domain**: stateful or branch-heavy logic gets a data structure (state machine, typed model, union) instead of scattered booleans; keep boring code when the shape is stable → principle-model-the-domain
+- **Never block on the human**: on reversible work proceed and explain; ask only before irreversible actions (force-push, deleting data, sending outside). The user's and the repo's commit, push and approval rules apply → principle-never-block-on-the-human
+- **Outcome-oriented execution**: a planned rewrite or migration with declared phase boundaries may break between phases, scoped and reversible; verify fully at the end. Otherwise stay green → principle-outcome-oriented-execution
+- **Redesign from first principles**: a new requirement on an existing design: redesign as if it had always been required, update every reference, deliver incrementally → principle-redesign-from-first-principles
+- **Separate before serializing shared state**: concurrent writers get their own file, key or branch, merged on read; lock only when one shared writer is a real invariant → principle-separate-before-serializing-shared-state
+- **Test behavior, not implementation**: a test asserts what users of the code can observe; it fails when behavior breaks and survives internal changes; expected values come from the requirement → principle-test-behavior-not-implementation
+- **Type system discipline**: in typed code make illegal states unrepresentable, give same-primitive values distinct types, parse external data at the boundary, derive types from the schema → principle-type-system-discipline
 
 ## Failures
 

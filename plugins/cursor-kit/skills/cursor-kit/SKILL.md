@@ -11,13 +11,13 @@ Use the compatible part of this repository as the default operating layer for Co
 
 - `codebase-memory` MCP: explore code structure with graph/search tools before broad reads.
 - `ai-memory` MCP: long-horizon wiki and handoff context only; `AGENTS.md`, `PROJECT.md`, and `.claude/state` remain authoritative.
-- Kit skills: `setup-project`, `setup-ai-memory`, `setup-pucpr`, `verification-planning`, `simplify`, and `blindspot-pass`.
+- Kit skills: `setup-project`, `setup-ai-memory`, `setup-pucpr`, `verification-planning`, and `blindspot-pass`.
 
 ## Working rules
 
 1. Use the smallest working change. Check whether the work is needed, reuse existing code, prefer the standard library and native features, then add the minimum code required.
 2. For non-trivial work, establish an evidence path before editing: target files, validation command, and expected result.
-3. After behavior is proven, run a simplify pass; before shipping, run a blind-spot pass for edge cases, silent failures, security, and accessibility.
+3. After behavior is proven, run the built-in `/simplify`; before shipping, run a blind-spot pass for edge cases, silent failures, security, and accessibility.
 4. When exploring a codebase, prefer `codebase-memory` search/graph/snippet/trace tools. Read a whole file only when it is the task-focus file, small, or needed after targeted exploration.
 5. Keep session continuity in this order: `AGENTS.md`, `PROJECT.md` decisions, `.claude/state/checkpoint.json`, `.claude/state/failures.jsonl`, then ai-memory handoff context.
 6. Never write secrets to memory, project docs, checkpoints, skill output, commits, or ai-memory.

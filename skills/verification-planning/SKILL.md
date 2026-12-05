@@ -119,6 +119,6 @@ Status: established | limited | refuted | not-run-yet
 |--------------|------|
 | `emode` / `/poteto-mode` | Call this in the Spec step (or before implementing) for non-trivial work |
 | `blindspot-pass` | Second pass after the path runs |
-| `simplify` | Only after behavior is proven |
+| `/simplify` (built-in) | Only after behavior is proven |
 | quality-gates templates | Measure-only static gates — not a substitute for the claim |
 | checkpoint | Persist `tests` + `next_action` in `.claude/state/checkpoint.json` (agent owns semantics; hooks merge files) |
