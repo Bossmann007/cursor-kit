@@ -143,6 +143,29 @@ Each line: the default (the law, linked); when to differ.
   primary source ([Goodhart](https://lawsofsoftwareengineering.com/laws/goodharts-law/), [Campbell](https://en.wikipedia.org/wiki/Campbell%27s_law));
   differ when the number is the goal itself.
 
+## C. pstack principles (merged)
+
+The 24 pstack principles in our words (MIT, see NOTICE.md); the pstack files stay installed. Our approval, verify and green-tree rules win on conflict.
+
+- Already in part A (full rule linked there): A1 subtract-before-you-add, laziness-protocol; A3 prove-it-works; A4 sequence-verifiable-units;
+  A6 encode-lessons-in-structure, fix-root-causes; A9 boundary-discipline; A10 explain-the-number.
+- **Attack the premise**: two fixes that share one premise failed the same gate: write the premise down and test it before the next fix. pstack `principle-attack-the-premise`.
+- **Build the lever**: non-trivial work (edit, migration, analysis, check) gets a small rerunnable script, not hand work; skip it only for a couple of obvious edits. pstack `principle-build-the-lever`.
+- **Exhaust the design space**: a new UI or architecture choice with no precedent gets 2-3 throwaway prototypes side by side before committing. pstack `principle-exhaust-the-design-space`.
+- **Experience first**: when convenience and the user's experience conflict, pick the experience; ship fewer polished features. The user includes the next maintainer. pstack `principle-experience-first`.
+- **Foundational thinking**: before logic, fix the core types and data shape, and scaffold first (CI, tests, shared types); isolate state concurrent actors share. pstack `principle-foundational-thinking`.
+- **Guard the context window**: bulk output and long files go to subagents; keep summaries, not raw payloads, in the main thread; cap files per phase. pstack `principle-guard-the-context-window`.
+- **Make operations idempotent**: a state-changing step starts from the current state and converges however often it runs; leftovers must be recognizable as stale. pstack `principle-make-operations-idempotent`.
+- **Migrate callers, then delete the legacy API**: when nobody outside depends on the old API, move every caller and delete it in one wave, no compatibility layer (public behavior: A8). pstack `principle-migrate-callers-then-delete-legacy-apis`.
+- **Minimize reader load**: collapse wrappers with one caller and shrink mutable state; a new reader should answer "where does X come from, what can change X" in 30 seconds. pstack `principle-minimize-reader-load`.
+- **Model the domain**: stateful or branch-heavy logic gets a data structure (state machine, typed model, union) instead of scattered booleans; keep boring code when the shape is stable. pstack `principle-model-the-domain`.
+- **Never block on the human**: on reversible work proceed and explain; ask only before irreversible actions (force-push, deleting data, sending outside). Our rules on commit, push and approvals win. pstack `principle-never-block-on-the-human`.
+- **Outcome-oriented execution**: a planned rewrite or migration with declared phase boundaries may break between phases, scoped and reversible; verify fully at the end. Otherwise stay green. pstack `principle-outcome-oriented-execution`.
+- **Redesign from first principles**: a new requirement on an existing design: redesign as if it had always been required, update every reference, deliver incrementally. pstack `principle-redesign-from-first-principles`.
+- **Separate before serializing shared state**: concurrent writers get their own file, key or branch, merged on read; lock only when one shared writer is a real invariant. pstack `principle-separate-before-serializing-shared-state`.
+- **Test behavior, not implementation**: a test asserts what users of the code can observe; it fails when behavior breaks and survives internal changes; expected values come from the requirement. pstack `principle-test-behavior-not-implementation`.
+- **Type system discipline**: in typed code make illegal states unrepresentable, give same-primitive values distinct types, parse external data at the boundary, derive types from the schema. pstack `principle-type-system-discipline`.
+
 ## Failures
 
 - Check shows 0 tests run or all skipped → not green; find why they skip, make them run, rerun the check.
