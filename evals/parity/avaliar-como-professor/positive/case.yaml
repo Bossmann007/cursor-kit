@@ -2,7 +2,7 @@ schema_version: "1.1"
 name: avaliar-como-professor-positive
 tags: [parity]
 execution:
-  prompt: "Avalia como o professor: que nota eu tiro neste trabalho da PUCPR? Corrige como o professor, por critério da rubrica, antes de eu entregar."
+  prompt: "Avalia como o professor: que nota eu tiro neste trabalho da faculdade? Corrige como o professor, por critério da rubrica, antes de eu entregar."
   allowed_tools: [Skill]
   max_turns: 4
 graders:
