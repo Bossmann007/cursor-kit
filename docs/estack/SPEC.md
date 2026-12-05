@@ -3,6 +3,105 @@
 Status: draft for review. Author: Enzo Bossmann. Date: 2026-12-03.
 Scope of this document: what to build and how to prove it. No code changes ship with it.
 
+## 0. Amendment 2026-12-05: Trilha A only
+
+Enzo decided on 2026-12-05 that this project does not do Trilha B: the private overlay repo `estack-personal`, the
+plugin rename and publication, the blind head-to-head (H2H) against pstack, and paid evals in CI. This section wins
+over every other line of this SPEC. Superseded or dropped: G1; the rename part of D1; D4a, D5, D9; the
+`estack-personal/` tree in section 3; the overlay rows of 3.1 and 3.2 (those files stay in this repo; skills per 0.1);
+the overlay destinations in 3.3 (`bots.md` and the reverts log path go to `skills/personal/playbooks/`); all of 7.2;
+the paid `evals.yml` block in section 8; section 12 steps 2-6 (O7); O3, O4, O5. Plugin and marketplace keep today's
+names, so `estack@estack` in sections 5, 8 and 12 means today's `cursor-kit` plugin, and parity graders keep matching
+`cursor-kit:<skill>`. Where a later line still says overlay, combined config, H2H or `evals.yml`, read it through 0.1-0.3.
+
+### 0.1 Where the 15 overlay-bound skills go (all stay in this repo)
+
+| Skills | Goes to | MI | Why |
+|---|---|---|---|
+| new-bot, pr-head-review, setup-pucpr, avaliar-como-professor, apresentacao-animada, estilo-apps, setup-ai-memory, ai-memory-curate, 4d, be-delusional, asd-ste100, digest-files, find-skills (13) | `skills/personal/playbooks/<name>.md`, routed by `skills/personal/SKILL.md` | router only | each parity positive is a natural-language prompt that asserts auto-trigger |
+| teach, wayfinder | unchanged standalone skills | no (already user-only) | their positives are the slash prompts `/teach` and `/wayfinder`; as playbooks the slash commands vanish and the cases fail |
+| principles part B; emode's specialist-bot section | `skills/personal/playbooks/life-principles.md`, `bots.md` (PR 12) | no | personal text, no own trigger case |
+
+Router (`skills/personal/SKILL.md`, model-invocable): description on one line, <= 1024 characters, carrying the
+trigger words of the 13; body one row per playbook (trigger → `playbooks/<name>.md`, plus that skill's "do not use
+for" clause, because the near-miss negatives rely on it) and one rule: Read exactly one playbook and follow it as the
+old skill. Bodies move verbatim: `playbooks/<name>.md` is the old `SKILL.md` without frontmatter, support files go to
+`playbooks/<name>/`, and only relative paths change. A free test compares each playbook with the old `SKILL.md` at the move PR's base
+commit (not `v0.3.1`: `apresentacao-animada` changed since the tag) after stripping frontmatter and normalizing the rewritten relative paths
+(CI checks out with `fetch-depth: 0`). Callers by name move with the
+skill: emode's `/be-delusional` line in R2; the reviewer bots that call `pr-head-review` live outside this repo, so
+R3 lists them (section 12 caller grep) as Enzo-side follow-ups that break until updated. Known loss: today each of
+the 13 is also a slash command (`/4d`, `/be-delusional`); it becomes `/personal <name>` (não verifiquei; R1 proves it with one
+slash-form case per moved skill). This breaks the "no skill loses behavior" invariant for the slash form: Enzo
+accepts or rejects it before R1. MI path: emode + setup + personal = 3;
+`grill` and `improve` become user-only and are reached through emode's route table by Read.
+
+No other user-only demotion is planned: flipping one of the 13 fails its natural-language positive by construction
+(a behavior loss) and breaks its Skill-tool callers. If the router cannot carry a trigger (below), the cheapest
+candidates are setup-ai-memory and ai-memory-curate (one-time or explicit jobs), each only with Enzo's yes, its
+positive rewritten to the slash form and reported as a lost auto-trigger.
+
+Parity on the new route. Prompts stay frozen; the move PR re-points only that skill's pair. Positive: `tool_used:
+Skill` matching `cursor-kit:personal` plus `tool_used: Read` with `input_match` on `personal/playbooks/<name>.md`,
+and `allowed_tools: [Skill, Read]` (today's `[Skill]` makes the Read impossible). Negative: no Read of that playbook,
+with Read allowed there too (the old skill-name grader passes vacuously once the skill is gone, so it is replaced). The negative control stays
+and must still fail. Não verifiquei: no case in `evals/` uses a Read grader yet; R1 shows one pass and one fail.
+Independent of Trilha B and missing before: the same re-pointing applies to every public skill absorbed into an
+emode playbook, `grill` or user-only `improve` (the Skill tool cannot load a user-only skill), and `wayfinder`'s
+positive asserts Skill calls to `grilling` and `domain-modeling`, so PR 15 re-points it. `setup-matt-pocock-skills`
+(user-only) has the slash positive `/setup-matt-pocock-skills`; PR 14 merges it into `setup`, so the slash goes away:
+PR 14 re-points the positive to the merged `setup` skill's slash command with the same instruction and the same
+triage-label marker. Known loss, as for the 13: the `/setup-matt-pocock-skills` command; Enzo accepts or rejects it
+before PR 14. The model-invocable `setup` could also reach the mode on its own (a gained auto-trigger); Enzo decides
+that before PR 14 too, and PR 14 follows his branch. Accepted: today's near-miss prompt (issue tracker, triage labels,
+domain docs) becomes a second positive expecting the Read of the merged reference, and PR 14 adds a new near-miss
+that is a true neighbour (for example, a prompt that only asks what issue triage is). Rejected: `setup`'s description
+names none of issue tracker, triage labels or domain-doc layout, its body reads the merged reference only when the
+slash command carries that mode's argument, and the near-miss becomes no Read of that reference (the old skill-name
+grader is vacuous once the skill is gone).
+
+Router capacity (não verifiquei): the 13 descriptions total 6632 characters today (`measure()`'s parser); the router holds 1024, about 79
+per skill. Cheapest proof before R1: a scratchpad plugin with the full 13-row router and the 26 existing prompts on
+Sonnet, 3 runs, about $5.20 (0.3 unit price). Kill rule: if a moved skill's positive stays below 2 of 3 after
+two description rewrites, stop the R series and ask Enzo; the route stays, the candidates above apply.
+
+### 0.2 Gates for one repo
+
+- **G2** (replaces the 1.1 row): at most 3 model-invocable skills; `SKILL.md` total <= 1900 over all of `skills/`.
+  A body that becomes a playbook leaves that count, as in the old overlay plan, so the guard is D4's markdown cap, which splits: <= 2600 outside
+  `skills/personal/`, `skills/teach/`, `skills/wayfinder/`; inside them a ratchet at what R7 measures (about 2900
+  today, by `measure()` in `tests/test_skill_budget.py`). This plan does not trim personal text, and says so.
+  Personal playbooks are verbatim, so the skill-lint Job and refusal fields and the 0-failures target skip them.
+- **G3**: cases exist for every skill (CI checks presence); they run locally, and the committed run report replaces
+  "in CI". **G5**: a ratchet only: `personal_term_lines` never rises, PRs 8 and 15 lower it to what they print, no
+  "= 0" target, because personal skills stay here; the `docs/estack/` exclusion stays. **Context ceiling**: one
+  number, <= 3424 characters (the 2400 public part plus the router's 1024).
+- **D15, O2**: a losing playbook goes back to its pre-move skill, not to an overlay; as a model-invocable skill it
+  breaks MI <= 3, so its form (user-only or a lost MI slot) is Enzo's call in O2; the weekly test-split run becomes
+  a local run before PR 15. No `v1.0.0` tag in this plan (PR 19 owned it).
+- Every PR from here: no budget in `tests/budgets.json` raised. Headroom today is 1 line of skill markdown (5852 of
+  5853) and 0 description characters (12863), so the router never lands alone: R1 creates it with its first two
+  moves; in every R PR, router lines added <= frontmatter lines removed and router description characters added <=
+  description characters removed (R1: <= 659); the router must also pass skill-lint (numbered steps with a check,
+  a recovery heading), since verify fails a changed skill; its text avoids the six personal terms (line count; R7's
+  `setup-pucpr` row carries one, offset by the frontmatter it removes).
+
+### 0.3 Task parity (open decision O6)
+
+Unit prices: about $0.067 per Sonnet trigger case run, measured in PRs 3a and 3b ($7.82 for 117 runs, $7.67 for
+114; the baseline model, so keep it for comparable runs); about $0.75 per Opus task run on one version (section 8 guess).
+
+| Option | What runs per PR | Proves | Est. per PR |
+|---|---|---|---|
+| A-lite | the moved skills' pairs and slash cases (about 6 cases, 3 runs) + the verbatim-body test; full suite only at R4, R7 and PR 15 | as A, but another skill's trigger stolen by a router edit shows up late | about $1.20; full-suite PRs about $15.50 |
+| A | full trigger-parity suite every PR (77 cases, 3 runs: one router edit can steal another skill's trigger) + the verbatim-body test; no `evals/run.py`, PRs 4b and 4c skipped | R1-R7 fully (body unchanged, route proven); for PRs 12-15 only the route, not behavior | about $15.50 |
+| B | A + one task case per public skill whose text a PR rewrites or merges, old (base commit, once in 4c) vs new, n = 3, pass within one run (7.1), `--max-cost-usd 25` | every skill, including rewritten ones | R PRs $15.50; PRs 12-15 about $17.80-24.50 (1-4 skills); one-time baseline about $50 (22 skills, at the PR's base commit) |
+| C | B with n = 10 on every case | the same, tighter | about 3x B's task part |
+
+Runner for B: `claude plugin eval --ablation none --scaffold` with regex or LLM graders where a case needs no hidden
+check; a grader that runs a check script is not in `claude plugin eval --help` (não verifiquei), and if a case needs
+one, PR 4b ships a minimal `evals/run.py` for task parity only (no matrix, no `normalize.py`, no leak check).
+
 ## 1. Goal
 
 Turn this repo (cursor-kit, plugin version 0.3.1) into **estack**: a public Claude Code plugin, laid out as close to
@@ -12,11 +111,11 @@ pstack 0.15.50 as possible, and measurably better than it.
 
 | # | Criterion | Proof command or artifact |
 |---|---|---|
-| G1 | Blind head-to-head on the same 20 real tasks (bug, feature, refactor, review, spec), pstack `poteto-mode` vs new `emode`, same model, judged without knowing which is which. estack wins >= 14/20. | `evals/results/h2h/<run>/scoreboard.md` (section 7.2) |
-| G2 | At most 3 model-invocable skills; total `SKILL.md` lines <= 1900. Measured on the configuration Enzo runs (public plugin + private overlay), not the public tree alone, so moving skills to the overlay does not count as trimming. | `tests/test_skill_budget.py` (section 8) in the public repo; the combined count by `evals/gate.py --config` in the overlay repo's CI, which checks out the public repo at the pinned tag (public CI cannot read the private overlay) |
-| G3 | Every skill has an eval in CI: a trigger test (fires when it should, not when it should not) and a task test. | `tests/test_evals_present.py` + `.github/workflows/evals.yml` (CI part needs O4) |
+| G1 | **Dropped (Trilha B, Enzo 2026-12-05).** Blind head-to-head on the same 20 real tasks (bug, feature, refactor, review, spec), pstack `poteto-mode` vs new `emode`, same model, judged without knowing which is which. estack wins >= 14/20. | `evals/results/h2h/<run>/scoreboard.md` (section 7.2) |
+| G2 | At most 3 model-invocable skills; total `SKILL.md` lines <= 1900 over all of `skills/`, `skills/personal/` included (0.2), so a move into it is not trimming. | `tests/test_skill_budget.py` (section 8) |
+| G3 | Every skill has an eval, run locally (0.2): a trigger test (fires when it should, not when it should not) and a task test per O6. | `tests/test_evals_present.py` + the committed local run report |
 | G4 | One install command brings skills and hooks; a clean-config install test passes in CI. | `install` job in `.github/workflows/ci.yml` |
-| G5 | 0 personal references in the public package (the six terms enzo, bossmann, openbot, pucpr, clinic, maria, case-insensitive = 0), except an explicit allowlist set by Enzo's O1 decision: the owner handle inside this repo's URL (`github.com/Bossmann007/estack`; other repos such as `estack-personal` stay hits) and the copyright holder line in `LICENSE`; personal content lives in a private overlay. | `scripts/check-public.sh` (section 8) |
+| G5 | Amended (0.2): a ratchet, no "= 0" target. Originally: 0 personal references in the public package (the six terms enzo, bossmann, openbot, pucpr, clinic, maria, case-insensitive = 0), except an explicit allowlist set by Enzo's O1 decision: the owner handle inside this repo's URL (`github.com/Bossmann007/estack`; other repos such as `estack-personal` stay hits) and the copyright holder line in `LICENSE`; personal content lives in a private overlay. | `scripts/check-public.sh` (section 8) |
 
 Invariants for every PR: `scripts/verify` green; no current skill loses behavior (parity evals in section 7.1 prove
 it); Enzo's live setup (`~/.claude`, `~/.cursor`) does not change until the planned switch (section 12); no PolyForm
@@ -68,22 +167,22 @@ Each row names the principle that set it (`skills/principles/SKILL.md` part A, o
 
 | # | Decision | Choice | Principle | What it cut |
 |---|---|---|---|---|
-| D1 | Plugin and repo name | One technical name, `estack` (no hyphen), for repo, plugin and marketplace. Owner: decided (O1). **Enzo's decision (2026-12-03):** no organization; the repo stays under the personal account as `Bossmann007/estack` (renamed by Enzo; the old URL redirects); copyright stays with the current holder. | Hyrum: a rename is a public change, done once, with a version bump | `cursor-kit` and `bossmann` as public names |
+| D1 | Plugin and repo name | Rename part dropped (0). One technical name, `estack` (no hyphen), for repo, plugin and marketplace. Owner: decided (O1). **Enzo's decision (2026-12-03):** no organization; the repo stays under the personal account as `Bossmann007/estack` (renamed by Enzo; the old URL redirects); copyright stays with the current holder. | Hyrum: a rename is a public change, done once, with a version bump | `cursor-kit` and `bossmann` as public names |
 | D2 | Model-invocable skills | Two: `emode` (router) and `setup`. The third slot stays empty. | KISS; Subtract Before You Add | 31 model-invocable descriptions |
 | D3 | Where absorbed skills go | Into `skills/emode/playbooks/*.md`, read by the router. Not demoted user-only skills. | Minimize Reader Load: one entry point, one level of files | 30 separate skills |
-| D4a | Overlay shape | The overlay has one model-invocable router skill (`personal`, description <= 1024 characters carrying the trigger words of its 13 model-invocable skills) plus its former skills as playbooks; so the combined config has exactly 3 model-invocable skills (emode, setup, personal) and their triggers survive, proven by the overlay's parity cases. Skill markdown: today 5742 lines in all (3838 in `SKILL.md`); public-bound skills 2874, overlay-bound 2868. After: public about 1900 (about 970 lines of text cut by merging and the D13 cuts); overlay about 2950 (text kept, reshaped into playbooks, about 80 router lines added). The overlay is not trimmed by this plan, and the SPEC says so. | Minimize Reader Load; G2 measured on the real config | 15 overlay skills as separate skills |
-| D4 | Line budget | `SKILL.md` <= 1900 total (G2) **and** all markdown under `skills/` <= 2600, so lines cannot just move into playbooks. | Goodhart: the number must still track the goal | none |
-| D5 | Personal content | A private overlay repo `estack-personal`, installed through Enzo's existing directory marketplace `bossmann-local`. | Separate Before Serializing Shared State | personal text in the public tree |
+| D4a | Overlay shape | **Dropped (Trilha B, Enzo 2026-12-05).** The overlay has one model-invocable router skill (`personal`, description <= 1024 characters carrying the trigger words of its 13 model-invocable skills) plus its former skills as playbooks; so the combined config has exactly 3 model-invocable skills (emode, setup, personal) and their triggers survive, proven by the overlay's parity cases. Skill markdown: today 5742 lines in all (3838 in `SKILL.md`); public-bound skills 2874, overlay-bound 2868. After: public about 1900 (about 970 lines of text cut by merging and the D13 cuts); overlay about 2950 (text kept, reshaped into playbooks, about 80 router lines added). The overlay is not trimmed by this plan, and the SPEC says so. | Minimize Reader Load; G2 measured on the real config | 15 overlay skills as separate skills |
+| D4 | Line budget | Cap split in 0.2. `SKILL.md` <= 1900 total (G2) **and** all markdown under `skills/` <= 2600, so lines cannot just move into playbooks. | Goodhart: the number must still track the goal | none |
+| D5 | Personal content | **Dropped (Trilha B, Enzo 2026-12-05).** A private overlay repo `estack-personal`, installed through Enzo's existing directory marketplace `bossmann-local`. | Separate Before Serializing Shared State | personal text in the public tree |
 | D6 | Permissions | Plugin shipping of `permissions.deny` is not documented (the plugin docs document only `hooks` in `hooks/hooks.json`), so it is treated as unsupported; PR 10a tests it once with a throwaway plugin. The deny rules in `claude-hooks.json.template:3-14` become a `PreToolUse` guard hook. | The guard is a tool, not goodwill | the settings.json deny merge for plugin users |
 | D7 | Opt-in for writes outside the project | Plugin `userConfig` options, read by hooks as `CLAUDE_PLUGIN_OPTION_<KEY>` (manifest reference). Default off. | Graceful degradation; Postel (RFC 9413) | silent writes to `~/Backups` |
 | D8 | Per-skill evals | Trigger and parity suites: `claude plugin eval` (native: cases, graders, `tool_used` on Skill and Read, tags, per-case `runs`, `max_turns`, `timeout_seconds`, aggregate `costUsd`). Task suites (with/without), the model matrix and the head-to-head: the thin `evals/run.py`, because plugin-evals.md documents no resume, no per-run tokens, no transcript in the JSON, no effort per case, no non-Claude judge and no blind grading. | Reuse, don't copy; Lindy | a home-grown eval runner for G3 |
-| D9 | Head-to-head | A thin custom runner (A vs B is not what `claude plugin eval` does: it compares with and without one plugin). | Build the Lever | manual grading |
+| D9 | Head-to-head | **Dropped (Trilha B, Enzo 2026-12-05).** A thin custom runner (A vs B is not what `claude plugin eval` does: it compares with and without one plugin). | Build the Lever | manual grading |
 | D10 | Paid evals and `scripts/verify` | `scripts/verify` runs only free, deterministic gates; paid model evals run in a separate workflow. | Done has proof; flaky checks are not proof | model calls inside verify |
-| D11 | ai-memory | Moves to the overlay (installer, `setup-ai-memory`, `ai-memory-curate`). Public docs link it as an optional companion. | YAGNI for strangers; fixes readiness H2 | default-on third-party service |
+| D11 | ai-memory | Amended (0.1): the skills become personal playbooks; scripts stay. Was: moves to the overlay (installer, `setup-ai-memory`, `ai-memory-curate`). Public docs link it as an optional companion. | YAGNI for strangers; fixes readiness H2 | default-on third-party service |
 | D12 | pstack dependency | estack runs with pstack uninstalled. Ideas credited, no runtime pointer to pstack. | Outcome-Oriented Execution | `emode/SKILL.md:43,53,56,78,81,83,84,125,133-135` |
 | D13 | Built-in overlap | `simplify` and `code-review` are cut: Claude Code ships `/simplify` and `/code-review`; the review playbook keeps the two-axis method. | Reuse; Chesterton (they predate the built-ins) | 157 lines |
 | D14 | Versioning | Tag `v0.3.1` on master now; SemVer; `CHANGELOG.md` in Keep a Changelog form. | Pinned versions; Hyrum | none |
-| D15 | Losing skills | Only discriminating cases count: a case the no-plugin arm fails at least once in its runs (a case both arms always pass says nothing and is flagged for hardening). A weekly point estimate with delta <= 0 on discriminating cases flags a playbook; a confirmation run with n = 10 on its test cases decides: mean delta <= 0 → one rewrite, then if the next n = 10 run still has delta <= 0, it moves to the overlay. Significance is not required because the action is reversible. Deletion only with Enzo's yes (O2). | Chesterton; invariant "no skill loses behavior" | gstack-evals' delete-on-loss as default |
+| D15 | Losing skills | Amended (0.2): back to the v0.3.1 skill, local runs. Only discriminating cases count: a case the no-plugin arm fails at least once in its runs (a case both arms always pass says nothing and is flagged for hardening). A weekly point estimate with delta <= 0 on discriminating cases flags a playbook; a confirmation run with n = 10 on its test cases decides: mean delta <= 0 → one rewrite, then if the next n = 10 run still has delta <= 0, it moves to the overlay. Significance is not required because the action is reversible. Deletion only with Enzo's yes (O2). | Chesterton; invariant "no skill loses behavior" | gstack-evals' delete-on-loss as default |
 
 No ADR is written: no decision above needs more context than its row. ADRs come with the phase PR that changes a
 decision.
@@ -145,6 +244,8 @@ Enzo's `CLAUDE.md` in the overlay carries the personal triggers that leave the p
 regulated documents, the reverts log path, the bot list.
 
 ### 3.1 Skill by skill (38 today)
+
+Amended (0.1): every `estack-personal` row below lands in `skills/personal/playbooks/`, except teach and wayfinder.
 
 MI = model-invocable after the change. Lines = today's `SKILL.md` lines.
 
@@ -479,6 +580,8 @@ matching prompt must not auto-invoke them, and the slash command must load them.
 
 ### 7.2 Head-to-head (G1)
 
+**Dropped (Trilha B, Enzo 2026-12-05).** Kept for the record; no PR builds or runs it.
+
 **Tasks.** 20 test tasks plus 6 dev tasks, 4 + 1 per category (bug, feature, refactor, review, spec, plus one spare
 category per dev slot). Source: merged pull requests in public repositories under MIT or Apache-2.0, merged after the
 model's knowledge cutoff (June 2026) so the fix is not memorized, in at least 3 languages, each repo with a test
@@ -568,7 +671,7 @@ README link the latest scoreboard.
 | Evals run | Only if O4 = yes. Until then the cases run locally (`claude plugin eval`, `evals/run.py`) and CI checks only their presence (`test_evals_present`), so G3's "in CI" is not met until O4 = yes. If yes: `evals.yml` is a required check that runs on every PR and exits early (success) when no file under `skills/`, `hooks/` or `evals/` changed, because a path-filtered required check never reports on other PRs; fork PRs get no secret and skip, and a maintainer runs them. Otherwise it loads and executes the cases (not only counts them) and fails below the thresholds in `evals/thresholds.yaml`. Per case: `runs: 3`, pass at >= 2 of 3 (threshold 0.66; 0.8 with 3 runs would demand 3 of 3); per suite: >= 0.9 of all runs pass |
 | Evals present | `tests/test_evals_present.py`: each skill and playbook has the case counts in 7.1; each public row of table 3.1 has a parity (overlay rows are checked in the overlay) case |
 | Public content | `scripts/check-public.sh` (command below the table) over all tracked files; exits 1 on any hit; `tests/test_check_public.py` proves it can fail. Target = 0. One excluded path, printed on every run: `docs/estack/` (this SPEC keeps its author and approval line while the program runs, so the approval gate stays in the repo). At Phase 7 the SPEC moves to the overlay and the exclusion is deleted, so the final G5 grep covers the whole tree |
-| Context ceiling | `evals/gate.py --context`: everything loaded into every session <= 2400 characters for the public plugin, declared in the README as "about 600 tokens" (4 characters per token, an estimate): model-invocable descriptions <= 1200 together; user-only descriptions <= 400 together (not counted toward the ceiling in PR 2: measured to add no first-request tokens, 1.2; PR 15 sets the targets); the SessionStart hook's injected text <= 800, enforced by the hook, which truncates at the cap (tested with an oversized checkpoint). Combined config (overlay CI): + the `personal` router description and the `CLAUDE.md` trigger lines <= 1200 more, 3600 in all. pstack by the same method: about 100 tokens if user-only descriptions stay out of context, which PR 2's fixture run supports (1.2); `claude plugin details` reports about 4,795 and that run did not reproduce it; pstack itself was not measured. Until PR 15 sets the targets, `tests/budgets.json` ratchets `always_loaded_description_chars` (12863 at PR 2) and `evals/gate.py --context` does not exist yet. Idea from Forma's declared, CI-checked schema ceiling (as described in the addendum) |
+| Context ceiling | `evals/gate.py --context`: everything loaded into every session <= 2400 characters for the public plugin, declared in the README as "about 600 tokens" (4 characters per token, an estimate): model-invocable descriptions <= 1200 together; user-only descriptions <= 400 together (not counted toward the ceiling in PR 2: measured to add no first-request tokens, 1.2; PR 15 sets the targets); the SessionStart hook's injected text <= 800, enforced by the hook, which truncates at the cap (tested with an oversized checkpoint). Combined config (overlay CI): + the `personal` router description and the `CLAUDE.md` trigger lines <= 1200 more, 3600 in all (see 0.2: 3424). pstack by the same method: about 100 tokens if user-only descriptions stay out of context, which PR 2's fixture run supports (1.2); `claude plugin details` reports about 4,795 and that run did not reproduce it; pstack itself was not measured. Until PR 15 sets the targets, `tests/budgets.json` ratchets `always_loaded_description_chars` (12863 at PR 2) and `evals/gate.py --context` does not exist yet. Idea from Forma's declared, CI-checked schema ceiling (as described in the addendum) |
 | License | every file with an external origin carries `upstream:` metadata (repo, SHA, license) and a `NOTICE.md` row; each license field, and each NOTICE row marked as copied text, must be on an allowlist (MIT, Apache-2.0, BSD-2/3-Clause, ISC). NOTICE rows marked "ideas only" (Forma, GPL-3.0) are exempt because nothing is copied. A word grep is not used: this SPEC and NOTICE must name the licenses |
 | Version | a PR that changes `skills/`, `hooks/` or a manifest bumps the version in all three manifests (equal) and edits `CHANGELOG.md` |
 | Integrity gate | `hooks/content-check.py` fixture tests (safety and liveness), run by the unit tests |
@@ -604,7 +707,7 @@ removes only the base URL, so `https://github.com/Bossmann007/estack/tree/main/p
 All Actions are pinned by commit SHA. Until a target is met, `tests/budgets.json` holds the current value as a ratchet
 (a PR may lower it, never raise it); the last phase sets the targets. A PR that raises a budget fails.
 
-**Only if Enzo decides O4 = yes; until then, no paid workflow and no API key in the repo.**
+**Dropped (Trilha B, Enzo 2026-12-05): no paid workflow and no API key in the repo. Kept for the record and its unit prices (0.3).**
 
 `evals.yml` (paid): trigger, task and parity cases on PRs that touch `skills/`, `hooks/` or `evals/` (excluding
 `evals/results/**`, so a results PR never re-triggers the paid suite; every `claude plugin eval` call passes
@@ -707,6 +810,11 @@ how to report a problem.
 
 ## 12. Migration of Enzo's machine
 
+Amended (0): PR 20 is dropped, and steps 2-6 assumed the overlay and the rename. How the live setup picks up the
+new layout is open (O7). Step 1 has not run: on 2026-12-05 `git -C ~/Projects/estack describe --tags` printed
+`v0.3.1-10-g6277b6a` on `master`, and 34 entries in `~/.claude/skills` link into that checkout. Step 1 (or O7) is a
+precondition of R1, which deletes `skills/4d` and `skills/ai-memory-curate`.
+
 Fact: `~/.claude/skills/*` are symlinks into `~/Projects/estack/skills/`, and that checkout is on `master`. Any
 merged skill change reaches the live setup on the next pull.
 
@@ -750,15 +858,15 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | 0 | — | Enzo freezes the live checkout (section 12 step 1) | 0 | `describe --tags` = v0.3.1 |
 | 1 | 3a | Trigger-parity cases for skills 1-19 (alphabetical) + negative control (task parity: PR 4c) | 350 | `claude plugin eval . --tag parity --ablation none`; negative control fails |
 | 1 | 3b | Trigger-parity cases for skills 20-38; baseline run on v0.3.1 committed | 350 | baseline report committed |
-| 1 | 4a | H2H `tasks.yaml` (20 + 6 dev), `PREREG.md`; tag `h2h-tasks-v1` | 300 | sha256 in PR body; tasks predate any new emode commit |
-| 1 | 4b | `evals/run.py --dry-run` (records wall time, tokens and cost per run; resumable JSONL checkpoint), `normalize.py`, leak check | 400 | dry run on one dev task produces normalized artifacts |
-| 1 | 4c | Task-parity baseline: one task case per public skill, run on v0.3.1 with the old skill through `evals/run.py` (n = 3), results committed | 350 | baseline JSON committed before PR 6 |
-| 1 | 5 | Only if O4 = yes: `evals.yml` with budget cap. Before O4: the pilot (current kit vs pstack, 2 dev tasks) may run locally on Enzo's subscription, with no API key | 150 | workflow run link if O4 = yes; measured cost in PR body |
+| 1 | 4a | **Dropped (Trilha B, Enzo 2026-12-05).** H2H `tasks.yaml` (20 + 6 dev), `PREREG.md`; tag `h2h-tasks-v1` | 300 | sha256 in PR body; tasks predate any new emode commit |
+| 1 | 4b | Per O6; H2H-only parts (`normalize.py`, leak check) dropped. Was: `evals/run.py --dry-run` (records wall time, tokens and cost per run; resumable JSONL checkpoint), `normalize.py`, leak check | 400 | dry run on one dev task produces normalized artifacts |
+| 1 | 4c | Per O6 (skipped under A). Task-parity baseline: one task case per public skill, run on v0.3.1 with the old skill through `evals/run.py` (n = 3), results committed | 350 | baseline JSON committed before PR 6 |
+| 1 | 5 | **Dropped (Trilha B, Enzo 2026-12-05).** Only if O4 = yes: `evals.yml` with budget cap. Before O4: the pilot (current kit vs pstack, 2 dev tasks) may run locally on Enzo's subscription, with no API key | 150 | workflow run link if O4 = yes; measured cost in PR body |
 | 1 | 5b | Eval tooling on fixture JSON: `evals/gate.py` (incl. `--frozen`, `--context`), `evals/thresholds.yaml`, `scripts/eval-page.py` (`--check`), `evals/taxonomy.py` | 400 | unit tests on fixture runs: each label, each gate rule, page regenerates byte-identical |
-| 2 | 6 | Overlay repo created (Enzo, private); move setup-pucpr, avaliar-como-professor, apresentacao-animada, estilo-apps, `templates/faculdade`, `SKILLS-CURATED.md`, `install-skills.ps1` and their tests | moves | overlay validates; parity cases route to overlay; public count drops |
-| 2 | 7a | Move new-bot, pr-head-review, 4d, be-delusional, asd-ste100 and their tests | moves | same |
-| 2 | 7b | Move digest-files, find-skills, teach, wayfinder, ai-memory skills and scripts, `claude/`, prior-art scripts | moves | same |
-| 2 | 8 | Scrub remaining personal text (emode, improve, prior-art-check, setup-project, root AGENTS/PROJECT, scripts, tests, docs) | 300 | `check-public.sh` = 0 except the allowlisted spans (O1) and the `docs/estack/` exclusion |
+| 2 | 6 | **Dropped (Trilha B, Enzo 2026-12-05).** Overlay repo created (Enzo, private); move setup-pucpr, avaliar-como-professor, apresentacao-animada, estilo-apps, `templates/faculdade`, `SKILLS-CURATED.md`, `install-skills.ps1` and their tests | moves | overlay validates; parity cases route to overlay; public count drops |
+| 2 | 7a | **Dropped (Trilha B, Enzo 2026-12-05).** Move new-bot, pr-head-review, 4d, be-delusional, asd-ste100 and their tests | moves | same |
+| 2 | 7b | **Dropped (Trilha B, Enzo 2026-12-05).** Move digest-files, find-skills, teach, wayfinder, ai-memory skills and scripts, `claude/`, prior-art scripts | moves | same |
+| 2 | 8 | Scrub remaining personal text (emode, improve, prior-art-check, setup-project, root AGENTS/PROJECT, scripts, tests, docs) | 300 | `personal_term_lines` lowered to what `check-public.sh` prints (0.2 ratchet; no "= 0") |
 | 2 | 9 | Install safety (section 6), move to `scripts/sync/` | 350 | `test_install.py` dry-run default |
 | 3 | 10a | `hooks/hooks.json`, manifest `hooks` + `userConfig`, backup to `${CLAUDE_PLUGIN_DATA}` behind `backup_edits`; permissions-in-plugin probe (D6) | 200 | install shows the hooks; backup off by default (test) |
 | 3 | 10b | `guard.py` + tests; Claude template deny block removed | 350 | one block and one pass case per rule |
@@ -767,20 +875,52 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | 4 | 12 | New emode router, `worker.md` (with the delegation template and read-only rule), `principles.md`; no pstack pointer | 250 | `grep -c pstack skills/emode/SKILL.md` = 0; router trigger cases pass |
 | 4 | 13a-13g | Two playbooks per PR with their trigger and task cases, absorbed skills deleted in the same PR: (a) large-task, decision (wires `content-check.py` into the research step; first with/without page); (b) verify (with the done gate; a task case where the code passes but the rendered artifact is wrong must fail), ship; (c) bug-fix, feature; (d) refactor, perf; (e) review (with the drafter → reviewer loop), prototype (cut simplify, code-review); (f) phase-end, pause-resume; (g) unattended, authoring-a-skill | ~320 each | the moved skills' parity cases pass on the new route |
 | 4 | 14 | `setup` merge (setup-project + setup-matt-pocock-skills) with cases | 300 | parity cases for both pass |
-| 4 | 15 | `grill` merge; skill-lint Job and refusal fields; `NOTICE.md` updated for merged files; budgets set to targets | 300 | MI <= 3, `SKILL.md` <= 1900, skill markdown <= 2600, lint failures 0, always-loaded <= 2400 characters (public), 3600 (combined); combined public + overlay: MI <= 3, `SKILL.md` <= 1900 |
-| 5 | 16 | Rename the plugin and marketplace to `estack`, version 0.4.0, README install line (the repo is already `Bossmann007/estack`), manifest author "estack maintainers" | 200 | clean install with the new name; `check-public.sh` = 0 with only the allowlisted spans |
+| 4 | 15 | Targets amended (0.2, 13.1). `grill` merge; skill-lint Job and refusal fields; `NOTICE.md` updated for merged files; budgets set to targets | 300 | MI <= 3, `SKILL.md` <= 1900, skill markdown <= 2600, lint failures 0, always-loaded <= 2400 characters (public), 3600 (combined; see 0.2: 3424); combined public + overlay: MI <= 3, `SKILL.md` <= 1900 |
+| 5 | 16 | **Dropped (Trilha B, Enzo 2026-12-05).** Rename the plugin and marketplace to `estack`, version 0.4.0, README install line (the repo is already `Bossmann007/estack`), manifest author "estack maintainers" | 200 | clean install with the new name; `check-public.sh` = 0 with only the allowlisted spans |
 | 5 | 17, 18 | Guide chapters 1-5, then 6-10 and root `llms.txt` (PR 18); generated numbers from the single sources | ~400 each | validate-docs covers `docs/guide/` and `llms.txt` |
-| 6 | 19 | H2H test-set run (local, budgeted); publish scoreboard; generate the README comparison table; tag `v1.0.0` when G2, G4, G5 met; G3 met, or reported partial when O4 = no (section 9) | results | `scoreboard.md`; below 14/20 after round 2: per-dimension report and stop |
-| 7 | 20 | Enzo's switch (section 12); this SPEC moves to the overlay and the `docs/estack/` exclusion is deleted | small | section 12 step 5; `check-public.sh` = 0 over the whole tree |
+| 6 | 19 | **Dropped (Trilha B, Enzo 2026-12-05).** H2H test-set run (local, budgeted); publish scoreboard; generate the README comparison table; tag `v1.0.0` when G2, G4, G5 met; G3 met, or reported partial when O4 = no (section 9) | results | `scoreboard.md`; below 14/20 after round 2: per-dimension report and stop |
+| 7 | 20 | **Dropped (Trilha B, Enzo 2026-12-05).** Enzo's switch (section 12); this SPEC moves to the overlay and the `docs/estack/` exclusion is deleted | small | section 12 step 5; `check-public.sh` = 0 over the whole tree |
+
+### 13.1 Order from here to MI <= 3 (amendment 0)
+
+Done: PRs 0, 1, 2, 3a, 3b; not done: the freeze step (row 0, —), now a precondition of R1. Smallest first, at most two playbooks per PR. "Moves" are verbatim and not counted in Est.
+Every row's check also includes: `scripts/verify` exit 0, no budget in `tests/budgets.json` raised, MI as printed by
+`tests/test_skill_budget.py` equal to the "MI after" column, and the negative control still failing. Parity runs per
+O6 (every option: no case newly below 2 of 3 or below its PR 3a/3b baseline).
+
+| Step | PR | Content | Est. | MI after | Its own check |
+|---|---|---|---:|---:|---|
+| 1 | A0 | This amendment | < 250 (doc) | 33 | review; `scripts/verify` exit 0 |
+| 2 | R1 | Router `skills/personal/SKILL.md` + playbooks ai-memory-curate, 4d; their pairs re-pointed (0.1); verbatim-body test; `tests/test_4d.py` paths | 80 + moves | 32 | freeze verified first; capacity probe (0.1) run first and reported; both re-pointed positives pass, both negatives pass |
+| 3 | R2 | avaliar-como-professor, be-delusional; emode's call to `be-delusional` points at the playbook | 60 + moves | 30 | same, for these two |
+| 4 | R3 | pr-head-review, setup-ai-memory; reviewer-bot callers updated | 70 + moves | 28 | same; `tests/test_pr_head_review.py` green at the new path |
+| 5 | R4 | digest-files, find-skills | 60 + moves | 26 | same |
+| 6 | R5 | apresentacao-animada, asd-ste100 | 60 + moves | 24 | same; `tests/test_apresentacao_animada.py` green |
+| 7 | R6 | new-bot, estilo-apps | 70 + moves | 22 | same; `tests/test_estilo_apps.py` green |
+| 8 | R7 | setup-pucpr; personal markdown ratchet recorded (0.2) | 50 + moves | 21 | same; ratchet value in the PR body |
+| 9 | 2b | Attribution before any rewrite (table 13) | 200 | 21 | license gate green |
+| 10 | 4b, 4c | Only under O6 = B or C: minimal runner if needed, v0.3.1 task baseline | <= 350 | 21 | baseline JSON committed before PR 12 |
+| 11 | 12 | emode router, `worker.md`, `principles.md`; `skills/principles` deleted; part B and `bots.md` to personal playbooks | 250 | 20 | as table 13; principles pair re-pointed |
+| 12 | 13a | large-task, decision (prior-art-check, research) | 320 | 18 | the moved skills' pairs pass on the new route |
+| 13 | 13b | verify, ship (verification-planning, blindspot-pass, pr, resolving-merge-conflicts) | 320 | 14 | same |
+| 14 | 13c | bug-fix, feature (diagnosing-bugs, tdd) | 320 | 12 | same |
+| 15 | 13d | refactor, perf (performance) | 320 | 11 | same |
+| 16 | 13e | review, prototype (code-review, prototype; simplify cut to the built-in) | 320 | 8 | same |
+| 17 | 13f | phase-end, pause-resume (senior-check; retro and handoff are already user-only) | 320 | 7 | same |
+| 18 | 13g | unattended, authoring-a-skill | 320 | 7 | same |
+| 19 | 14 | `setup` merge; `setup-matt-pocock-skills` pair re-pointed (0.1) | 300 | 7 | per Enzo's auto-trigger branch (0.1): accepted, both setup positives and the new near-miss pass; rejected, the slash positive and the no-Read near-miss pass |
+| 20 | 15 | `grill` merge (user-only); `improve` set user-only; their pairs and `wayfinder`'s positive re-pointed; targets of 0.2 | 300 | 3 | MI <= 3, `SKILL.md` <= 1900, markdown caps of 0.2, always-loaded <= 3424 characters, lint 0 outside personal playbooks |
+
+PRs 5b, 8, 9, 10a-10c, 11, 17 and 18 keep their rows in table 13 and are off this path.
 
 ## 14. Evidence path
 
 | Claim | Owner | Command | Status |
 |---|---|---|---|
 | G2 met | PR 15 | `python3 -m unittest tests.test_skill_budget` | not-run-yet |
-| G3 met | PR 15 | `python3 -m unittest tests.test_evals_present`; `evals.yml` run green (needs O4 = yes; otherwise G3 stays partial and the report says so) | not-run-yet |
+| G3 met | PR 15 | `python3 -m unittest tests.test_evals_present`; committed local run report (0.2) | not-run-yet |
 | G4 met | PR 11, 16 | CI `install` job | not-run-yet |
-| G5 met | PR 16 | `scripts/check-public.sh` prints 0 | not-run-yet |
+| G5 met (ratchet, 0.2) | PR 8, 15 | `personal_term_lines` never rises; lowered to what `scripts/check-public.sh` prints | not-run-yet |
 | No skill lost behavior | PRs 4c-15 | trigger parity at 2 of 3 runs; task parity within the margin in 7.1 | not-run-yet |
 | Live setup unchanged until switch | Phase 0 | `git -C ~/Projects/estack describe --tags` = v0.3.1 before each merge | not-run-yet |
 | Integrity gate blocks and passes correctly | PR 10c | fixture tests in `scripts/verify` | not-run-yet |
@@ -790,7 +930,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | README comparison table matches results | PR 19 | `scripts/eval-page.py --check` | not-run-yet |
 | Test cases never tune a playbook | PR 5b | `evals/gate.py` refuses a PR that edits both | not-run-yet |
 | No number drifts across files | PR 18 | `scripts/eval-page.py --check` | not-run-yet |
-| G1 | Phase 6 | `scoreboard.md` with seed reveal | not-run-yet |
+| G1 (dropped, 0) | Phase 6 | `scoreboard.md` with seed reveal | not-run-yet |
 
 Known limit: the trigger evals use a model, so they are probabilistic; the 2-of-3 threshold and 3 runs bound the noise,
 they do not remove it.
@@ -820,7 +960,10 @@ Open (waiting for Enzo):
 
 | # | Decision | Recommendation |
 |---|---|---|
-| O2 | A playbook that still loses its with/without ablation after one rewrite. | Move it to the overlay (D15), never delete without your yes. |
-| O3 | Head-to-head judges. | Two judges from other vendors (one OpenAI, one Google model, via your API keys); a win needs both. Without those keys, a Claude Fable judge, and the scoreboard says "same-family judge". |
-| O4 | Paid evals in GitHub Actions. | Yes: an API key as a repo secret, a cost cap per run, PR runs only on skill, hook or eval changes. Estimate (section 8 math): about $5-10 per PR run; about $130 a month until the switch (weekly), $84 a month after (monthly), plus about $12 a month for the Opus spot check; one-time about $207 for task parity, about $300 per head-to-head round, about $126 per optional matrix pass. |
-| O5 | Head-to-head task source. | Public MIT or Apache-2.0 repos only, merged after June 2026, so the scoreboard can be published and rerun. Your private repos stay for informal checks. |
+| O2 | A playbook that still loses its with/without ablation after one rewrite. | Restore its pre-move skill as user-only (0.2: an MI skill breaks MI <= 3), never delete without your yes. |
+| O3 | **Dropped (Trilha B, Enzo 2026-12-05).** Head-to-head judges. | Two judges from other vendors (one OpenAI, one Google model, via your API keys); a win needs both. Without those keys, a Claude Fable judge, and the scoreboard says "same-family judge". |
+| O4 | **Dropped (Trilha B, Enzo 2026-12-05).** Paid evals in GitHub Actions. | Yes: an API key as a repo secret, a cost cap per run, PR runs only on skill, hook or eval changes. Estimate (section 8 math): about $5-10 per PR run; about $130 a month until the switch (weekly), $84 a month after (monthly), plus about $12 a month for the Opus spot check; one-time about $207 for task parity, about $300 per head-to-head round, about $126 per optional matrix pass. |
+| O5 | **Dropped (Trilha B, Enzo 2026-12-05).** Head-to-head task source. | Public MIT or Apache-2.0 repos only, merged after June 2026, so the scoreboard can be published and rerun. Your private repos stay for informal checks. |
+| O6 | Task parity for PRs 4b, 4c and the moves (0.3). | Open: options A, B, C with cost per PR in 0.3; this SPEC does not choose. |
+| O7 | How the live setup gets the new layout now that PR 20 is dropped: `~/.claude/skills/*` link into folders that the R and 13 PRs delete, and the checkout is frozen at v0.3.1 (section 12). | Open; decide before PR 15. |
+| O8 | Without CI evals, parity is a local manual check: no command in CI fails on its own when a trigger regresses (`test_evals_present` checks only that cases exist). | Accepted risk, pending Enzo: each move PR body carries its local `claude plugin eval` run report; a PR without one is not ready. |
