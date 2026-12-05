@@ -1,4 +1,4 @@
-# Install curated skills for Enzo (PUCPR + solo dev projects)
+# Install curated skills (coursework + solo dev projects)
 # See docs/SKILLS-CURATED.md for mapping
 
 param(

@@ -91,12 +91,12 @@ class CursorStateTests(unittest.TestCase):
         cursor_state.append_failure(
             {
                 "command": 'curl -H "Authorization: Bearer abc.def123456" "x?api_key=sk-123"',
-                "error": "password=hunter2 ana@clinica.com.br 123.456.789-09 (41) 99876-5432 12345678901",
+                "error": "password=hunter2 ana@example.com.br 123.456.789-09 (41) 99876-5432 12345678901",
             },
             self.root,
         )
         raw = (cursor_state.state_dir(self.root) / "failures.jsonl").read_text(encoding="utf-8")
-        for secret in ("abc.def123456", "sk-123", "hunter2", "ana@clinica", "123.456.789-09", "99876-5432", "12345678901"):
+        for secret in ("abc.def123456", "sk-123", "hunter2", "ana@example", "123.456.789-09", "99876-5432", "12345678901"):
             self.assertNotIn(secret, raw)
         self.assertIn("[REDACTED]", raw)
 

@@ -46,7 +46,7 @@ User approved Phase 7 build. Reference for future sessions.
 - Plugin ships `rules/` + `hooks/cursor-hooks.json` (usable without machine-only copies; not `hooks/hooks.json`, which Claude Code auto-loads in Claude format)
 - `templates/hooks.json.template` + sync-hooks writes `~/.cursor/hooks.json`
 - `scripts/sync-rules.sh` / `.ps1` mirrors rules + seeds pstack `inherit-parent` example
-- Kit `PROJECT.md` documents Enzo working configuration
+- Kit `PROJECT.md` documents the maintainer working configuration
 
 ## Update 2026-10 (Claude Code primary)
 
@@ -57,5 +57,5 @@ User approved Phase 7 build. Reference for future sessions.
 
 ## Update 2026-12 (public stack)
 
-- token-engine removed from the kit (Enzo, 2026-12-03); handled separately later. Rows above that name it are historical.
+- token-engine removed from the kit (maintainer, 2026-12-03); handled separately later. Rows above that name it are historical.
 - The removed hook and rule file names stay in the merge and sync scripts (`LEGACY`) only to clean old installs.

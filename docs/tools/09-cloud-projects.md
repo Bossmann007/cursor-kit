@@ -14,7 +14,7 @@ bash scripts/install-cloud-skills.sh
 
 Isso clona/atualiza o kit e copia `skills/*` → `~/.cursor/skills/` **dentro da VM**.
 
-### Se o Project for outro repo (PUCPR, app, etc.)
+### Se o Project for outro repo (faculdade, app, etc.)
 
 1. Copia o template:
 

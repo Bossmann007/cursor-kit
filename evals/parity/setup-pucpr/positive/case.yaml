@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: setup-pucpr-positive
+tags: [parity, parity-3b]
+execution:
+  prompt: "Quero setar a pasta de uma disciplina da faculdade para estudar com agente: scaffold da disciplina, COURSE.md, mapa dos slides e checklist de entrega."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:setup-pucpr"'}
