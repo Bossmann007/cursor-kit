@@ -2,7 +2,10 @@
 """Fail when the diff against a base ref adds a comment line to code.
 
 Checked: .py and .sh files (a line whose first non-blank character is #, except the shebang on line 1) and
-.js/.ts/.mjs files (a line starting with // or /*). Python uses tokenize, so # inside strings never counts.
+.js/.ts/.mjs files (a line starting with // or /*). A file with no extension is checked by its shebang
+(python*, bash, sh, zsh, node). Python uses tokenize, so # inside strings never counts.
+A tracked rename (git mv, staged or committed) is diffed against its old path, so only new comment lines count; an unstaged
+move is an untracked file and counts whole.
 Shell and JS are line based: a line inside a heredoc or a multi-line string can be a false positive.
 Trailing comments after code are not checked. The diff is taken from merge-base(--base, HEAD) and includes
 uncommitted and untracked files. Only the opening line of a block comment is
@@ -20,6 +23,7 @@ from pathlib import Path
 FIX = "delete the comment; encode the constraint as a test, assert or name"
 HASH_EXT = {".sh"}
 SLASH_EXT = {".js", ".ts", ".mjs"}
+SHEBANG_KIND = {"python": "py", "bash": "hash", "sh": "hash", "zsh": "hash", "node": "slash"}
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@")
 
 
@@ -28,22 +32,58 @@ def git(root, *args):
     return r.stdout if r.returncode == 0 else None
 
 
-def checked(path):
-    return Path(path).suffix in HASH_EXT | SLASH_EXT | {".py"}
+def shebang_kind(first_line):
+    words = first_line.removeprefix("#!").split()
+    if not words:
+        return None
+    name = Path(words[0]).name
+    if name == "env":
+        rest = [w for w in words[1:] if not w.startswith("-") and "=" not in w]
+        name = Path(rest[0]).name if rest else ""
+    return SHEBANG_KIND.get(re.sub(r"^python[\d.]*$", "python", name))
+
+
+def language(root, path):
+    ext = Path(path).suffix
+    if ext == ".py":
+        return "py"
+    if ext in HASH_EXT:
+        return "hash"
+    if ext in SLASH_EXT:
+        return "slash"
+    if ext:
+        return None
+    try:
+        with open(Path(root) / path, "rb") as f:
+            head = f.readline(256).decode("utf-8", "replace")
+    except OSError:
+        return None
+    return shebang_kind(head) if head.startswith("#!") else None
+
+
+def name_status(output):
+    fields = [f for f in output.split("\0") if f]
+    i = 0
+    while i < len(fields):
+        width = 3 if fields[i][0] in "RC" else 2
+        yield fields[i + 1 : i + width]
+        i += width
 
 
 def added_lines(root, base):
     mb = git(root, "merge-base", base, "HEAD")
     if not mb:
         return None
-    names = git(root, "diff", "-z", "--relative", "--name-only", "--diff-filter=d", mb.strip())
-    if names is None:
+    mb = mb.strip()
+    status = git(root, "diff", "-z", "--relative", "-M", "--name-status", "--diff-filter=d", mb)
+    if status is None:
         return None
     added = {}
-    for path in filter(None, names.split("\0")):
-        if not checked(path):
+    for paths in name_status(status):
+        path = paths[-1]
+        if not language(root, path):
             continue
-        diff = git(root, "diff", "-U0", "--no-color", "--relative", mb.strip(), "--", path)
+        diff = git(root, "diff", "-U0", "-M", "--no-color", "--relative", mb, "--", *paths)
         if diff is None:
             return None
         for line in diff.splitlines():
@@ -53,7 +93,7 @@ def added_lines(root, base):
                 added.setdefault(path, set()).update(range(start, start + count))
     others = git(root, "ls-files", "-z", "--others", "--exclude-standard")
     for p in filter(None, (others or "").split("\0")):
-        if checked(p):
+        if language(root, p):
             added[p] = None
     return added
 
@@ -69,15 +109,14 @@ def python_comments(text):
     return lines
 
 
-def comment_lines(path, text):
-    ext = Path(path).suffix
-    if ext == ".py":
+def comment_lines(kind, text):
+    if kind == "py":
         found = python_comments(text)
-    elif ext in HASH_EXT:
+    elif kind == "hash":
         found = {n for n, s in enumerate(text.split("\n"), 1) if s.strip().startswith("#")}
     else:
         found = {n for n, s in enumerate(text.split("\n"), 1) if s.strip().startswith(("//", "/*"))}
-    if ext in {".py"} | HASH_EXT and text.startswith("#!"):
+    if kind in {"py", "hash"} and text.startswith("#!"):
         found.discard(1)
     return found
 
@@ -97,7 +136,7 @@ def main(argv=None):
         f = args.root / path
         if not f.is_file():
             continue
-        found = comment_lines(path, f.read_text(errors="replace"))
+        found = comment_lines(language(args.root, path), f.read_text(errors="replace"))
         bad += [(path, n) for n in sorted(found if only is None else found & only)]
     for path, n in bad:
         print(f"{path}:{n}: comment line added; {FIX}")

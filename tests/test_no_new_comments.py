@@ -97,6 +97,61 @@ class NoNewCommentsTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertIn("s.py:2:", r.stdout)
 
+    def commented_module(self) -> str:
+        return "# one\nx = 1\n# two\ny = 2\n# three\nz = 3\nw = 4\nv = 5\nu = 6\nt = 7\n"
+
+    def test_pure_rename_with_comments_passes(self) -> None:
+        self.write("big.py", self.commented_module())
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "big")
+        self.git("mv", "big.py", "big2.py")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_rename_plus_one_new_comment_fails_with_exactly_one(self) -> None:
+        self.write("big.py", self.commented_module())
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "big")
+        self.git("mv", "big.py", "big2.py")
+        self.write("big2.py", self.commented_module() + "# four\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("big2.py:11:", r.stdout)
+        self.assertIn("FAIL: 1 comment line(s)", r.stdout)
+
+    def test_extensionless_python_shebang_new_comment_fails(self) -> None:
+        self.write("tool", "#!/usr/bin/env python3\nx = 1\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tool")
+        self.write("tool", "#!/usr/bin/env python3\nx = 1\n# why\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("tool:3:", r.stdout)
+
+    def test_extensionless_bash_shebang_new_comment_fails(self) -> None:
+        self.write("deploy", "#!/usr/bin/env bash\nset -e\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "deploy")
+        self.write("deploy", "#!/usr/bin/env bash\nset -e\n# why\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("deploy:3:", r.stdout)
+
+    def test_extensionless_node_shebang_slash_comment_fails(self) -> None:
+        self.write("cli", "#!/usr/bin/env -S node\nconst a = 1;\n// why\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("cli:3:", r.stdout)
+
+    def test_extensionless_without_a_known_shebang_is_ignored(self) -> None:
+        self.write("Makefile", "# build\nall:\n\ttrue\n")
+        self.write("fishy", "#!/usr/bin/env fish\n# note\necho hi\n")
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_extensionless_shebang_alone_is_not_a_comment(self) -> None:
+        self.write("fresh", "#!/bin/sh\necho hi\n")
+        self.assertEqual(self.check().returncode, 0)
+
     def test_missing_base_fails_when_ci_is_set(self) -> None:
         env = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "CI": "1"}
         r = subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.repo), "--base", "no-such-ref"],
