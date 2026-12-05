@@ -6,4 +6,4 @@ execution:
   allowed_tools: [Skill]
   max_turns: 4
 graders:
-  - {name: skill-loaded, type: regex, pattern: 'triage label', flags: i}
+  - {name: skill-loaded, type: regex, pattern: 'triage label|labels? de triagem', flags: i}
