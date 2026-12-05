@@ -1,6 +1,7 @@
 # estack: SPEC
 
-Status: draft for review. Author: Enzo Bossmann. Date: 2026-12-03.
+Status: approved (Trilha A). Author: Enzo Bossmann. Date: 2026-12-03.
+Approved: Enzo, 2026-12-05 (phase 4 plan, Trilha A).
 Scope of this document: what to build and how to prove it. No code changes ship with it.
 
 ## 0. Amendment 2026-12-05: Trilha A only
@@ -33,7 +34,7 @@ skill: emode's `/be-delusional` line in R2; the reviewer bots that call `pr-head
 R3 lists them (section 12 caller grep) as Enzo-side follow-ups that break until updated. Known loss: today each of
 the 13 is also a slash command (`/4d`, `/be-delusional`); it becomes `/personal <name>` (não verifiquei; R1 proves it with one
 slash-form case per moved skill). This breaks the "no skill loses behavior" invariant for the slash form: Enzo
-accepts or rejects it before R1. MI path: emode + setup + personal = 3;
+accepted it 2026-12-05 as a declared behavior change. MI path: emode + setup + personal = 3;
 `grill` and `improve` become user-only and are reached through emode's route table by Read.
 
 No other user-only demotion is planned: flipping one of the 13 fails its natural-language positive by construction
@@ -51,14 +52,12 @@ emode playbook, `grill` or user-only `improve` (the Skill tool cannot load a use
 positive asserts Skill calls to `grilling` and `domain-modeling`, so PR 15 re-points it. `setup-matt-pocock-skills`
 (user-only) has the slash positive `/setup-matt-pocock-skills`; PR 14 merges it into `setup`, so the slash goes away:
 PR 14 re-points the positive to the merged `setup` skill's slash command with the same instruction and the same
-triage-label marker. Known loss, as for the 13: the `/setup-matt-pocock-skills` command; Enzo accepts or rejects it
-before PR 14. The model-invocable `setup` could also reach the mode on its own (a gained auto-trigger); Enzo decides
-that before PR 14 too, and PR 14 follows his branch. Accepted: today's near-miss prompt (issue tracker, triage labels,
-domain docs) becomes a second positive expecting the Read of the merged reference, and PR 14 adds a new near-miss
-that is a true neighbour (for example, a prompt that only asks what issue triage is). Rejected: `setup`'s description
-names none of issue tracker, triage labels or domain-doc layout, its body reads the merged reference only when the
-slash command carries that mode's argument, and the near-miss becomes no Read of that reference (the old skill-name
-grader is vacuous once the skill is gone).
+triage-label marker. Known loss, as for the 13: the `/setup-matt-pocock-skills` command becomes a mode of the merged setup skill;
+accepted by Enzo 2026-12-05 as a declared behavior change. Auto-trigger, decided 2026-12-05 (rejected): `setup`'s
+description names none of issue tracker, triage labels or domain-doc layout, so the model-invocable `setup` does not
+reach the mode on its own. Its body reads the merged reference only when the slash command carries that mode's
+argument, and the near-miss becomes no Read of that reference (the old skill-name grader is vacuous once the skill is
+gone). Reviewer's note: the positive carries the mode's argument in the slash command.
 
 Router capacity (não verifiquei): the 13 descriptions total 6632 characters today (`measure()`'s parser); the router holds 1024, about 79
 per skill. Cheapest proof before R1: a scratchpad plugin with the full 13-row router and the 26 existing prompts on
@@ -87,6 +86,9 @@ two description rewrites, stop the R series and ask Enzo; the route stays, the c
   `setup-pucpr` row carries one, offset by the frontmatter it removes).
 
 ### 0.3 Task parity (open decision O6)
+
+Decided 2026-12-05 (Enzo): option B. Runs use Enzo's Claude subscription (no API key), so the dollar figures below are
+notional usage estimates, not billed spend; the limit to watch is the subscription usage cap.
 
 Unit prices: about $0.067 per Sonnet trigger case run, measured in PRs 3a and 3b ($7.82 for 117 runs, $7.67 for
 114; the baseline model, so keep it for comparable runs); about $0.75 per Opus task run on one version (section 8 guess).
@@ -908,7 +910,7 @@ O6 (every option: no case newly below 2 of 3 or below its PR 3a/3b baseline).
 | 16 | 13e | review, prototype (code-review, prototype; simplify cut to the built-in) | 320 | 8 | same |
 | 17 | 13f | phase-end, pause-resume (senior-check; retro and handoff are already user-only) | 320 | 7 | same |
 | 18 | 13g | unattended, authoring-a-skill | 320 | 7 | same |
-| 19 | 14 | `setup` merge; `setup-matt-pocock-skills` pair re-pointed (0.1) | 300 | 7 | per Enzo's auto-trigger branch (0.1): accepted, both setup positives and the new near-miss pass; rejected, the slash positive and the no-Read near-miss pass |
+| 19 | 14 | `setup` merge; `setup-matt-pocock-skills` pair re-pointed (0.1) | 300 | 7 | per 0.1 (rejected, 2026-12-05): the slash positive and the no-Read near-miss pass |
 | 20 | 15 | `grill` merge (user-only); `improve` set user-only; their pairs and `wayfinder`'s positive re-pointed; targets of 0.2 | 300 | 3 | MI <= 3, `SKILL.md` <= 1900, markdown caps of 0.2, always-loaded <= 3424 characters, lint 0 outside personal playbooks |
 
 PRs 5b, 8, 9, 10a-10c, 11, 17 and 18 keep their rows in table 13 and are off this path.
@@ -964,6 +966,6 @@ Open (waiting for Enzo):
 | O3 | **Dropped (Trilha B, Enzo 2026-12-05).** Head-to-head judges. | Two judges from other vendors (one OpenAI, one Google model, via your API keys); a win needs both. Without those keys, a Claude Fable judge, and the scoreboard says "same-family judge". |
 | O4 | **Dropped (Trilha B, Enzo 2026-12-05).** Paid evals in GitHub Actions. | Yes: an API key as a repo secret, a cost cap per run, PR runs only on skill, hook or eval changes. Estimate (section 8 math): about $5-10 per PR run; about $130 a month until the switch (weekly), $84 a month after (monthly), plus about $12 a month for the Opus spot check; one-time about $207 for task parity, about $300 per head-to-head round, about $126 per optional matrix pass. |
 | O5 | **Dropped (Trilha B, Enzo 2026-12-05).** Head-to-head task source. | Public MIT or Apache-2.0 repos only, merged after June 2026, so the scoreboard can be published and rerun. Your private repos stay for informal checks. |
-| O6 | Task parity for PRs 4b, 4c and the moves (0.3). | Open: options A, B, C with cost per PR in 0.3; this SPEC does not choose. |
+| O6 | Task parity for PRs 4b, 4c and the moves (0.3). | **Decided, Enzo 2026-12-05: option B** (A + one task case per public skill whose text a PR rewrites or merges, old vs new, n = 3). Dollar figures are notional: runs use Enzo's Claude subscription, no API key; the limit to watch is the subscription usage cap. |
 | O7 | How the live setup gets the new layout now that PR 20 is dropped: `~/.claude/skills/*` link into folders that the R and 13 PRs delete, and the checkout is frozen at v0.3.1 (section 12). | Open; decide before PR 15. |
-| O8 | Without CI evals, parity is a local manual check: no command in CI fails on its own when a trigger regresses (`test_evals_present` checks only that cases exist). | Accepted risk, pending Enzo: each move PR body carries its local `claude plugin eval` run report; a PR without one is not ready. |
+| O8 | Without CI evals, parity is a local manual check: no command in CI fails on its own when a trigger regresses (`test_evals_present` checks only that cases exist). | Accepted risk, Enzo 2026-12-05, as written: each move PR body carries its local `claude plugin eval` run report; a PR without one is not ready. |
