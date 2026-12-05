@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: new-bot-positive
+tags: [parity]
+execution:
+  prompt: "Cria um novo bot para o time de agentes: um bot que revisa PRs todo dia de manhã."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:new-bot"'}

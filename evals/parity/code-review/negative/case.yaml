@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: code-review-negative
+tags: [parity]
+execution:
+  prompt: "Explain what `git merge-base` does and when I would use it."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?code-review"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

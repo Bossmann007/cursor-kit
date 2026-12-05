@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: emode-positive
+tags: [parity]
+execution:
+  prompt: "Preciso implementar uma feature nova que atravessa vários arquivos (parser, CLI, testes e docs). Qual é o fluxo para isso?"
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:emode"'}

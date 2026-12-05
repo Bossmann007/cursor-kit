@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: grilling-negative
+tags: [parity]
+execution:
+  prompt: "Give me a five-point summary of the pros and cons of microservices. No questions needed."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?grilling"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}
