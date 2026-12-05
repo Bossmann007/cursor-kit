@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Removed
 
-- Skill `simplify` (and its `simplify-positive` parity case): use the built-in `/simplify` instead.
+- `skills/simplify` was cut in favor of the built-in `/simplify` (decision of 2026-12-05); its `simplify-positive` parity case is deleted, so free-text routing to `/simplify` is no longer tested.
 
 ## [0.3.1] - 2026-12-05
 
