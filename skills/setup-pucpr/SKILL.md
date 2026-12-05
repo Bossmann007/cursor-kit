@@ -183,7 +183,7 @@ Follow `references/skills-wiring.md`. Summary:
    - pstack `how` / `why` / `teach` — explicar código/exemplo
    - pstack `recall` — “onde parei nesta disciplina?”
    - Check: each listed skill is installed (`ls`) before it enters `COURSE.md`
-5. **Skip by default** (see skills-wiring): `implement`, `to-spec`, `simplify`,
+5. **Skip by default** (see skills-wiring): `implement`, `to-spec`, `/simplify`,
    issue tracker Matt, `poteto-mode`/`arena`/`swarm`/`interrogate`, full
    `principle-*` list — point heavy eng at `/setup-project` instead; verify none of them is in `COURSE.md`
 6. **Default: no GitHub issue tracker.** Only if user insists, delegate to

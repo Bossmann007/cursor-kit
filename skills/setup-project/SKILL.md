@@ -42,7 +42,7 @@ Ask two questions up front (one answer each; lead with the recommended default):
 
 2. **Interview depth**
    - **1 — Minimal**: issue tracker (via Matt Pocock setup) + "fill PROJECT.md now?"
-   - **2 — Completo**: everything in 1, plus confirm stack summary, offer codebase-memory index, note poteto/pstack as default for non-trivial work, **offer quality gates** for JS/TS (measure-only; point at kit playbook + `docs/prompts/05-quality-gates-install.md`), **arrumar ai-memory** (install/repair companion via `/setup-ai-memory`; see §6c), remind kit skills `verification-planning` + `simplify` + `blindspot-pass`, and point at `docs/02-playbook-onboarding.md` for the stranger path
+   - **2 — Completo**: everything in 1, plus confirm stack summary, offer codebase-memory index, note poteto/pstack as default for non-trivial work, **offer quality gates** for JS/TS (measure-only; point at kit playbook + `docs/prompts/05-quality-gates-install.md`), **arrumar ai-memory** (install/repair companion via `/setup-ai-memory`; see §6c), remind kit skills `verification-planning` + `blindspot-pass` and the built-in `/simplify`, and point at `docs/02-playbook-onboarding.md` for the stranger path
 
 If the user already stated mode/depth in the trigger message, skip the matching question.
 

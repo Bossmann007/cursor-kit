@@ -16,17 +16,17 @@ Defaults, not laws: choosing otherwise is fine when deliberate and written down 
 ## A. Engineering
 
 Each block: **Default**, **Different when**, **Check** (a command, a file, or a reviewer question).
-`Full rule: <name>` points to a pstack principle skill (user-only, so no Skill call): Read `skills/<name>/SKILL.md` under the `installPath` of
-the active `pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins.json`. No pstack: keep working from this text; on a conflict this text wins.
+`→ <name>` is a pstack principle skill (user-only, so no Skill call): Read `skills/<name>/SKILL.md` under the `installPath` of the active
+`pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins.json`. No pstack: keep working from this text; on a conflict this text wins.
 
 ### 1. KISS: the simplest thing that solves it
 
 - Default: fewest parts, least config, least code. If config grows, stop and simplify first. Clever code only where
   performance was measured, with a comment ([Kernighan](https://lawsofsoftwareengineering.com/laws/kernighans-law/)).
   Complexity only moves ([Tesler](https://lawsofsoftwareengineering.com/laws/teslers-law/)): choose who pays it.
-  Source: [KISS](https://en.wikipedia.org/wiki/KISS_principle). Full rule: pstack `principle-subtract-before-you-add`, pstack `principle-laziness-protocol`, pstack `principle-minimize-reader-load`.
+  Source: [KISS](https://en.wikipedia.org/wiki/KISS_principle). → principle-subtract-before-you-add, principle-laziness-protocol, principle-minimize-reader-load
 - Different when: security, data formats and consent need the extra care even if less simple.
-- Check: "can one part, flag or file go and it still works?"
+- Check: "can one part, flag or file go and `scripts/verify` still passes?"
 
 ### 2. Size first; large work needs an approved SPEC; docs in the same PR
 
@@ -41,7 +41,7 @@ the active `pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins
 - Default: built = `scripts/verify` exit 0 with the output shown; done = a real user used it on a real case (code-only
   work with no outside user is done when built). Built is not done. Merge only with a review of the exact commit and
   verify green on it; nothing pushed after the review. Source: emode +
-  [90-90 rule](https://lawsofsoftwareengineering.com/laws/ninety-ninety-rule/). Full rule: pstack `principle-prove-it-works`; for tests that cannot fail, pstack `principle-test-behavior-not-implementation`.
+  [90-90 rule](https://lawsofsoftwareengineering.com/laws/ninety-ninety-rule/). → principle-prove-it-works, principle-test-behavior-not-implementation
 - Different when: a throwaway draft or prototype, marked as such.
 - Check: `scripts/verify; echo $?` prints 0, and its output shows how many tests ran and how many were skipped.
   0 ran, or all relevant ones skipped, is not green: [vacuously true](https://en.wikipedia.org/wiki/Vacuous_truth).
@@ -50,7 +50,7 @@ the active `pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins
 ### 4. Small PRs, about 400 lines at most
 
 - Default: past ~400 changed lines, split into slices that stand alone. Big PRs slow review and hide bugs; when
-  behind, cut scope ([Brooks](https://lawsofsoftwareengineering.com/laws/brooks-law/)). Full rule: pstack `principle-sequence-verifiable-units`.
+  behind, cut scope ([Brooks](https://lawsofsoftwareengineering.com/laws/brooks-law/)). → principle-sequence-verifiable-units
 - Different when: generated files (lockfile, auto migration) or a mechanical rename, explained in the PR body.
 - Check: `git diff --stat <default-branch>...HEAD | tail -1`.
 
@@ -65,11 +65,11 @@ the active `pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins
 
 - Default: a rule that matters becomes an automatic check (verify, hook, CI) that fails on its own, e.g. a verify step
   that fails on a forbidden commit trailer. What can fail once will ([Murphy](https://lawsofsoftwareengineering.com/laws/murphys-law/),
-  as margin). Full rule: pstack `principle-encode-lessons-in-structure`; when it broke, pstack `principle-fix-root-causes`.
+  as margin). → principle-encode-lessons-in-structure, principle-fix-root-causes
   A guard needs safety (it blocks the bad case) and liveness (normal work still gets through). A gate change let gh reads pass inside
   for-loops (live) but let a zsh trick run commands (not safe), so it was reverted: when they conflict, safety wins and the false positive is accepted.
 - Different when: a harmless style preference; it stays in the rule text.
-- Check: "which command fails if this rule is broken?" No command, no guard. Test both properties: one case it
+- Check: "which command fails if this rule is broken?" (`scripts/verify`, a hook, CI). No command, no guard. Test both properties: one case it
   must block, one it must let pass.
 
 ### 7. Pinned versions
@@ -90,14 +90,14 @@ the active `pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins
 
 - Default: unexpected input returns an explained error instead of a guess. Never relax validation, approvals or
   injection guards. [Postel](https://lawsofsoftwareengineering.com/laws/postels-law/) as revised by
-  [RFC 9413](https://www.rfc-editor.org/rfc/rfc9413): too much tolerance locks you into others' bugs. Full rule: pstack `principle-boundary-discipline`.
+  [RFC 9413](https://www.rfc-editor.org/rfc/rfc9413): too much tolerance locks you into others' bugs. → principle-boundary-discipline
 - Different when: reading messy data only to display it, where accepting it is harmless; mark it '?'.
 - Check: a test that feeds bad input and asserts the error message; `scripts/verify` runs it.
 
 ### 10. The metric is not the goal
 
 - Default: coverage, benchmark scores and test counts are for conversation; before celebrating, check the number
-  still tracks the goal ([Goodhart](https://lawsofsoftwareengineering.com/laws/goodharts-law/)). Full rule: pstack `principle-explain-the-number`.
+  still tracks the goal ([Goodhart](https://lawsofsoftwareengineering.com/laws/goodharts-law/)). → principle-explain-the-number
 - Different when: the number is the contract itself (an agreed max latency, a size limit).
 - Check: "if this number improved and the goal did not, how would we notice?" Read the goal's own output
   (`scripts/verify`), not only the count.
@@ -105,7 +105,7 @@ the active `pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins
 ### Also (one line each)
 
 - [Gall](https://lawsofsoftwareengineering.com/laws/galls-law/): the smallest end-to-end version works before it grows; differ when a mature system already exists to reuse.
-- [YAGNI](https://lawsofsoftwareengineering.com/laws/yagni/): no feature or abstraction without a use today, except data formats, security, consent. Full rule: pstack `principle-subtract-before-you-add`.
+- [YAGNI](https://lawsofsoftwareengineering.com/laws/yagni/): no feature or abstraction without a use today, except data formats, security, consent. → principle-subtract-before-you-add
 - [Chesterton](https://en.wikipedia.org/wiki/Chesterton%27s_fence): know why something exists before removing it, unless you made it recently and know.
 - [Lindy](https://lawsofsoftwareengineering.com/laws/lindy-effect/): mature dependencies by default; a new one needs an ADR saying why.
 - [Bus factor](https://lawsofsoftwareengineering.com/laws/bus-factor/): how to run, deploy and recover is written (README, runbook), not only in a head.
@@ -149,22 +149,22 @@ The 24 pstack principles in our words (MIT, see NOTICE.md); the pstack files sta
 
 - Already in part A (full rule linked there): A1 subtract-before-you-add, laziness-protocol; A3 prove-it-works; A4 sequence-verifiable-units;
   A6 encode-lessons-in-structure, fix-root-causes; A9 boundary-discipline; A10 explain-the-number.
-- **Attack the premise**: two fixes that share one premise failed the same gate: write the premise down and test it before the next fix. pstack `principle-attack-the-premise`.
-- **Build the lever**: non-trivial work (edit, migration, analysis, check) gets a small rerunnable script, not hand work; skip it only for a couple of obvious edits. pstack `principle-build-the-lever`.
-- **Exhaust the design space**: a new UI or architecture choice with no precedent gets 2-3 throwaway prototypes side by side before committing. pstack `principle-exhaust-the-design-space`.
-- **Experience first**: when convenience and the user's experience conflict, pick the experience; ship fewer polished features. The user includes the next maintainer. pstack `principle-experience-first`.
-- **Foundational thinking**: before logic, fix the core types and data shape, and scaffold first (CI, tests, shared types); isolate state concurrent actors share. pstack `principle-foundational-thinking`.
-- **Guard the context window**: bulk output and long files go to subagents; keep summaries, not raw payloads, in the main thread; cap files per phase. pstack `principle-guard-the-context-window`.
-- **Make operations idempotent**: a state-changing step starts from the current state and converges however often it runs; leftovers must be recognizable as stale. pstack `principle-make-operations-idempotent`.
-- **Migrate callers, then delete the legacy API**: when nobody outside depends on the old API, move every caller and delete it in one wave, no compatibility layer (public behavior: A8). pstack `principle-migrate-callers-then-delete-legacy-apis`.
-- **Minimize reader load**: collapse wrappers with one caller and shrink mutable state; a new reader should answer "where does X come from, what can change X" in 30 seconds. pstack `principle-minimize-reader-load`.
-- **Model the domain**: stateful or branch-heavy logic gets a data structure (state machine, typed model, union) instead of scattered booleans; keep boring code when the shape is stable. pstack `principle-model-the-domain`.
-- **Never block on the human**: on reversible work proceed and explain; ask only before irreversible actions (force-push, deleting data, sending outside). Our rules on commit, push and approvals win. pstack `principle-never-block-on-the-human`.
-- **Outcome-oriented execution**: a planned rewrite or migration with declared phase boundaries may break between phases, scoped and reversible; verify fully at the end. Otherwise stay green. pstack `principle-outcome-oriented-execution`.
-- **Redesign from first principles**: a new requirement on an existing design: redesign as if it had always been required, update every reference, deliver incrementally. pstack `principle-redesign-from-first-principles`.
-- **Separate before serializing shared state**: concurrent writers get their own file, key or branch, merged on read; lock only when one shared writer is a real invariant. pstack `principle-separate-before-serializing-shared-state`.
-- **Test behavior, not implementation**: a test asserts what users of the code can observe; it fails when behavior breaks and survives internal changes; expected values come from the requirement. pstack `principle-test-behavior-not-implementation`.
-- **Type system discipline**: in typed code make illegal states unrepresentable, give same-primitive values distinct types, parse external data at the boundary, derive types from the schema. pstack `principle-type-system-discipline`.
+- **Attack the premise**: two fixes that share one premise failed the same gate: write the premise down and test it before the next fix → principle-attack-the-premise
+- **Build the lever**: non-trivial work (edit, migration, analysis, check) gets a small rerunnable script, not hand work; skip it only for a couple of obvious edits → principle-build-the-lever
+- **Exhaust the design space**: a new UI or architecture choice with no precedent gets 2-3 throwaway prototypes side by side before committing → principle-exhaust-the-design-space
+- **Experience first**: when convenience and the user's experience conflict, pick the experience; ship fewer polished features. The user includes the next maintainer → principle-experience-first
+- **Foundational thinking**: before logic, fix the core types and data shape, and scaffold first (CI, tests, shared types); isolate state concurrent actors share → principle-foundational-thinking
+- **Guard the context window**: bulk output and long files go to subagents; keep summaries, not raw payloads, in the main thread; cap files per phase → principle-guard-the-context-window
+- **Make operations idempotent**: a state-changing step starts from the current state and converges however often it runs; leftovers must be recognizable as stale → principle-make-operations-idempotent
+- **Migrate callers, then delete the legacy API**: when nobody outside depends on the old API, move every caller and delete it in one wave, no compatibility layer (public behavior: A8) → principle-migrate-callers-then-delete-legacy-apis
+- **Minimize reader load**: collapse wrappers with one caller and shrink mutable state; a new reader should answer "where does X come from, what can change X" in 30 seconds → principle-minimize-reader-load
+- **Model the domain**: stateful or branch-heavy logic gets a data structure (state machine, typed model, union) instead of scattered booleans; keep boring code when the shape is stable → principle-model-the-domain
+- **Never block on the human**: on reversible work proceed and explain; ask only before irreversible actions (force-push, deleting data, sending outside). Our rules on commit, push and approvals win → principle-never-block-on-the-human
+- **Outcome-oriented execution**: a planned rewrite or migration with declared phase boundaries may break between phases, scoped and reversible; verify fully at the end. Otherwise stay green → principle-outcome-oriented-execution
+- **Redesign from first principles**: a new requirement on an existing design: redesign as if it had always been required, update every reference, deliver incrementally → principle-redesign-from-first-principles
+- **Separate before serializing shared state**: concurrent writers get their own file, key or branch, merged on read; lock only when one shared writer is a real invariant → principle-separate-before-serializing-shared-state
+- **Test behavior, not implementation**: a test asserts what users of the code can observe; it fails when behavior breaks and survives internal changes; expected values come from the requirement → principle-test-behavior-not-implementation
+- **Type system discipline**: in typed code make illegal states unrepresentable, give same-primitive values distinct types, parse external data at the boundary, derive types from the schema → principle-type-system-discipline
 
 ## Failures
 

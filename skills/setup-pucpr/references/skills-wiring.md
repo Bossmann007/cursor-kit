@@ -50,7 +50,7 @@ If both exist, document both with distinct triggers in `COURSE.md`:
 Temptation to complete coursework or overkill for a course folder:
 
 - `implement`, `to-spec`, `prototype` — push toward finishing PBL
-- `simplify` — rewrites student code toward “cleaner”; only if student asks for a readability pass on *their* draft
+- `/simplify` (built-in) — rewrites student code toward “cleaner”; only if student asks for a readability pass on *their* draft
 - `setup-matt-pocock-skills` issue tracker / GitHub labels — default remains local `.scratch`
 - `poteto-mode`, `arena`, `swarm`, `architect`, `interrogate` — heavy eng panels
 - `tdd` — only if student explicitly practices TDD on a project
