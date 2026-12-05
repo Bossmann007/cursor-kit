@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: apresentacao-animada-positive
+tags: [parity]
+execution:
+  prompt: "Monta a apresentação animada da entrega da disciplina: notas, folhas e roteiro com a voz do aluno, exportando em MP4."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:apresentacao-animada"'}

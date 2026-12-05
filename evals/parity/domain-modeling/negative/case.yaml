@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: domain-modeling-negative
+tags: [parity]
+execution:
+  prompt: "Write a SQL migration that adds a nullable deleted_at column to the customers table."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?domain-modeling"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

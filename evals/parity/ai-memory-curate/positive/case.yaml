@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: ai-memory-curate-positive
+tags: [parity]
+execution:
+  prompt: "Curar a memória: lê as observações recentes das sessões e escreve as regras e decisões destiladas no wiki do ai-memory."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:ai-memory-curate"'}

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: emode-negative
+tags: [parity]
+execution:
+  prompt: "Troca o texto do botão de 'Enviar' para 'Salvar' no App.tsx. É uma linha só."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?emode"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: ai-memory-curate-negative
+tags: [parity]
+execution:
+  prompt: "Write a Python function that deletes rows older than 30 days from a SQLite table called memories."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-silent, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?ai-memory-curate"', min: 0, max: 0}
+  - {name: replied, type: regex, pattern: '\S'}

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: grill-with-docs-positive
+tags: [parity]
+execution:
+  prompt: "Grill me on this design and record each decision as an ADR and a glossary entry as we go: a multi-tenant billing service."
+  allowed_tools: [Skill]
+  max_turns: 4
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"cursor-kit:grill-with-docs"'}

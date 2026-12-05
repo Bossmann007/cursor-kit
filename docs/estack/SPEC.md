@@ -227,6 +227,7 @@ Other files that move to the overlay: `claude/CLAUDE.md`, `claude/skill-override
 | Rule for every PR | A PR that moves or deletes a file runs `git grep -l <path> tests/` and changes those tests in the same PR; `scripts/verify` red is the backstop |
 | `tests/test_senior_check.py:4` (`skills/senior-check/scripts/senior-check.sh`) | Moved with the script into `phase-end` in PR 13f |
 | `tests/test_packaging.py:15` (asserts the name `cursor-kit`) | Changed in PR 16 (rename) |
+| `evals/parity/**` (the positive and control graders match `cursor-kit:<skill>`) | Rewritten in PR 16 (rename) |
 | `tests/test_<skill>.py` for moved skills (`4d`, `apresentacao_animada`, `be_delusional`, `estilo_apps`, `pr_head_review`, `token_report`, `find_awesomeclaude`, `skill_curation`) | Move to the overlay in the same PR as their skill, so `scripts/verify` stays green |
 
 ### 3.3 Where each rule of today's emode goes

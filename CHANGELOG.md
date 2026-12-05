@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `docs/video/direcao-animacao.md`: direction guide for `apresentacao-animada` (principles, seven-step flow, prompts, 3D facts, tools, every source link), pointed to from the skill; the correction template now lives in its `pedido.md`.
+
 ## [0.3.1] - 2026-12-05
 
 Covers everything since 0.3.0 (2026-10-09), the last version before this changelog existed.
