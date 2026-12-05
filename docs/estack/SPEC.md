@@ -966,3 +966,4 @@ Open (waiting for Enzo):
 | O5 | **Dropped (Trilha B, Enzo 2026-12-05).** Head-to-head task source. | Public MIT or Apache-2.0 repos only, merged after June 2026, so the scoreboard can be published and rerun. Your private repos stay for informal checks. |
 | O6 | Task parity for PRs 4b, 4c and the moves (0.3). | Open: options A, B, C with cost per PR in 0.3; this SPEC does not choose. |
 | O7 | How the live setup gets the new layout now that PR 20 is dropped: `~/.claude/skills/*` link into folders that the R and 13 PRs delete, and the checkout is frozen at v0.3.1 (section 12). | Open; decide before PR 15. |
+| O8 | Without CI evals, parity is a local manual check: no command in CI fails on its own when a trigger regresses (`test_evals_present` checks only that cases exist). | Accepted risk, pending Enzo: each move PR body carries its local `claude plugin eval` run report; a PR without one is not ready. |
