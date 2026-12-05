@@ -26,9 +26,13 @@ Router (`skills/personal/SKILL.md`, model-invocable): description on one line, <
 trigger words of the 13; body one row per playbook (trigger → `playbooks/<name>.md`, plus that skill's "do not use
 for" clause, because the near-miss negatives rely on it) and one rule: Read exactly one playbook and follow it as the
 old skill. Bodies move verbatim: `playbooks/<name>.md` is the old `SKILL.md` without frontmatter, support files go to
-`playbooks/<name>/`, and only relative paths change. A free test diffs each playbook against
-`git show v0.3.1:skills/<name>/SKILL.md` (CI checks out with `fetch-depth: 0`). Callers by name move with the
-skill (emode calls `be-delusional`; reviewer bots call `pr-head-review`). MI path: emode + setup + personal = 3;
+`playbooks/<name>/`, and only relative paths change. A free test compares each playbook with
+`git show v0.3.1:skills/<name>/SKILL.md` after stripping frontmatter and normalizing the rewritten relative paths
+(CI checks out with `fetch-depth: 0`). Callers by name move with the
+skill: emode's `/be-delusional` line in R2; the reviewer bots that call `pr-head-review` live outside this repo, so
+R3 lists them (section 12 caller grep) as Enzo-side follow-ups that break until updated. Known loss: today each of
+the 13 is also a slash command (`/4d`, `/be-delusional`); it becomes `/personal <name>`, and each R PR adds one
+slash-form case for it. MI path: emode + setup + personal = 3;
 `grill` and `improve` become user-only and are reached through emode's route table by Read.
 
 No other user-only demotion is planned: flipping one of the 13 fails its natural-language positive by construction
@@ -38,34 +42,35 @@ positive rewritten to the slash form and reported as a lost auto-trigger.
 
 Parity on the new route. Prompts stay frozen; the move PR re-points only that skill's pair. Positive: `tool_used:
 Skill` matching `cursor-kit:personal` plus `tool_used: Read` with `input_match` on `personal/playbooks/<name>.md`,
-and `allowed_tools: [Skill, Read]` (today's `[Skill]` makes the Read impossible). Negative: no Read of that playbook
-(the old skill-name grader passes vacuously once the skill is gone, so it is replaced). The negative control stays
+and `allowed_tools: [Skill, Read]` (today's `[Skill]` makes the Read impossible). Negative: no Read of that playbook,
+with Read allowed there too (the old skill-name grader passes vacuously once the skill is gone, so it is replaced). The negative control stays
 and must still fail. Não verifiquei: no case in `evals/` uses a Read grader yet; R1 shows one pass and one fail.
 Independent of Trilha B and missing before: the same re-pointing applies to every public skill absorbed into an
 emode playbook, `grill` or user-only `improve` (the Skill tool cannot load a user-only skill), and `wayfinder`'s
 positive asserts Skill calls to `grilling` and `domain-modeling`, so PR 15 re-points it.
 
-Router capacity (não verifiquei): the 13 descriptions total 6787 characters today; the router holds 1024, about 79
+Router capacity (não verifiquei): the 13 descriptions total 6632 characters today (`measure()`'s parser); the router holds 1024, about 79
 per skill. Cheapest proof before R1: a scratchpad plugin with the full 13-row router and the 26 existing prompts on
 Haiku, 3 runs, about $0.80 (section 8 unit price). Kill rule: if a moved skill's positive stays below 2 of 3 after
 two description rewrites, stop the R series and ask Enzo; the route stays, the candidates above apply.
 
 ### 0.2 Gates for one repo
 
-- **G2** (replaces the 1.1 row): at most 3 model-invocable skills; `SKILL.md` total <= 1900 over all of `skills/`,
-  personal included, so a move into `skills/personal/` is not trimming. D4's markdown cap splits: <= 2600 outside
+- **G2** (replaces the 1.1 row): at most 3 model-invocable skills; `SKILL.md` total <= 1900 over all of `skills/`.
+  A body that becomes a playbook leaves that count, as in the old overlay plan, so the guard is D4's markdown cap, which splits: <= 2600 outside
   `skills/personal/`, `skills/teach/`, `skills/wayfinder/`; inside them a ratchet at what R7 measures (about 2900
   today, by `measure()` in `tests/test_skill_budget.py`). This plan does not trim personal text, and says so.
   Personal playbooks are verbatim, so the skill-lint Job and refusal fields and the 0-failures target skip them.
 - **G3**: cases exist for every skill (CI checks presence); they run locally, and the committed run report replaces
   "in CI". **G5**: a ratchet only: `personal_term_lines` never rises, PRs 8 and 15 lower it to what they print, no
   "= 0" target, because personal skills stay here; the `docs/estack/` exclusion stays. **Context ceiling**: one
-  number, <= 3600 characters (the 2400 public part plus the router description).
+  number, <= 3424 characters (the 2400 public part plus the router's 1024).
 - **D15, O2**: a losing playbook goes back to its v0.3.1 skill, not to an overlay; the weekly test-split run becomes
   a local run before PR 15. No `v1.0.0` tag in this plan (PR 19 owned it).
 - Every PR from here: no budget in `tests/budgets.json` raised. Headroom today is 1 line of skill markdown (5852 of
   5853) and 0 description characters (12863), so the router never lands alone: R1 creates it with its first two
-  moves, router lines added <= frontmatter lines removed, and its text avoids the six personal terms (line count).
+  moves; in every R PR, router lines added <= frontmatter lines removed and router description characters added <=
+  description characters removed (R1: <= 659); its text avoids the six personal terms (line count).
 
 ### 0.3 Task parity (open decision O6)
 
@@ -92,7 +97,7 @@ pstack 0.15.50 as possible, and measurably better than it.
 |---|---|---|
 | G1 | **Dropped (Trilha B, Enzo 2026-12-05).** Blind head-to-head on the same 20 real tasks (bug, feature, refactor, review, spec), pstack `poteto-mode` vs new `emode`, same model, judged without knowing which is which. estack wins >= 14/20. | `evals/results/h2h/<run>/scoreboard.md` (section 7.2) |
 | G2 | At most 3 model-invocable skills; total `SKILL.md` lines <= 1900 over all of `skills/`, `skills/personal/` included (0.2), so a move into it is not trimming. | `tests/test_skill_budget.py` (section 8) |
-| G3 | Every skill has an eval, run locally (0.2): a trigger test (fires when it should, not when it should not) and a task test. | `tests/test_evals_present.py` + `.github/workflows/evals.yml` (CI part needs O4) |
+| G3 | Every skill has an eval, run locally (0.2): a trigger test (fires when it should, not when it should not) and a task test per O6. | `tests/test_evals_present.py` + the committed local run report |
 | G4 | One install command brings skills and hooks; a clean-config install test passes in CI. | `install` job in `.github/workflows/ci.yml` |
 | G5 | Amended (0.2): a ratchet, no "= 0" target. Originally: 0 personal references in the public package (the six terms enzo, bossmann, openbot, pucpr, clinic, maria, case-insensitive = 0), except an explicit allowlist set by Enzo's O1 decision: the owner handle inside this repo's URL (`github.com/Bossmann007/estack`; other repos such as `estack-personal` stay hits) and the copyright holder line in `LICENSE`; personal content lives in a private overlay. | `scripts/check-public.sh` (section 8) |
 
@@ -790,7 +795,9 @@ how to report a problem.
 ## 12. Migration of Enzo's machine
 
 Amended (0): PR 20 is dropped, and steps 2-6 assumed the overlay and the rename. How the live setup picks up the
-new layout is open (O7); step 1 stands (não verifiquei whether the freeze ran).
+new layout is open (O7). Step 1 has not run: on 2026-12-05 `git -C ~/Projects/estack describe --tags` printed
+`v0.3.1-10-g6277b6a` on `master`, and 34 entries in `~/.claude/skills` link into that checkout. Step 1 (or O7) is a
+precondition of R1, which deletes `skills/4d` and `skills/ai-memory-curate`.
 
 Fact: `~/.claude/skills/*` are symlinks into `~/Projects/estack/skills/`, and that checkout is on `master`. Any
 merged skill change reaches the live setup on the next pull.
@@ -860,7 +867,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 
 ### 13.1 Order from here to MI <= 3 (amendment 0)
 
-Done: PRs 0, 1, 2, 3a, 3b. Smallest first, at most two playbooks per PR. "Moves" are verbatim and not counted in Est.
+Done: PRs 0, 1, 2, 3a, 3b; not done: the freeze step (row 0, —), now a precondition of R1. Smallest first, at most two playbooks per PR. "Moves" are verbatim and not counted in Est.
 Every row's check also includes: `scripts/verify` exit 0, no budget in `tests/budgets.json` raised, MI as printed by
 `tests/test_skill_budget.py` equal to the "MI after" column, and the negative control still failing. Parity runs per
 O6 (at least option A: the full trigger-parity suite, no case newly below 2 of 3).
@@ -868,7 +875,7 @@ O6 (at least option A: the full trigger-parity suite, no case newly below 2 of 3
 | Step | PR | Content | Est. | MI after | Its own check |
 |---|---|---|---:|---:|---|
 | 1 | A0 | This amendment | < 250 (doc) | 33 | review; `scripts/verify` exit 0 |
-| 2 | R1 | Router `skills/personal/SKILL.md` + playbooks ai-memory-curate, 4d; their pairs re-pointed (0.1); verbatim-body test; `tests/test_4d.py` paths | 80 + moves | 32 | capacity probe (0.1) run first and reported; both re-pointed positives pass, both negatives pass |
+| 2 | R1 | Router `skills/personal/SKILL.md` + playbooks ai-memory-curate, 4d; their pairs re-pointed (0.1); verbatim-body test; `tests/test_4d.py` paths | 80 + moves | 32 | freeze verified first; capacity probe (0.1) run first and reported; both re-pointed positives pass, both negatives pass |
 | 3 | R2 | avaliar-como-professor, be-delusional; emode's call to `be-delusional` points at the playbook | 60 + moves | 30 | same, for these two |
 | 4 | R3 | pr-head-review, setup-ai-memory; reviewer-bot callers updated | 70 + moves | 28 | same; `tests/test_pr_head_review.py` green at the new path |
 | 5 | R4 | digest-files, find-skills | 60 + moves | 26 | same |
@@ -895,7 +902,7 @@ PRs 5b, 8, 9, 10a-10c, 11, 17 and 18 keep their rows in table 13 and are off thi
 | Claim | Owner | Command | Status |
 |---|---|---|---|
 | G2 met | PR 15 | `python3 -m unittest tests.test_skill_budget` | not-run-yet |
-| G3 met | PR 15 | `python3 -m unittest tests.test_evals_present`; `evals.yml` run green (needs O4 = yes; otherwise G3 stays partial and the report says so) | not-run-yet |
+| G3 met | PR 15 | `python3 -m unittest tests.test_evals_present`; committed local run report (0.2) | not-run-yet |
 | G4 met | PR 11, 16 | CI `install` job | not-run-yet |
 | G5 met | PR 16 | `scripts/check-public.sh` prints 0 | not-run-yet |
 | No skill lost behavior | PRs 4c-15 | trigger parity at 2 of 3 runs; task parity within the margin in 7.1 | not-run-yet |
