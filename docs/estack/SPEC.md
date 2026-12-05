@@ -163,7 +163,7 @@ Where the copy breaks on Enzo's setup (measured or checked on 2026-12-05):
   already start with "Read ~/Projects/estack/skills/emode/SKILL.md" (one bot's `AGENTS.md:38` requires it for the T3
   briefs it writes), so they reach emode by path whatever its flag. Bots load emode for their own work: 6 bots'
   `AGENTS.md` (Boss and Dev among them) tell the model to load `/emode` before the first tool call of every task (5 with
-  that exact line, Boss at `:156`; grep of `~/OpenBot/Agents/*/AGENTS.md`). That is why 0.4.3 keeps emode
+  that exact line, Boss at `~/OpenBot/Agents/agent-ac795158-5cfb-4c26-9461-71da5bbb3af7/AGENTS.md:240`; grep of `~/OpenBot/Agents/*/AGENTS.md`). That is why 0.4.3 keeps emode
   model-invocable.
 - **Agent-side slash lines.** `claude/CLAUDE.md:18-19` tell the agent "`/emode`" and "`/prior-art-check`". `/emode`
   keeps working (emode stays model-invocable, 0.4.3); the Skill tool refuses a user-only skill, so the PR that flips
