@@ -11,7 +11,7 @@ description: >
 # principles
 
 Defaults, not laws: choosing otherwise is fine when deliberate and written down with the reason (ADR or PR body); a law is no excuse either
-("it's Parkinson" does not replace a plan). Now and then review whether you used the default or chose otherwise on purpose; keep, adjust or drop items.
+("it's Parkinson" does not replace a plan). Now and then review whether you used the default or chose otherwise on purpose, and why; keep, adjust or drop items.
 
 ## A. Engineering
 
@@ -58,7 +58,6 @@ the active `pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins
 
 - Default: the same script or logic in two places means import or call the original; copies drift
   ([DRY](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself)). Example: a copied verify script went stale in an hour.
-  Full rule: pstack `principle-laziness-protocol` (one source of truth).
 - Different when: two things only look alike today and will change for different reasons; then a copy beats coupling.
 - Check: "is there already a file, function or skill that does this?" (`grep -rn`, `/prior-art-check`).
 
@@ -66,7 +65,7 @@ the active `pstack@cursor-plugins` entry in `~/.claude/plugins/installed_plugins
 
 - Default: a rule that matters becomes an automatic check (verify, hook, CI) that fails on its own, e.g. a verify step
   that fails on a forbidden commit trailer. What can fail once will ([Murphy](https://lawsofsoftwareengineering.com/laws/murphys-law/),
-  as margin). Full rule: pstack `principle-encode-lessons-in-structure`, pstack `principle-build-the-lever`; when it broke, pstack `principle-fix-root-causes`.
+  as margin). Full rule: pstack `principle-encode-lessons-in-structure`; when it broke, pstack `principle-fix-root-causes`.
   A guard needs safety (it blocks the bad case) and liveness (normal work still gets through). A gate change let gh reads pass inside
   for-loops (live) but let a zsh trick run commands (not safe), so it was reverted: when they conflict, safety wins and the false positive is accepted.
 - Different when: a harmless style preference; it stays in the rule text.
