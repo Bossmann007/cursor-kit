@@ -26,13 +26,14 @@ Router (`skills/personal/SKILL.md`, model-invocable): description on one line, <
 trigger words of the 13; body one row per playbook (trigger → `playbooks/<name>.md`, plus that skill's "do not use
 for" clause, because the near-miss negatives rely on it) and one rule: Read exactly one playbook and follow it as the
 old skill. Bodies move verbatim: `playbooks/<name>.md` is the old `SKILL.md` without frontmatter, support files go to
-`playbooks/<name>/`, and only relative paths change. A free test compares each playbook with
-`git show v0.3.1:skills/<name>/SKILL.md` after stripping frontmatter and normalizing the rewritten relative paths
+`playbooks/<name>/`, and only relative paths change. A free test compares each playbook with the old `SKILL.md` at the move PR's base
+commit (not `v0.3.1`: `apresentacao-animada` changed since the tag) after stripping frontmatter and normalizing the rewritten relative paths
 (CI checks out with `fetch-depth: 0`). Callers by name move with the
 skill: emode's `/be-delusional` line in R2; the reviewer bots that call `pr-head-review` live outside this repo, so
 R3 lists them (section 12 caller grep) as Enzo-side follow-ups that break until updated. Known loss: today each of
-the 13 is also a slash command (`/4d`, `/be-delusional`); it becomes `/personal <name>`, and each R PR adds one
-slash-form case for it. MI path: emode + setup + personal = 3;
+the 13 is also a slash command (`/4d`, `/be-delusional`); it becomes `/personal <name>` (não verifiquei; R1 proves it with one
+slash-form case per moved skill). This breaks the "no skill loses behavior" invariant for the slash form: Enzo
+accepts or rejects it before R1. MI path: emode + setup + personal = 3;
 `grill` and `improve` become user-only and are reached through emode's route table by Read.
 
 No other user-only demotion is planned: flipping one of the 13 fails its natural-language positive by construction
@@ -51,7 +52,7 @@ positive asserts Skill calls to `grilling` and `domain-modeling`, so PR 15 re-po
 
 Router capacity (não verifiquei): the 13 descriptions total 6632 characters today (`measure()`'s parser); the router holds 1024, about 79
 per skill. Cheapest proof before R1: a scratchpad plugin with the full 13-row router and the 26 existing prompts on
-Haiku, 3 runs, about $0.80 (section 8 unit price). Kill rule: if a moved skill's positive stays below 2 of 3 after
+Sonnet, 3 runs, about $5.20 (0.3 unit price). Kill rule: if a moved skill's positive stays below 2 of 3 after
 two description rewrites, stop the R series and ask Enzo; the route stays, the candidates above apply.
 
 ### 0.2 Gates for one repo
@@ -65,21 +66,26 @@ two description rewrites, stop the R series and ask Enzo; the route stays, the c
   "in CI". **G5**: a ratchet only: `personal_term_lines` never rises, PRs 8 and 15 lower it to what they print, no
   "= 0" target, because personal skills stay here; the `docs/estack/` exclusion stays. **Context ceiling**: one
   number, <= 3424 characters (the 2400 public part plus the router's 1024).
-- **D15, O2**: a losing playbook goes back to its v0.3.1 skill, not to an overlay; the weekly test-split run becomes
+- **D15, O2**: a losing playbook goes back to its pre-move skill, not to an overlay; as a model-invocable skill it
+  breaks MI <= 3, so its form (user-only or a lost MI slot) is Enzo's call in O2; the weekly test-split run becomes
   a local run before PR 15. No `v1.0.0` tag in this plan (PR 19 owned it).
 - Every PR from here: no budget in `tests/budgets.json` raised. Headroom today is 1 line of skill markdown (5852 of
   5853) and 0 description characters (12863), so the router never lands alone: R1 creates it with its first two
   moves; in every R PR, router lines added <= frontmatter lines removed and router description characters added <=
-  description characters removed (R1: <= 659); its text avoids the six personal terms (line count).
+  description characters removed (R1: <= 659); the router must also pass skill-lint (numbered steps with a check,
+  a recovery heading), since verify fails a changed skill; its text avoids the six personal terms (line count; R7's
+  `setup-pucpr` row carries one, offset by the frontmatter it removes).
 
 ### 0.3 Task parity (open decision O6)
 
-Unit prices are section 8 guesses: about $0.01 per Haiku case run, about $0.75 per Opus task run on one version.
+Unit prices: about $0.067 per Sonnet trigger case run, measured in PRs 3a and 3b ($7.82 for 117 runs, $7.67 for
+114; the baseline model, so keep it for comparable runs); about $0.75 per Opus task run on one version (section 8 guess).
 
 | Option | What runs per PR | Proves | Est. per PR |
 |---|---|---|---|
-| A | full trigger-parity suite (77 cases, Haiku, 3 runs: one router edit can steal another skill's trigger) + the verbatim-body test; no `evals/run.py`, PRs 4b and 4c skipped | R1-R7 fully (body unchanged, route proven); for PRs 12-15 only the route, not behavior | about $2.30 |
-| B | A + one task case per public skill whose text a PR rewrites or merges, old (v0.3.1, once in 4c) vs new, n = 3, pass within one run (7.1), `--max-cost-usd 12` | every skill, including rewritten ones | R PRs $2.30; PRs 12-15 about $4.60-11.30 (1-4 skills); one-time baseline about $50 (22 skills) |
+| A-lite | the moved skills' pairs and slash cases (about 6 cases, 3 runs) + the verbatim-body test; full suite only at R4, R7 and PR 15 | as A, but another skill's trigger stolen by a router edit shows up late | about $1.20; full-suite PRs about $15.50 |
+| A | full trigger-parity suite every PR (77 cases, 3 runs: one router edit can steal another skill's trigger) + the verbatim-body test; no `evals/run.py`, PRs 4b and 4c skipped | R1-R7 fully (body unchanged, route proven); for PRs 12-15 only the route, not behavior | about $15.50 |
+| B | A + one task case per public skill whose text a PR rewrites or merges, old (base commit, once in 4c) vs new, n = 3, pass within one run (7.1), `--max-cost-usd 25` | every skill, including rewritten ones | R PRs $15.50; PRs 12-15 about $17.80-24.50 (1-4 skills); one-time baseline about $50 (22 skills, at the PR's base commit) |
 | C | B with n = 10 on every case | the same, tighter | about 3x B's task part |
 
 Runner for B: `claude plugin eval --ablation none --scaffold` with regex or LLM graders where a case needs no hidden
@@ -850,7 +856,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 | 2 | 6 | **Dropped (Trilha B, Enzo 2026-12-05).** Overlay repo created (Enzo, private); move setup-pucpr, avaliar-como-professor, apresentacao-animada, estilo-apps, `templates/faculdade`, `SKILLS-CURATED.md`, `install-skills.ps1` and their tests | moves | overlay validates; parity cases route to overlay; public count drops |
 | 2 | 7a | **Dropped (Trilha B, Enzo 2026-12-05).** Move new-bot, pr-head-review, 4d, be-delusional, asd-ste100 and their tests | moves | same |
 | 2 | 7b | **Dropped (Trilha B, Enzo 2026-12-05).** Move digest-files, find-skills, teach, wayfinder, ai-memory skills and scripts, `claude/`, prior-art scripts | moves | same |
-| 2 | 8 | Scrub remaining personal text (emode, improve, prior-art-check, setup-project, root AGENTS/PROJECT, scripts, tests, docs) | 300 | `check-public.sh` = 0 except the allowlisted spans (O1) and the `docs/estack/` exclusion |
+| 2 | 8 | Scrub remaining personal text (emode, improve, prior-art-check, setup-project, root AGENTS/PROJECT, scripts, tests, docs) | 300 | `personal_term_lines` lowered to what `check-public.sh` prints (0.2 ratchet; no "= 0") |
 | 2 | 9 | Install safety (section 6), move to `scripts/sync/` | 350 | `test_install.py` dry-run default |
 | 3 | 10a | `hooks/hooks.json`, manifest `hooks` + `userConfig`, backup to `${CLAUDE_PLUGIN_DATA}` behind `backup_edits`; permissions-in-plugin probe (D6) | 200 | install shows the hooks; backup off by default (test) |
 | 3 | 10b | `guard.py` + tests; Claude template deny block removed | 350 | one block and one pass case per rule |
@@ -870,7 +876,7 @@ Each PR is <= ~400 changed lines, not counting pure moves and deletions (mechani
 Done: PRs 0, 1, 2, 3a, 3b; not done: the freeze step (row 0, —), now a precondition of R1. Smallest first, at most two playbooks per PR. "Moves" are verbatim and not counted in Est.
 Every row's check also includes: `scripts/verify` exit 0, no budget in `tests/budgets.json` raised, MI as printed by
 `tests/test_skill_budget.py` equal to the "MI after" column, and the negative control still failing. Parity runs per
-O6 (at least option A: the full trigger-parity suite, no case newly below 2 of 3).
+O6 (every option: no case newly below 2 of 3 or below its PR 3a/3b baseline).
 
 | Step | PR | Content | Est. | MI after | Its own check |
 |---|---|---|---:|---:|---|
@@ -904,7 +910,7 @@ PRs 5b, 8, 9, 10a-10c, 11, 17 and 18 keep their rows in table 13 and are off thi
 | G2 met | PR 15 | `python3 -m unittest tests.test_skill_budget` | not-run-yet |
 | G3 met | PR 15 | `python3 -m unittest tests.test_evals_present`; committed local run report (0.2) | not-run-yet |
 | G4 met | PR 11, 16 | CI `install` job | not-run-yet |
-| G5 met | PR 16 | `scripts/check-public.sh` prints 0 | not-run-yet |
+| G5 met (ratchet, 0.2) | PR 8, 15 | `personal_term_lines` never rises; lowered to what `scripts/check-public.sh` prints | not-run-yet |
 | No skill lost behavior | PRs 4c-15 | trigger parity at 2 of 3 runs; task parity within the margin in 7.1 | not-run-yet |
 | Live setup unchanged until switch | Phase 0 | `git -C ~/Projects/estack describe --tags` = v0.3.1 before each merge | not-run-yet |
 | Integrity gate blocks and passes correctly | PR 10c | fixture tests in `scripts/verify` | not-run-yet |
@@ -944,7 +950,7 @@ Open (waiting for Enzo):
 
 | # | Decision | Recommendation |
 |---|---|---|
-| O2 | A playbook that still loses its with/without ablation after one rewrite. | Restore its v0.3.1 skill (0.2), never delete without your yes. |
+| O2 | A playbook that still loses its with/without ablation after one rewrite. | Restore its pre-move skill as user-only (0.2: an MI skill breaks MI <= 3), never delete without your yes. |
 | O3 | **Dropped (Trilha B, Enzo 2026-12-05).** Head-to-head judges. | Two judges from other vendors (one OpenAI, one Google model, via your API keys); a win needs both. Without those keys, a Claude Fable judge, and the scoreboard says "same-family judge". |
 | O4 | **Dropped (Trilha B, Enzo 2026-12-05).** Paid evals in GitHub Actions. | Yes: an API key as a repo secret, a cost cap per run, PR runs only on skill, hook or eval changes. Estimate (section 8 math): about $5-10 per PR run; about $130 a month until the switch (weekly), $84 a month after (monthly), plus about $12 a month for the Opus spot check; one-time about $207 for task parity, about $300 per head-to-head round, about $126 per optional matrix pass. |
 | O5 | **Dropped (Trilha B, Enzo 2026-12-05).** Head-to-head task source. | Public MIT or Apache-2.0 repos only, merged after June 2026, so the scoreboard can be published and rerun. Your private repos stay for informal checks. |
