@@ -51,7 +51,7 @@ def reply(mid, model, h, **u):
 
 
 def agent_fixture(h):
-    """Synthetic agent-runner layout under HOME=h. Expected costs worked out by hand from the price table."""
+    """Synthetic agent-folder layout under HOME=h. Expected costs worked out by hand from the price table."""
     ob = Path(h, "OpenBot/Agents")
     (ob / f"agent-{A}").mkdir(parents=True)
     (ob / f"agent-{A}/AGENTS.md").write_text("intro\n# Alpha Bot\n\nbody\n")
