@@ -58,5 +58,3 @@ Um pedido por linha (várias linhas por mensagem servem) e diga o que fica. Mode
 - "Em toda cena algo precisa se mexer."
 - "A troca de cena carrega o movimento da anterior."
 - "Só os momentos-chave caem na batida."
-
-Funciona: vídeo de referência e print com seta; um pedido por linha; dizer o que não muda; prévia barata antes do render; material real. Não funciona: "não gostei", "refaz", dez ideias numa frase; "premium" ou "mais bonito" sem exemplo; aceitar a primeira versão; deixar a IA decidir o gosto (ela executa, o olho é seu).

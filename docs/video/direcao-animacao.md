@@ -1,6 +1,6 @@
 # Direção: como o vídeo se move e conta a história
 
-Leia ao dirigir cenas (regras 8 a 10 do `SKILL.md`), ao escrever o prompt de direção ou ao receber uma cena 3D. A lista curta de conferência está na regra 8; aqui ficam o porquê e como fazer em HTML. O que o `STYLE` e a lista "evitar" proíbem (explosão, elástico em tudo, sobra, `câmera: parada`) vale mais que qualquer item daqui. "O guia" é o texto de origem, descrito em Fontes; os números dele são dele, não regras.
+Referência da skill `apresentacao-animada` (`skills/apresentacao-animada/`), fora do kit de skills para não pesar no orçamento de texto. Leia ao dirigir cenas (regras 8 a 10 do `SKILL.md`), ao escrever o prompt de direção ou ao receber uma cena 3D. A lista curta de conferência está na regra 8; aqui ficam o porquê e como fazer em HTML. O que o `STYLE` e a lista "evitar" proíbem (explosão, elástico em tudo, sobra, `câmera: parada`) vale mais que qualquer item daqui. "O guia" é o texto de origem, descrito em Fontes; os números dele são dele, não regras.
 
 ## 1. Princípios
 
@@ -55,7 +55,7 @@ Seções citadas na tabela são do `SKILL.md`.
 | 4. Prévia | Anime com os princípios do §1 e renderize um quadro por momento-chave, lado a lado. | seção 5, `--quadros` |
 | 5. Render final | Só depois de conferir a prévia; se algo mudar, refaça só o trecho. | seção 5, `--de` e `--ate` |
 | 6. Som | Princípios do §1 e a conta da regra 10. | regra 10 |
-| 7. Revisão com print | A IA abre os quadros e se corrige antes de mostrar; depois vêm as correções com print. | seção 6; `pedido.md` |
+| 7. Revisão com print | A IA abre os quadros e se corrige antes de mostrar; depois vêm as correções com print. | seção 6; `pedido.md` da skill |
 
 ## 3. Prompts
 
@@ -77,7 +77,9 @@ Autorrevisão (passo 7), antes de mostrar qualquer quadro:
 Renderize os quadros (--quadros), monte a folha de contato e procure: objeto atravessando outro, texto cortado, letras encostando, card sobre a legenda, quadro vazio, tremor, branco estourado e cor diferente da marca ou do STYLE, movimento em velocidade constante. Rode --leitura. Corrija e só depois me mostre.
 ```
 
-A mensagem de correção (uma por linha, com o que não muda) está em `pedido.md`.
+A mensagem de correção (uma por linha, com o que não muda) está no `pedido.md` da skill.
+
+Funciona: vídeo de referência e print com seta; um pedido por linha; dizer o que não muda; prévia barata antes do render; material real. Não funciona: "não gostei", "refaz", dez ideias numa frase; "premium" ou "mais bonito" sem exemplo; aceitar a primeira versão; deixar a IA decidir o gosto (ela executa, o olho é seu).
 
 ## 4. 3D (Blender)
 

@@ -55,7 +55,7 @@ cd ~/Projects/estack && ./scripts/sync-all.sh   # TOOLS="claude cursor codex gem
 | Prompt colável | [docs/prompts/](docs/prompts/) |
 | Quality gates (JS/TS) | [templates/quality-gates/](templates/quality-gates/) + [prompt medir](docs/prompts/05-quality-gates-install.md) |
 | Card de ferramenta | [docs/tools/](docs/tools/) |
-| Referência profunda | [ARCHITECTURE](docs/ARCHITECTURE.md), [MEMORY](docs/MEMORY.md), [WORKFLOWS](docs/WORKFLOWS.md), [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) |
+| Referência profunda | [ARCHITECTURE](docs/ARCHITECTURE.md), [MEMORY](docs/MEMORY.md), [WORKFLOWS](docs/WORKFLOWS.md), [TROUBLESHOOTING](docs/TROUBLESHOOTING.md), [direção de vídeo](docs/video/direcao-animacao.md) |
 
 Nenhuma skill do kit fica em `off` (`claude/skill-overrides.json`, só skills do kit e de usuário; a lista `on` apaga overrides antigos; skills de plugin se gerenciam pelo `/plugin`). `scripts/sync-claude.sh` pula `code-review`, `simplify` e `setup-matt-pocock-skills` porque as built-ins de mesmo nome as sombreiam.
 

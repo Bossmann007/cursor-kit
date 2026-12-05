@@ -1,7 +1,9 @@
 import re, unittest
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parents[1] / "skills" / "apresentacao-animada"
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "skills" / "apresentacao-animada"
+DIRECAO = ROOT / "docs" / "video" / "direcao-animacao.md"
 
 
 class T(unittest.TestCase):
@@ -18,9 +20,10 @@ class T(unittest.TestCase):
 
     def test_direcao_reference_is_wired_and_names_the_self_review_items(self):
         text = (SKILL / "SKILL.md").read_text()
-        self.assertRegex(text, r"`direcao\.md` \(leia quando")
-        direcao = (SKILL / "direcao.md").read_text()
-        self.assertLessEqual(len(direcao.splitlines()), 170)
+        self.assertRegex(text, r"`\.\./\.\./docs/video/direcao-animacao\.md` \(leia quando")
+        self.assertFalse((SKILL / "direcao.md").exists())
+        self.assertEqual((SKILL / "../../docs/video/direcao-animacao.md").resolve(), DIRECAO)
+        direcao = DIRECAO.read_text()
         for item in ("objeto atravessando outro", "texto cortado", "letras encostando", "quadro vazio",
                      "tremor", "branco estourado", "cor diferente da marca"):
             self.assertIn(item, direcao)
@@ -30,7 +33,7 @@ class T(unittest.TestCase):
             self.assertIn(source, direcao)
 
     def test_direcao_lists_every_link_of_the_source_guide_and_marks_unread_ones(self):
-        direcao = (SKILL / "direcao.md").read_text()
+        direcao = DIRECAO.read_text()
         links = (
             "github.com/pingdotgg/t3code", "modal.com/docs/examples/blender_video", "elevenlabs.io/sound-effects",
             "epidemicsound.com", "playwright.dev/python", "ffmpeg.org", "github.com/awesomeguy2323/keep-warm",
